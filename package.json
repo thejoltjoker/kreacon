@@ -23,6 +23,7 @@
 		"format": "prettier --write .",
 		"lint:fix": "eslint . --fix && prettier --write .",
 		"lint": "eslint . && prettier --check .",
+		"fallow": "fallow",
 		"logbook": "sh logbook.sh ../fsu23d-exjobb-loggbok-thejoltjoker/LOGBOOK.md",
 		"prepare": "husky",
 		"swa:build": "swa build",
