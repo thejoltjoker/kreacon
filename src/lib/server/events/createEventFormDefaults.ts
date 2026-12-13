@@ -1,4 +1,5 @@
 import type { CreateEventSchema } from '#lib/schemas/eventSchema';
+import { mapRulesToLockedFormRules } from '#lib/server/events/mapEventRulesToForm';
 
 type EventCategoryWithRules = {
 	categoryId: number;
@@ -42,18 +43,12 @@ export function mapEventToDuplicateCreateEventSchema(
 		tagline: event.tagline,
 		description: event.description,
 		...getDefaultCreateEventDateValues(),
-		rules: event.rules.map((rule) => ({
-			text: rule.text,
-			isLocked: true
-		})),
+		rules: mapRulesToLockedFormRules(event.rules),
 		categories: event.eventCategories
 			.filter((ec) => ec.category != null && validCategoryIds.has(ec.categoryId))
 			.map((category) => ({
 				categoryId: category.categoryId,
-				rules: category.rules.map((rule) => ({
-					text: rule.text,
-					isLocked: true
-				}))
+				rules: mapRulesToLockedFormRules(category.rules)
 			}))
 	};
 }
