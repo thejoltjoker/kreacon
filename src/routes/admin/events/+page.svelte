@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { PencilIcon } from '@lucide/svelte';
+	import { CopyPlusIcon, PencilIcon } from '@lucide/svelte';
 	import EntityFilterBar from '../_components/EntityFilterBar.svelte';
 	import EntityList from '../_components/EntityList.svelte';
 	import type { PageData } from './$types';
@@ -31,6 +31,12 @@
 			label: 'Edit',
 			icon: PencilIcon,
 			onClick: (item) => handleEdit(item.id)
+		},
+		{
+			label: 'Duplicate',
+			icon: CopyPlusIcon,
+			href: (item) =>
+				`${resolve('/admin/events/(crud)/create')}?from=${encodeURIComponent(item.id)}`
 		}
 	]}
 />

@@ -155,24 +155,22 @@ test('Admin should be able to create and edit events', async ({ page }) => {
 	await expect(itemLocator.getByText('My test event edited')).toBeVisible();
 });
 
-test('Admin can Duplicate an Event via create?from= query', async ({ page }) => {
+test('Admin can Duplicate an Event from the row action menu', async ({ page }) => {
 	test.setTimeout(60_000);
 	await page.setViewportSize({ width: 1280, height: 1200 });
 
 	await loginAsAdminAndGoToEvents(page);
 
-	const debugDerbyRow = page.locator('.entity-list li').filter({ hasText: 'Debug Derby' });
-	await debugDerbyRow.getByRole('button').nth(1).click();
-	await page.getByRole('menuitem', { name: 'Edit' }).click();
-	await page.waitForURL(/\/admin\/events\/\d+\/edit/);
-	const sourceEventId = page.url().match(/\/admin\/events\/(\d+)\/edit/)?.[1];
-	expect(sourceEventId).toBeTruthy();
-
 	const sourceTagline = 'Where breaking things is part of the fun!';
 	const sourceDescription =
 		'Join our quirky beta testing event where finding bugs is celebrated and edge cases are embraced. Submit your most creative ways of stress-testing applications, or just help us find interesting ways to make things go wrong!';
 
-	await page.goto(`/admin/events/create?from=${sourceEventId}`);
+	const debugDerbyRow = page.locator('.entity-list li').filter({ hasText: 'Debug Derby' });
+	await debugDerbyRow.getByRole('button').nth(1).click();
+	await page.getByRole('menuitem', { name: 'Duplicate' }).click();
+	await page.waitForURL(/\/admin\/events\/create\?from=\d+/);
+	const sourceEventId = new URL(page.url()).searchParams.get('from');
+	expect(sourceEventId).toBeTruthy();
 
 	await expect(page.locator('input[name="name"]')).toHaveValue('');
 	await expect(page.locator('input[name="tagline"]')).toHaveValue(sourceTagline);
