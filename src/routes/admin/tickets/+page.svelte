@@ -91,8 +91,9 @@
 			Delete ticket
 		{/snippet}
 		{#snippet description()}
-			Are you sure you want to delete <span class="font-bold">{ticketToDelete?.user.username}</span
-			>'s ticket for <span class="font-bold">{ticketToDelete?.event}</span>?<br />
+			Are you sure you want to delete <span class="font-bold">
+				{ticketToDelete?.user.username}
+			</span>'s ticket for <span class="font-bold">{ticketToDelete?.event}</span>?<br />
 			<span class="text-shade-400 font-mono text-sm">Code: {ticketToDelete?.code}</span>
 			<br />
 			<br />

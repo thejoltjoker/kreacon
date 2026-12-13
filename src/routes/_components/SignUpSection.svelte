@@ -22,8 +22,9 @@
 
 		<p class="text-shade-300 text-sm">
 			{$t('By signing up, you agree to our')}
-			<a href="/terms-of-service" class="hover:text-primary underline">{$t('Terms & Conditions')}</a
-			>
+			<a href="/terms-of-service" class="hover:text-primary underline">
+				{$t('Terms & Conditions')}
+			</a>
 			{$t('and').toLowerCase()}
 			<a href="/privacy-policy" class="hover:text-primary underline">{$t('Privacy Policy')}</a>.
 		</p>

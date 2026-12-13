@@ -21,9 +21,9 @@
 		</div>
 		<div class="gap-xs flex flex-col">
 			<a class="group text-shade-300 text-sm" href="/events/{event.slug}">
-				<span class="group-hover:text-squid-400 text-white transition-colors"
-					>{event.eventCategories.length}</span
-				>
+				<span class="group-hover:text-squid-400 text-white transition-colors">
+					{event.eventCategories.length}
+				</span>
 				{$t('categories')}
 			</a>
 			<div class="gap-xs inline-flex flex-wrap items-center justify-between text-sm font-bold">

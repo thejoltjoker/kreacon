@@ -9,14 +9,14 @@
 			<a href="/profile" class:active={page.url.pathname === '/profile'}>{$t('General')}</a>
 		</li>
 		<li>
-			<a href="/profile/password" class:active={page.url.pathname.includes('/profile/password')}
-				>{$t('Password')}</a
-			>
+			<a href="/profile/password" class:active={page.url.pathname.includes('/profile/password')}>
+				{$t('Password')}
+			</a>
 		</li>
 		<li>
-			<a href="/profile/tickets" class:active={page.url.pathname.includes('/profile/tickets')}
-				>{$t('Tickets')}</a
-			>
+			<a href="/profile/tickets" class:active={page.url.pathname.includes('/profile/tickets')}>
+				{$t('Tickets')}
+			</a>
 		</li>
 	</ul>
 </aside>

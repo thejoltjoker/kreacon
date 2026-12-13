@@ -88,9 +88,9 @@
 				<p class="text-xs text-gray-300">Supports .jpg, .jpeg, .png</p>
 			{:else}
 				<p class="text-gray-500">
-					Drop your image here, or <label for="file-input" class="font-bold text-red-600"
-						>browse</label
-					>
+					Drop your image here, or <label for="file-input" class="font-bold text-red-600">
+						browse
+					</label>
 				</p>
 				<p class="text-xs text-gray-300">Supports .jpg, .jpeg, .png</p>
 			{/if}

@@ -159,6 +159,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [#211](https://github.com/thejoltjoker/kreacon/pull/211)
 - Set up tools and skills to improve agentic development
   [#222](https://github.com/thejoltjoker/kreacon/pull/222)
+- Bump in-range npm dependencies (SvelteKit, Vite, ESLint, Sentry, Superforms, and others); skip majors (TypeScript 7, postgres 4, mdsvex 1, tailwind-variants 4, adapter-auto 10)
 
 ### Deprecated
 
@@ -196,6 +197,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Bump in-range dependencies and pin patched transitives (`cross-spawn`, `fast-xml-parser`, `joi`, `minimatch`, `fast-uri`, `yaml`, `postcss-selector-parser`) so npm audit reports no critical or high issues
 - Security vulnerability fixes
 
 ## [0.0.1] - 2024-11-25
