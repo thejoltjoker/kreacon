@@ -11,9 +11,9 @@
 	<h1>{entry?.title}</h1>
 	<p class="text-shade-300">
 		{$t('Submitted to')}
-		<a href="/categories/{entry?.category?.id}" class="font-bold text-amber-500"
-			>{entry?.category?.name}</a
-		>
+		<a href="/categories/{entry?.category?.id}" class="font-bold text-amber-500">
+			{entry?.category?.name}
+		</a>
 	</p>
 	<div class="author">
 		<Avatar src={entry?.user?.avatar?.url ?? ''} username={entry?.user?.username ?? 'Unknown'} />

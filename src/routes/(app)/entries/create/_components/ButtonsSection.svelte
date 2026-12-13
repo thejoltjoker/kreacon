@@ -29,9 +29,9 @@
 <div class="mt-xl gap-sm inline-flex">
 	<Button variant="outline" type="button" class="flex-1" onclick={previousTab}>Go back</Button>
 	{#if Number(currentTab) < tabsCount}
-		<Button type="button" class="flex-1" onclick={nextTab} disabled={!allowContinue}
-			>Continue</Button
-		>
+		<Button type="button" class="flex-1" onclick={nextTab} disabled={!allowContinue}>
+			Continue
+		</Button>
 	{:else}
 		<Button type="submit" class="flex-1" disabled={!allowSubmit}>Submit</Button>
 	{/if}

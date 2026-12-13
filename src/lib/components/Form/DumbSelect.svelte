@@ -21,6 +21,7 @@
 <!-- eslint-disable-next-line @typescript-eslint/no-explicit-any -->
 <Select.Root bind:value={value as any} {...props}>
 	<Select.Trigger
+		aria-label={selectedLabel ?? placeholder}
 		class={cn(
 			'h-form rounded-form border-shade-600 bg-shade-950 pl-md pr-sm hover:border-shade-600/80 hover:bg-shade-900 inline-flex items-center justify-between border transition data-[state=open]:border-violet-500',
 			value != null && value !== '' && !Array.isArray(value) && 'border-white hover:border-white',

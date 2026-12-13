@@ -12,15 +12,15 @@
 	<p class="gap-2xs inline-flex w-full items-center font-bold">
 		<span class="truncate">{capitalize(value)}</span>
 
-		<span
-			>{#if value === 'published'}
+		<span>
+			{#if value === 'published'}
 				<CircleCheckIcon class="text-primary size-4" />
 			{:else if value === 'pending'}
 				<CircleAlertIcon class="text-tertiary size-4" />
 			{:else if value === 'rejected'}
 				<CircleXIcon class="text-secondary size-4" />
-			{/if}</span
-		>
+			{/if}
+		</span>
 	</p>
 {/snippet}
 <EntityListField {field} {item} {valueSnippet} />
