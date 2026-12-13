@@ -27,7 +27,7 @@ test('Admin should be able to create and edit categories', async ({ page }) => {
 	await page.locator('input[name="name"]').press('Tab');
 	await page.locator('textarea[name="description"]').fill('This is a test description');
 	await page.locator('textarea[name="description"]').press('Tab');
-	await page.getByRole('button', { name: 'Select Media Type' }).click();
+	await page.getByRole('combobox', { name: 'Select Media Type' }).click();
 	await page.getByRole('option', { name: 'Image' }).click();
 	await page.getByRole('button', { name: 'Create Category' }).click();
 
@@ -60,7 +60,7 @@ test('Admin should be able to create and edit categories', async ({ page }) => {
 	await page.locator('input[name="slug"]').press('ArrowRight');
 	await page.locator('input[name="slug"]').fill('my-test-category-2');
 	await page.locator('input[name="slug"]').press('Tab');
-	await page.getByRole('button', { name: 'Image' }).click();
+	await page.getByRole('combobox', { name: 'Image' }).click();
 	await page.getByRole('option', { name: 'Video' }).click();
 	await page.getByRole('button', { name: 'Update Category' }).click();
 
