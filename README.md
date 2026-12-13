@@ -150,6 +150,67 @@ After creating your Azure Storage account, you need to configure it properly:
    - `image-entries` - Image submissions
    - `audio-entries` - Audio submissions
 
+## Git workflow
+
+Work lands on `main` through pull requests. Do not commit directly to `main`. GitHub deletes the branch after merge.
+
+### Branches
+
+Create a branch from an up-to-date `main` for each change:
+
+```bash
+git checkout main
+git pull origin main
+git checkout -b feat/short-description
+```
+
+Use a prefix that matches the kind of work:
+
+| Prefix      | Use for                          |
+| ----------- | -------------------------------- |
+| `feat/`     | New behaviour                    |
+| `fix/`      | Bug fixes                        |
+| `chore/`    | Tooling, deps, config            |
+| `docs/`     | Documentation only               |
+| `refactor/` | Internal change with no new feat |
+| `test/`     | Tests only                       |
+| `ci/`       | GitHub Actions / CI              |
+
+Keep the branch scoped to one PR. If `main` moves while you work, merge or rebase it into your branch so the PR stays current. Those extra merge commits do not appear on `main` because PRs are squashed.
+
+### Commits
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/). Husky runs `commitlint` on `commit-msg`.
+
+```
+<type>(optional-scope): short description
+```
+
+Types in use: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `ci`, `build`. Example: `feat: add download links in admin ui`.
+
+Write a useful history on the branch. Intermediate commits can be small; they will be collapsed when the PR is merged.
+
+### Pull requests
+
+Open a PR against `main`. CI must pass. Before merging:
+
+1. Bump the version in `package.json` (semantic versioning).
+2. Add an entry under `[Unreleased]` in `CHANGELOG.md` and link the PR.
+
+GitHub Actions fail the PR if either of those is missing.
+
+### Merging
+
+**Squash and merge** into `main`. Do not use a merge commit or rebase-merge for feature work.
+
+The squash commit title is what remains on `main`, so set it to a conventional message and keep the PR number GitHub appends:
+
+```
+feat: generate cover slides for entries (#169)
+```
+
+After merge, `main` is a linear history of one commit per PR. Pushing to `main` triggers deploy.
+
 ## Building
 
 To create a production version of your app:
