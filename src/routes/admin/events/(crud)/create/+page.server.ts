@@ -1,5 +1,9 @@
 import db from '#lib/server/db';
 import events from '#lib/server/db/schema/event';
+import {
+	getDefaultCreateEventInitialValues,
+	mapEventToDuplicateCreateEventSchema
+} from '#lib/server/events/createEventFormDefaults';
 import { fail, redirect } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 import kebabCase from 'lodash/kebabCase';
@@ -11,27 +15,38 @@ import { eventCategories, rules } from '#lib/server/db/schema';
 import { createEventSchema } from '#lib/schemas/eventSchema';
 import { adminCheck } from '../../../utils';
 
-export const load = (async ({ locals }) => {
+export const load = (async ({ locals, url }) => {
 	adminCheck(locals);
-	const initialValues = {
-		name: '',
-		tagline: '',
-		description: '',
-		submissionsOpenAt: new Date(),
-		submissionsCloseAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-		votingOpenAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-		votingCloseAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
-		categories: []
-	};
-	const form = await superValidate(initialValues, zod4(createEventSchema), {
-		id: 'create-event-form'
-	});
 	const categories = await db.query.categories.findMany({
 		columns: {
 			id: true,
 			name: true
 		},
 		orderBy: (table, { asc }) => [asc(table.name)]
+	});
+	const validCategoryIds = new Set(categories.map((category) => category.id));
+
+	let initialValues = getDefaultCreateEventInitialValues();
+
+	const fromParam = url.searchParams.get('from');
+	if (fromParam != null) {
+		const fromId = Number(fromParam);
+		if (Number.isInteger(fromId) && fromId > 0) {
+			const sourceEvent = await db.query.events.findFirst({
+				where: eq(events.id, fromId),
+				with: {
+					rules: true,
+					eventCategories: { with: { category: true, rules: true } }
+				}
+			});
+			if (sourceEvent != null) {
+				initialValues = mapEventToDuplicateCreateEventSchema(sourceEvent, validCategoryIds);
+			}
+		}
+	}
+
+	const form = await superValidate(initialValues, zod4(createEventSchema), {
+		id: 'create-event-form'
 	});
 	return { form, categories };
 }) satisfies PageServerLoad;

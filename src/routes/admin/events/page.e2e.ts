@@ -7,6 +7,15 @@ async function selectDropdownOption(page: Page, optionName: string) {
 	await page.keyboard.press('Enter');
 }
 
+async function loginAsAdminAndGoToEvents(page: Page) {
+	await page.goto('/login');
+	await page.locator('input[name="email"]').fill('john.doe@example.com');
+	await page.locator('input[name="password"]').fill('password');
+	await page.locator('.login-button').click();
+	await page.waitForURL('/profile');
+	await page.goto('/admin/events');
+}
+
 test('Unauthorized access to admin pages', async ({ page }) => {
 	const response = await page.goto('/admin');
 	await expect(response?.status()).toBe(StatusCodes.UNAUTHORIZED);
@@ -15,12 +24,7 @@ test('Unauthorized access to admin pages', async ({ page }) => {
 });
 
 test('Login and view events', async ({ page }) => {
-	await page.goto('/login');
-	await page.locator('input[name="email"]').fill('john.doe@example.com');
-	await page.locator('input[name="password"]').fill('password');
-	await page.locator('.login-button').click();
-	await page.waitForURL('/profile');
-	await page.goto('/admin/events');
+	await loginAsAdminAndGoToEvents(page);
 	const eventsList = await page.locator('.entity-list');
 	// List item should exist
 	await expect(eventsList.locator('li').first()).toContainText('Name');
@@ -149,4 +153,83 @@ test('Admin should be able to create and edit events', async ({ page }) => {
 	await itemLocator.getByRole('button').nth(1).click();
 	await page.locator('html').click();
 	await expect(itemLocator.getByText('My test event edited')).toBeVisible();
+});
+
+test('Admin can Duplicate an Event via create?from= query', async ({ page }) => {
+	test.setTimeout(60_000);
+	await page.setViewportSize({ width: 1280, height: 1200 });
+
+	await loginAsAdminAndGoToEvents(page);
+
+	const debugDerbyRow = page.locator('.entity-list li').filter({ hasText: 'Debug Derby' });
+	await debugDerbyRow.getByRole('button').nth(1).click();
+	await page.getByRole('menuitem', { name: 'Edit' }).click();
+	await page.waitForURL(/\/admin\/events\/\d+\/edit/);
+	const sourceEventId = page.url().match(/\/admin\/events\/(\d+)\/edit/)?.[1];
+	expect(sourceEventId).toBeTruthy();
+
+	const sourceTagline = 'Where breaking things is part of the fun!';
+	const sourceDescription =
+		'Join our quirky beta testing event where finding bugs is celebrated and edge cases are embraced. Submit your most creative ways of stress-testing applications, or just help us find interesting ways to make things go wrong!';
+
+	await page.goto(`/admin/events/create?from=${sourceEventId}`);
+
+	await expect(page.locator('input[name="name"]')).toHaveValue('');
+	await expect(page.locator('input[name="tagline"]')).toHaveValue(sourceTagline);
+	await expect(page.locator('input[name="description"]')).toHaveValue(sourceDescription);
+
+	const generalRules = page.locator('form .event-rule');
+	await expect(generalRules).toHaveCount(2);
+	await expect(generalRules.nth(0)).toHaveValue(
+		'Submissions must not use copyrighted material without explicit rights or licenses.'
+	);
+	await expect(generalRules.nth(0)).toBeDisabled();
+	await expect(generalRules.nth(1)).toHaveValue(
+		'Kreacon may use and publish submissions on their websites/newsletters with appropriate attribution and links.'
+	);
+	await expect(generalRules.nth(1)).toBeDisabled();
+
+	await expect(
+		page.getByRole('heading', { name: 'Category: Archeological Photography' })
+	).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Category: Prehistoric Sounds' })).toBeVisible();
+	await expect(
+		page.getByRole('heading', { name: 'Category: Zoological Animations' })
+	).toBeVisible();
+
+	const archeologyCategory = page
+		.getByRole('heading', { name: 'Category: Archeological Photography' })
+		.locator('..');
+	const archeologyRules = archeologyCategory.locator('.category-rule');
+	await expect(archeologyRules).toHaveCount(3);
+	await expect(archeologyRules.nth(0)).toHaveValue(
+		"The 'General Rules' apply to all competition categories."
+	);
+	await expect(archeologyRules.nth(0)).toBeDisabled();
+
+	const duplicateName = 'Duplicated Debug Derby Event';
+	await page.locator('input[name="name"]').fill(duplicateName);
+	await page.getByRole('button', { name: 'Create Event' }).click();
+	await page.waitForURL('/admin/events');
+
+	await expect(
+		page.locator('.entity-list li').filter({ hasText: duplicateName })
+	).toBeVisible();
+
+	const duplicateRow = page.locator('.entity-list li').filter({ hasText: duplicateName });
+	await duplicateRow.getByRole('button').nth(1).click();
+	await page.getByRole('menuitem', { name: 'Edit' }).click();
+	await expect(page.locator('input[name="tagline"]')).toHaveValue(sourceTagline);
+	await expect(page.locator('input[name="description"]')).toHaveValue(sourceDescription);
+	await expect(page.locator('form .event-rule')).toHaveCount(2);
+
+	await page.goto(`/admin/events/${sourceEventId}/edit`);
+	await expect(page.locator('input[name="name"]')).toHaveValue('Debug Derby');
+	await expect(page.locator('input[name="tagline"]')).toHaveValue(sourceTagline);
+
+	await page.goto('/admin/events/create?from=999999');
+	await expect(page.locator('input[name="name"]')).toHaveValue('');
+	await expect(page.locator('input[name="tagline"]')).toHaveValue('');
+	await expect(page.locator('input[name="description"]')).toHaveValue('');
+	await expect(page.locator('form .event-rule')).toHaveCount(0);
 });
