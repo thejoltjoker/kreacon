@@ -16,6 +16,72 @@ async function loginAsAdminAndGoToEvents(page: Page) {
 	await page.goto('/admin/events');
 }
 
+const EVENT_DATE_FIELD_LABELS = [
+	'Submissions Open At',
+	'Submissions Close At',
+	'Voting Open At',
+	'Voting Close At'
+] as const;
+
+type EventFormDates = Record<(typeof EVENT_DATE_FIELD_LABELS)[number], Date>;
+
+async function readSpinbuttonNumber(locator: ReturnType<Page['getByRole']>) {
+	return Number((await locator.innerText()).trim());
+}
+
+async function readEventFormDateField(page: Page, label: string): Promise<Date> {
+	const month = await readSpinbuttonNumber(
+		page.getByRole('spinbutton', { name: `month, ${label}` })
+	);
+	const day = await readSpinbuttonNumber(page.getByRole('spinbutton', { name: `day, ${label}` }));
+	const year = await readSpinbuttonNumber(page.getByRole('spinbutton', { name: `year, ${label}` }));
+	const hour = await readSpinbuttonNumber(page.getByRole('spinbutton', { name: `hour, ${label}` }));
+	const minute = await readSpinbuttonNumber(
+		page.getByRole('spinbutton', { name: `minute, ${label}` })
+	);
+	return new Date(year, month - 1, day, hour, minute);
+}
+
+async function readEventFormDates(page: Page): Promise<EventFormDates> {
+	const dates = {} as EventFormDates;
+	for (const label of EVENT_DATE_FIELD_LABELS) {
+		dates[label] = await readEventFormDateField(page, label);
+	}
+	return dates;
+}
+
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+function expectSameCalendarDay(actual: Date, expected: Date) {
+	expect(actual.getFullYear()).toBe(expected.getFullYear());
+	expect(actual.getMonth()).toBe(expected.getMonth());
+	expect(actual.getDate()).toBe(expected.getDate());
+}
+
+/** Matches server defaults in createEventFormDefaults (fresh create / duplicate). */
+function expectFreshCreateEventDateDefaults(dates: EventFormDates) {
+	const now = Date.now();
+	expect(Math.abs(dates['Submissions Open At'].getTime() - now)).toBeLessThan(5 * 60 * 1000);
+
+	const submissionsOpen = dates['Submissions Open At'].getTime();
+	expect(Math.abs(dates['Submissions Close At'].getTime() - submissionsOpen - 7 * ONE_DAY_MS)).toBeLessThan(
+		ONE_DAY_MS
+	);
+	expect(Math.abs(dates['Voting Open At'].getTime() - submissionsOpen - 7 * ONE_DAY_MS)).toBeLessThan(
+		ONE_DAY_MS
+	);
+	expect(Math.abs(dates['Voting Close At'].getTime() - submissionsOpen - 14 * ONE_DAY_MS)).toBeLessThan(
+		ONE_DAY_MS
+	);
+}
+
+function expectEventFormDatesMatch(a: EventFormDates, b: EventFormDates) {
+	for (const label of EVENT_DATE_FIELD_LABELS) {
+		expectSameCalendarDay(a[label], b[label]);
+		expect(Math.abs(a[label].getTime() - b[label].getTime())).toBeLessThan(ONE_DAY_MS);
+	}
+}
+
 test('Unauthorized access to admin pages', async ({ page }) => {
 	const response = await page.goto('/admin');
 	await expect(response?.status()).toBe(StatusCodes.UNAUTHORIZED);
@@ -175,6 +241,17 @@ test('Admin can Duplicate an Event from the row action menu', async ({ page }) =
 	await expect(page.locator('input[name="name"]')).toHaveValue('');
 	await expect(page.locator('input[name="tagline"]')).toHaveValue(sourceTagline);
 	await expect(page.locator('input[name="description"]')).toHaveValue(sourceDescription);
+
+	const duplicateDates = await readEventFormDates(page);
+	expectFreshCreateEventDateDefaults(duplicateDates);
+
+	await page.goto('/admin/events/create');
+	const blankCreateDates = await readEventFormDates(page);
+	expectFreshCreateEventDateDefaults(blankCreateDates);
+	expectEventFormDatesMatch(duplicateDates, blankCreateDates);
+
+	await page.goto(`/admin/events/create?from=${sourceEventId}`);
+	await page.waitForURL(/\/admin\/events\/create\?from=\d+/);
 
 	const generalRules = page.locator('form .event-rule');
 	await expect(generalRules).toHaveCount(2);

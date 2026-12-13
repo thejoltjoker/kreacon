@@ -6,6 +6,7 @@ import kebabCase from 'lodash/kebabCase';
 import { zod4 } from 'sveltekit-superforms/adapters';
 import { superValidate } from 'sveltekit-superforms/server';
 import { createEventSchema, type CreateEventSchema } from '#lib/schemas/eventSchema';
+import { mapRulesToLockedFormRules } from '#lib/server/events/mapEventRulesToForm';
 import { eventCategories, events, rules } from '#lib/server/db/schema';
 import { adminCheck } from '../../../../utils';
 import type { Actions, PageServerLoad } from './$types';
@@ -32,16 +33,10 @@ export const load = (async ({ params, locals }) => {
 	}
 	const formData: CreateEventSchema = {
 		...data,
-		rules: data.rules.map((rule) => ({
-			text: rule.text,
-			isLocked: true
-		})),
+		rules: mapRulesToLockedFormRules(data.rules),
 		categories: data.eventCategories.map((category) => ({
 			categoryId: category.categoryId,
-			rules: category.rules.map((rule) => ({
-				text: rule.text,
-				isLocked: true
-			}))
+			rules: mapRulesToLockedFormRules(category.rules)
 		}))
 	};
 
