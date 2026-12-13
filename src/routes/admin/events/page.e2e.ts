@@ -59,8 +59,8 @@ test('Admin should be able to create and edit events', async ({ page }) => {
 	await page.locator('input[name="email"]').press('Tab');
 	await page.locator('input[name="password"]').click();
 	await page.locator('input[name="password"]').fill('password');
-	await page.locator('input[name="password"]').press('Enter');
-	await page.getByRole('button', { name: 'Log in' }).click();
+	await page.locator('.login-button').click();
+	await page.waitForURL('/profile');
 
 	await page.getByRole('button', { name: 'john_doe avatar' }).click();
 	await page.getByRole('link', { name: 'Admin' }).click();
