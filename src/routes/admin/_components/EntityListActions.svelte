@@ -66,7 +66,10 @@
 							onclick={hrefValue == null ? () => onClick?.(item) : undefined}
 						>
 							{#if hrefValue != null}
-								<a href={hrefValue} class="gap-sm flex w-full items-center justify-start">
+								<a
+									href={hrefValue}
+									class="gap-sm text-inherit no-underline hover:text-inherit visited:text-inherit flex w-full items-center justify-start"
+								>
 									<Icon class="size-5" />
 									{labelText}
 								</a>
