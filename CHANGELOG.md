@@ -157,6 +157,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [#210](https://github.com/thejoltjoker/kreacon/pull/210)
 - Update app name in deployment workflow
   [#211](https://github.com/thejoltjoker/kreacon/pull/211)
+- Set up tools and skills to improve agentic development
+  [#222](https://github.com/thejoltjoker/kreacon/pull/222)
 
 ### Deprecated
 

@@ -39,6 +39,8 @@ export default ts.config(
 			'node_modules/',
 			'playwright-report/',
 			'test-results/',
+			'.agents/',
+			'.claude/',
 			'**/*.svelte.ts'
 		]
 	},

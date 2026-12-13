@@ -2,6 +2,10 @@
 	"mcpServers": {
 		"Sentry": {
 			"url": "https://mcp.sentry.dev/mcp/beacon-jc/javascript-sveltekit"
+		},
+		"fallow": {
+			"command": "fallow-mcp",
+			"args": []
 		}
 	}
 }
