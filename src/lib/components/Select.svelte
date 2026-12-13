@@ -14,7 +14,7 @@
 </script>
 
 <Select.Root type="single" bind:value {...restProps}>
-	<Select.Trigger class="select-trigger">
+	<Select.Trigger aria-label={selectedLabel ?? placeholder} class="select-trigger">
 		<span>{selectedLabel ?? placeholder}</span>
 		<ChevronsUpDownIcon class="size-5" />
 	</Select.Trigger>

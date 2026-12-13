@@ -23,6 +23,7 @@
 
 <Select.Root {...rootProps} type="single" bind:value={$value as string} name={field} {disabled}>
 	<Select.Trigger
+		aria-label={selectedLabel}
 		class="h-form rounded-form border-muted-foreground px-sm flex w-full items-center justify-between border text-left data-[state=open]:border-violet-500"
 	>
 		<span>{selectedLabel}</span>
