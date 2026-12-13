@@ -231,14 +231,17 @@ test('Admin can Duplicate an Event from the row action menu', async ({ page }) =
 	const sourceDescription =
 		'Join our quirky beta testing event where finding bugs is celebrated and edge cases are embraced. Submit your most creative ways of stress-testing applications, or just help us find interesting ways to make things go wrong!';
 
-	const debugDerbyRow = page.locator('.entity-list li').filter({ hasText: 'Debug Derby' });
+	const sourceName = 'Debug Derby';
+	const debugDerbyRow = page
+		.locator('.entity-list li')
+		.filter({ has: page.getByText(sourceName, { exact: true }) });
 	await debugDerbyRow.getByRole('button').nth(1).click();
 	await page.getByRole('menuitem', { name: 'Duplicate' }).click();
 	await page.waitForURL(/\/admin\/events\/create\?from=\d+/);
 	const sourceEventId = new URL(page.url()).searchParams.get('from');
 	expect(sourceEventId).toBeTruthy();
 
-	await expect(page.locator('input[name="name"]')).toHaveValue('');
+	await expect(page.locator('input[name="name"]')).toHaveValue(`${sourceName} (copy)`);
 	await expect(page.locator('input[name="tagline"]')).toHaveValue(sourceTagline);
 	await expect(page.locator('input[name="description"]')).toHaveValue(sourceDescription);
 
@@ -299,7 +302,7 @@ test('Admin can Duplicate an Event from the row action menu', async ({ page }) =
 	await expect(page.locator('form .event-rule')).toHaveCount(2);
 
 	await page.goto(`/admin/events/${sourceEventId}/edit`);
-	await expect(page.locator('input[name="name"]')).toHaveValue('Debug Derby');
+	await expect(page.locator('input[name="name"]')).toHaveValue(sourceName);
 	await expect(page.locator('input[name="tagline"]')).toHaveValue(sourceTagline);
 
 	await page.goto('/admin/events/create?from=999999');

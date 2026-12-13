@@ -11,8 +11,8 @@ A dated creative contest with a window for submitting **Entries** and a window f
 _Avoid_: competition, party, showcase, LAN party, demoparty
 
 **Duplicate**:
-An **Admin** starting a new **Event** from an existing one. It carries over the tagline, description, **Rules** and **Categories** with their **Rules**. It does not carry over the name, the dates, or anything a **User** produced (**Entries**, **Votes**, **Reactions**, **Tickets**) or **Prizes**.
-_Avoid_: clone, copy, create from
+An **Admin** starting a new **Event** from an existing one. It carries over the name (with a `(copy)` suffix), tagline, description, **Rules** and **Categories** with their **Rules**. It does not carry over the dates, or anything a **User** produced (**Entries**, **Votes**, **Reactions**, **Tickets**) or **Prizes**.
+_Avoid_: clone, create from
 
 **Category**:
 A named class of **Entries**, reused across **Events**.

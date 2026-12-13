@@ -8,6 +8,7 @@ type EventCategoryWithRules = {
 };
 
 export type EventForDuplicateForm = {
+	name: string;
 	tagline: string;
 	description: string;
 	rules: { text: string }[];
@@ -39,7 +40,7 @@ export function mapEventToDuplicateCreateEventSchema(
 	validCategoryIds: Set<number>
 ): CreateEventSchema {
 	return {
-		name: '',
+		name: `${event.name} (copy)`,
 		tagline: event.tagline,
 		description: event.description,
 		...getDefaultCreateEventDateValues(),
