@@ -5,7 +5,9 @@
 		label: string | ((item: any) => string);
 		icon: LucideIcon;
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		onClick: (item: any) => void;
+		onClick?: (item: any) => void;
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		href?: string | ((item: any) => string);
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		isHidden?: (item: any) => boolean;
 	}
@@ -20,12 +22,20 @@
 
 <script lang="ts">
 	import Button from '#lib/components/Button.svelte';
+	import DropdownMenuItem from '#lib/components/DropdownMenuItem.svelte';
 	import { cn } from '#lib/utils';
 	import { DropdownMenu, type DropdownMenuItemProps, type WithoutChild } from 'bits-ui';
 	import type { LucideIcon } from '@lucide/svelte';
 	import { EllipsisIcon, InfoIcon } from '@lucide/svelte';
 
 	let { open = $bindable(false), actions, contentProps, item, ...props }: Props = $props();
+
+	function actionHref(
+		href: EntityListActionItem['href']
+	): string | undefined {
+		if (href == null) return undefined;
+		return typeof href === 'function' ? href(item) : href;
+	}
 </script>
 
 <DropdownMenu.Root bind:open {...props}>
@@ -44,22 +54,21 @@
 			)}
 		>
 			<DropdownMenu.Group aria-label="Actions">
-				{#each actions as { icon: Icon, label, onClick, isHidden: isHiddenValue, ...actionItem }, i (i)}
+				{#each actions as { icon, label, onClick, href, isHidden: isHiddenValue, ...actionItem }, i (i)}
 					{@const labelText = typeof label === 'function' ? label(item) : label}
 					{@const isHidden = isHiddenValue ? isHiddenValue(item) : false}
+					{@const hrefValue = actionHref(href)}
 					{#if !isHidden}
-						<DropdownMenu.Item
+						<DropdownMenuItem
 							{...actionItem}
 							textValue={labelText}
-							class={cn(
-								'gap-sm px-md py-sm hover:bg-shade-800 data-highlighted:bg-shade-800 flex cursor-pointer items-center justify-start rounded-sm transition-colors',
-								actionItem.class
-							)}
-							onclick={() => onClick(item)}
+							{icon}
+							href={hrefValue}
+							class={cn('px-md', actionItem.class)}
+							onclick={hrefValue == null ? () => onClick?.(item) : undefined}
 						>
-							<Icon class="size-5" />
 							{labelText}
-						</DropdownMenu.Item>
+						</DropdownMenuItem>
 					{/if}
 				{/each}
 				{#if actions.length === 0}
