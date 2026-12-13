@@ -130,9 +130,7 @@ test('Admin should be able to create and edit events', async ({ page }) => {
 		.click();
 	await page.locator('li:nth-child(3) > div > .relative > .w-full').fill('third rule added');
 	await page.getByRole('button', { name: 'Add Category' }).click();
-	const secondCategoryTrigger = page
-		.getByRole('combobox')
-		.filter({ hasText: 'Select a category' });
+	const secondCategoryTrigger = page.getByRole('combobox').filter({ hasText: 'Select a category' });
 	await secondCategoryTrigger.evaluate((el) => el.scrollIntoView({ block: 'center' }));
 	await secondCategoryTrigger.click();
 	await selectDropdownOption(page, 'Prehistoric Sounds');
