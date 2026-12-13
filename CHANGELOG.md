@@ -160,6 +160,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Set up tools and skills to improve agentic development
   [#222](https://github.com/thejoltjoker/kreacon/pull/222)
 - Bump in-range npm dependencies (SvelteKit, Vite, ESLint, Sentry, Superforms, and others); skip majors (TypeScript 7, postgres 4, mdsvex 1, tailwind-variants 4, adapter-auto 10)
+  [#224](https://github.com/thejoltjoker/kreacon/pull/224)
 
 ### Deprecated
 
