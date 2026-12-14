@@ -1,3 +1,7 @@
+## General instructions
+
+- Run `npm run lint:fix` before committing
+
 ## Agent skills
 
 ### Issue tracker

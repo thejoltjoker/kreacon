@@ -14,12 +14,12 @@ Project **Status** is independent of triage labels: Backlog → Ready → In pro
 
 Agents **must** keep project Status in sync while implementing. Do not move to **Done** — a human does that.
 
-| When | Set Status to |
-| ---- | ------------- |
-| New issue added to the project | **Backlog** (default after `item-add`; set explicitly if needed) |
-| Starting implementation on a ticket | **In progress** |
-| Opening / creating the PR for that ticket | **In review** |
-| Work merged / finished | *(human only — leave Status alone)* |
+| When                                      | Set Status to                                                    |
+| ----------------------------------------- | ---------------------------------------------------------------- |
+| New issue added to the project            | **Backlog** (default after `item-add`; set explicitly if needed) |
+| Starting implementation on a ticket       | **In progress**                                                  |
+| Opening / creating the PR for that ticket | **In review**                                                    |
+| Work merged / finished                    | _(human only — leave Status alone)_                              |
 
 ```
 gh project item-edit 5 --owner thejoltjoker --url <issue-url> --field "Status" --value "In progress"
