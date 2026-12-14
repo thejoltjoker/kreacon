@@ -291,3 +291,95 @@ test('Non-admin cannot issue Tickets', async ({ page, request }) => {
 		response.status()
 	);
 });
+
+const REVOKED_MESSAGE = 'Your Ticket for this Event was revoked';
+const MESOZOIC_ENTRY_ID = 'StrongCuriousGiraffe';
+const MESOZOIC_ENTRY_TITLE = 'Gentle Giants';
+const DEBUG_ENTRY_TITLE = 'Pterodactyl Flight';
+
+test('Revoked holder Entries are hidden publicly, shown to owner, and restored', async ({
+	page,
+	browser
+}) => {
+	test.setTimeout(90_000);
+	await loginAs(page, 'john.doe@example.com');
+	await page.goto('/admin/tickets?username=alice_smith');
+	await page.getByLabel('Filter by event').click();
+	await page.getByRole('option', { name: 'Mesozoic Masterpieces' }).click();
+	await openTicketRowMenu(page, 'alice_smith');
+	await expect(page.getByRole('menuitem', { name: 'Revoke' })).toBeVisible();
+	await page.getByRole('menuitem', { name: 'Revoke' }).click();
+	const revokeDialog = page.getByLabel('Revoke ticket');
+	await expect(revokeDialog).toBeVisible();
+	const revokeResponse = page.waitForResponse(
+		(response) =>
+			response.url().includes('/admin/tickets/') &&
+			response.request().method() === 'PATCH' &&
+			response.ok()
+	);
+	await revokeDialog.getByRole('button', { name: 'Revoke', exact: true }).click();
+	await revokeResponse;
+	const aliceRow = page.locator('.entity-list li', { hasText: 'alice_smith' }).first();
+	await expect(aliceRow.locator('div').filter({ hasText: 'Status' }).first()).toContainText(
+		'revoked',
+		{ timeout: 15_000 }
+	);
+
+	// Public gallery: Mesozoic Entry gone; unrelated Event Entry still listed
+	const anon = await browser.newContext();
+	const anonPage = await anon.newPage();
+	await anonPage.goto('/entries');
+	await expect(anonPage.getByRole('heading', { name: MESOZOIC_ENTRY_TITLE })).toHaveCount(0);
+	await expect(anonPage.getByRole('heading', { name: DEBUG_ENTRY_TITLE })).toBeVisible();
+
+	// Direct Entry URL: hidden for others (entry payload is null; #entry-header absent)
+	await anonPage.goto(`/entries/${MESOZOIC_ENTRY_ID}`);
+	await expect(anonPage.locator('#entry-header')).toHaveCount(0);
+	await expect(anonPage.getByRole('heading', { name: MESOZOIC_ENTRY_TITLE })).toHaveCount(0);
+
+	// Profile list for others: Mesozoic Entry gone; Debug Derby Entry remains
+	await anonPage.goto('/users/alice_smith/entries');
+	await expect(anonPage.getByRole('heading', { name: MESOZOIC_ENTRY_TITLE })).toHaveCount(0);
+	await expect(anonPage.getByRole('heading', { name: DEBUG_ENTRY_TITLE })).toBeVisible();
+	await anon.close();
+
+	// Owner still sees Entry with fixed message; Votes/Reactions on other Entries untouched
+	const owner = await browser.newContext();
+	const ownerPage = await owner.newPage();
+	await loginAs(ownerPage, 'alice.smith@example.com');
+	await ownerPage.goto('/entries');
+	await expect(ownerPage.getByRole('heading', { name: MESOZOIC_ENTRY_TITLE })).toBeVisible();
+	await expect(ownerPage.locator(`#entry-ticket-revoked-${MESOZOIC_ENTRY_ID}`)).toContainText(
+		REVOKED_MESSAGE
+	);
+
+	await ownerPage.goto(`/entries/${MESOZOIC_ENTRY_ID}`);
+	await expect(ownerPage.locator('#entry-ticket-revoked')).toContainText(REVOKED_MESSAGE);
+	await expect(ownerPage.getByRole('heading', { name: MESOZOIC_ENTRY_TITLE })).toBeVisible();
+
+	await ownerPage.goto('/users/alice_smith/entries');
+	await expect(ownerPage.locator(`#entry-ticket-revoked-${MESOZOIC_ENTRY_ID}`)).toContainText(
+		REVOKED_MESSAGE
+	);
+
+	// Existing reaction on an unrelated Entry is still present
+	await ownerPage.goto('/entries/StrongCuriousChihuahua');
+	await expect(ownerPage.locator('#entry-reactions')).toContainText('🦖');
+	await owner.close();
+
+	// Restore brings Entries back publicly
+	await openTicketRowMenu(page, 'alice_smith');
+	await page.getByRole('menuitem', { name: 'Restore' }).click();
+	await expect(page.locator('.entity-list li', { hasText: 'alice_smith' }).first()).toContainText(
+		'active'
+	);
+
+	const publicAgain = await browser.newContext();
+	const publicPage = await publicAgain.newPage();
+	await publicPage.goto('/entries');
+	await expect(publicPage.getByRole('heading', { name: MESOZOIC_ENTRY_TITLE })).toBeVisible();
+	await publicPage.goto(`/entries/${MESOZOIC_ENTRY_ID}`);
+	await expect(publicPage.getByRole('heading', { name: MESOZOIC_ENTRY_TITLE })).toBeVisible();
+	await expect(publicPage.locator('#entry-ticket-revoked')).toHaveCount(0);
+	await publicAgain.close();
+});

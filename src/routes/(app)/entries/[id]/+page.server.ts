@@ -9,23 +9,18 @@ import { StatusCodes } from 'http-status-codes';
 import { isAuthenticated, isEmailVerified } from '../../utils';
 import { createBackendLogger } from '#lib/server/logger';
 import { isBetweenDates } from '#lib/helpers/isBetweenDates';
+import { canViewerSeeEntry, isEntryTicketHidden } from '#lib/entryVisibility';
 const logger = createBackendLogger('/entries/[id]');
 export const load = (async ({ params, locals }) => {
 	const { id } = params;
 	logger.info(`Loading entry with ID: ${id}`);
 
 	const result = await db.transaction(async (tx) => {
-		await tx
-			.update(entries)
-			.set({ views: sql`${entries.views} + 1` })
-			.where(eq(entries.id, id));
-
-		logger.info(`Incremented view count for entry ID: ${id}`);
-
-		return await tx.query.entries.findFirst({
+		const entry = await tx.query.entries.findFirst({
 			where: eq(entries.id, id),
 			columns: {
 				id: true,
+				userId: true,
 				title: true,
 				views: true,
 				createdAt: true,
@@ -34,6 +29,7 @@ export const load = (async ({ params, locals }) => {
 				description: true
 			},
 			with: {
+				ticket: { columns: { status: true } },
 				media: {
 					columns: {
 						url: true,
@@ -91,20 +87,42 @@ export const load = (async ({ params, locals }) => {
 					: undefined
 			}
 		});
+
+		if (
+			entry == null ||
+			!canViewerSeeEntry({
+				status: entry.status,
+				userId: entry.userId,
+				ticket: entry.ticket,
+				viewerId: locals.user?.id
+			})
+		) {
+			return null;
+		}
+
+		await tx
+			.update(entries)
+			.set({ views: sql`${entries.views} + 1` })
+			.where(eq(entries.id, id));
+
+		logger.info(`Incremented view count for entry ID: ${id}`);
+
+		return entry;
 	});
 
 	if (!result) {
-		logger.warn(`Entry with ID: ${id} not found`);
+		logger.warn(`Entry with ID: ${id} not found or not visible`);
 	}
 
 	const isVoted = Boolean(result?.votes && result?.votes.length > 0);
 	const isOpenForVoting =
 		result && isBetweenDates(new Date(), result.event.votingOpenAt, result.event.votingCloseAt);
+	const ticketRevoked = result != null && isEntryTicketHidden(result.ticket);
 
 	const title = result?.event
 		? { text: result.event.name, href: `/entries?event=${result.event.id}` }
 		: { text: 'Entries', href: '/entries' };
-	return { entry: result, user: locals.user, isVoted, title, isOpenForVoting };
+	return { entry: result, user: locals.user, isVoted, title, isOpenForVoting, ticketRevoked };
 }) satisfies PageServerLoad;
 
 export const actions = {

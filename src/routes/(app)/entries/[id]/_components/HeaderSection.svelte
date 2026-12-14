@@ -2,6 +2,8 @@
 	import Avatar from '#lib/components/Avatar.svelte';
 	import Badge from '#lib/components/Badge.svelte';
 	import { formatRelativeTime } from '#lib/helpers/formatRelativeTime';
+	import { t } from '#lib/i18n';
+	import { TICKET_REVOKED_OWNER_MESSAGE } from '#lib/entryVisibility';
 	import { type PageData } from '../$types';
 	import DeleteButton from './DeleteButton.svelte';
 	import VoteButton from './VoteButton.svelte';
@@ -10,17 +12,24 @@
 		entry,
 		isVoted = $bindable(),
 		user,
-		isOpenForVoting = $bindable()
+		isOpenForVoting = $bindable(),
+		ticketRevoked = false
 	}: {
 		entry: NonNullable<PageData['entry']>;
 		isVoted: boolean;
 		user: NonNullable<PageData['user']>;
 		isOpenForVoting: boolean;
+		ticketRevoked?: boolean;
 	} = $props();
 	let isOwner = $derived(user?.username === entry?.user?.username);
 </script>
 
 <section id="entry-header" class="gap-sm md:gap-xl flex flex-col">
+	{#if isOwner && ticketRevoked}
+		<p id="entry-ticket-revoked" class="text-destructive text-sm font-bold">
+			{$t(TICKET_REVOKED_OWNER_MESSAGE)}
+		</p>
+	{/if}
 	<div class="gap-xs flex flex-wrap items-center justify-between">
 		<div id="entry-header-title" class="gap-xs inline-flex items-center">
 			<h1 class="text-2xl font-bold">

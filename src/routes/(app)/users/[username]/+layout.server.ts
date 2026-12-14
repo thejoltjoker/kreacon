@@ -1,10 +1,12 @@
 import db from '#lib/server/db';
 import users from '#lib/server/db/schema/user';
-import { desc, eq, and } from 'drizzle-orm';
+import { count, desc, eq, and } from 'drizzle-orm';
 import type { LayoutServerLoad } from './$types';
 import entries from '#lib/server/db/schema/entry';
 import { StatusCodes } from 'http-status-codes';
 import { error } from '@sveltejs/kit';
+import { publiclyVisibleEntry } from '#lib/server/entryVisibility';
+import { activeTicket } from '#lib/server/tickets';
 
 export const load = (async ({ params, locals }) => {
 	const result = await db.transaction(async (tx) => {
@@ -17,15 +19,11 @@ export const load = (async ({ params, locals }) => {
 			},
 			with: {
 				avatar: { columns: { url: true } },
-				entries: {
-					columns: {
-						id: true
-					}
-				},
 				tickets: {
 					columns: {
 						eventId: true
-					}
+					},
+					where: activeTicket
 				}
 			}
 		});
@@ -34,22 +32,37 @@ export const load = (async ({ params, locals }) => {
 			throw error(StatusCodes.NOT_FOUND, 'User not found');
 		}
 
+		const isOwner = locals.user?.id === user.id;
+
 		const entriesResult = await tx.query.entries.findMany({
 			where: and(
 				eq(entries.userId, user.id),
-				locals.user?.id !== user.id ? eq(entries.status, 'published') : undefined
+				isOwner ? undefined : publiclyVisibleEntry(entries.userId, entries.eventId, entries.status)
 			),
 			orderBy: desc(entries.createdAt),
 			with: {
-				media: true
+				media: true,
+				ticket: { columns: { status: true } }
 			}
 		});
+
+		const [visibleCount] = await tx
+			.select({ count: count() })
+			.from(entries)
+			.where(
+				and(
+					eq(entries.userId, user.id),
+					isOwner
+						? undefined
+						: publiclyVisibleEntry(entries.userId, entries.eventId, entries.status)
+				)
+			);
 
 		return {
 			profileUser: {
 				username: user.username,
 				avatar: user.avatar,
-				entryCount: user.entries.length,
+				entryCount: Number(visibleCount.count),
 				ticketCount: user.tickets.length,
 				createdAt: user.createdAt
 			},

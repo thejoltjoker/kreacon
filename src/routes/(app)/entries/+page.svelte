@@ -5,6 +5,7 @@
 
 	import { t } from '#lib/i18n';
 	import { cn } from '#lib/utils';
+	import { TICKET_REVOKED_OWNER_MESSAGE, isEntryTicketHidden } from '#lib/entryVisibility';
 	import { ImageIcon, MusicIcon, VideoIcon } from '@lucide/svelte';
 	import Pagination from '../_components/Pagination.svelte';
 	import type { PageData } from './$types';
@@ -18,6 +19,7 @@
 	let totalCount = $derived(Number(data.totalCount));
 	let searchParams = $state(new URLSearchParams(page.url.searchParams.toString()));
 	let pageNum = $derived(Number(searchParams.get('page') ?? 1));
+	let viewerId = $derived(data.user?.id);
 
 	// TODO Showing loading indicators
 	// TODO What happens when a page doesn't exist
@@ -32,12 +34,15 @@
 {#if entries.length > 0}
 	<div class="grid-cols-entries gap-sm px-sm md:gap-xl md:px-xl grid w-full">
 		{#each entries as entry (entry.id)}
+			{@const ticketRevoked =
+				viewerId != null && entry.user?.id === viewerId && isEntryTicketHidden(entry.ticket)}
 			<div
 				class={cn(
 					'wrapper group grid w-full overflow-hidden rounded-md',
 					entry.status === 'rejected' && 'border-destructive bg-pomodoro-700 border-2',
 					entry.status === 'pending' && 'border-tertiary border-2',
-					entry.status === 'draft' && 'border-shade-300 border-2'
+					entry.status === 'draft' && 'border-shade-300 border-2',
+					ticketRevoked && 'border-destructive border-2'
 				)}
 			>
 				<div
@@ -80,7 +85,13 @@
 				<div
 					class="items-left p-sm pointer-events-none relative z-20 flex h-full w-full flex-col justify-between"
 				>
-					{#if ['draft', 'pending', 'rejected'].includes(entry.status)}
+					{#if ticketRevoked}
+						<div class="right-sm top-sm absolute z-30 max-w-[90%]">
+							<Badge variant="destructive" id={`entry-ticket-revoked-${entry.id}`}>
+								{$t(TICKET_REVOKED_OWNER_MESSAGE)}
+							</Badge>
+						</div>
+					{:else if ['draft', 'pending', 'rejected'].includes(entry.status)}
 						<div class="right-sm top-sm absolute">
 							<Badge
 								variant={entry.status === 'draft'

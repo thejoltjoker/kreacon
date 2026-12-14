@@ -309,3 +309,25 @@ test('Admin can Duplicate an Event from the row action menu', async ({ page }) =
 	await expect(page.locator('input[name="description"]')).toHaveValue('');
 	await expect(page.locator('form .event-rule')).toHaveCount(0);
 });
+
+test('Admin can open Tickets filtered to an Event from the Events list', async ({ page }) => {
+	await loginAsAdminAndGoToEvents(page);
+
+	const debugDerbyRow = page
+		.locator('.entity-list li')
+		.filter({ has: page.getByText('Debug Derby', { exact: true }) });
+	await debugDerbyRow.getByRole('button').nth(1).click();
+	await page.getByRole('menuitem', { name: 'Show tickets' }).click();
+	await page.waitForURL(/\/admin\/tickets\?event=\d+/);
+
+	await expect(page.getByPlaceholder('Filter by event')).toHaveValue('Debug Derby');
+	await expect(page.locator('.pagination')).toContainText('Showing');
+	await expect(page.locator('.pagination')).toContainText(/\d+-\d+ of \d+/);
+	const ticketsList = page.locator('.entity-list').filter({ hasText: 'TEST-TICKET-CODE' });
+	await expect(ticketsList).toContainText('Debug Derby');
+	await expect(ticketsList.getByText('john_doe').first()).toBeVisible();
+	await expect(ticketsList.getByText('alice_smith').first()).toBeVisible();
+	await expect(ticketsList).not.toContainText('Mesozoic Masterpieces');
+	await expect(ticketsList).not.toContainText('Fossil Finds');
+	await expect(ticketsList).not.toContainText('Beacon 2026');
+});
