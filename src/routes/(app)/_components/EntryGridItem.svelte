@@ -1,20 +1,36 @@
 <script lang="ts">
 	import Avatar from '#lib/components/Avatar.svelte';
+	import Badge from '#lib/components/Badge.svelte';
+	import { t } from '#lib/i18n';
 	import type { Category } from '#lib/server/db/schema/category';
 	import type { SelectFile } from '#lib/server/db/schema/file';
 	import type { Entry } from '#lib/server/db/schema/entry';
 	import type { PublicUser } from '#lib/server/db/schema/user';
+	import type { TicketStatus } from '#lib/types/ticketStatus';
+	import { TICKET_REVOKED_OWNER_MESSAGE, isEntryTicketHidden } from '#lib/entryVisibility';
 	import StatusIcon from '../entries/_components/StatusIcon.svelte';
 	import { cn } from '#lib/utils';
 
 	interface Props {
-		entry: Entry & { category: Category; preview: SelectFile; user: PublicUser };
+		entry: Entry & {
+			category: Category;
+			preview: SelectFile;
+			user: PublicUser;
+			ticket?: { status: TicketStatus } | null;
+		};
+		showTicketRevoked?: boolean;
 	}
 
-	let { entry }: Props = $props();
+	let { entry, showTicketRevoked = false }: Props = $props();
+	let ticketRevoked = $derived(showTicketRevoked && isEntryTicketHidden(entry.ticket));
 </script>
 
-<div class="wrapper group grid max-w-full overflow-hidden rounded-md">
+<div
+	class={cn(
+		'wrapper group grid max-w-full overflow-hidden rounded-md',
+		ticketRevoked && 'border-destructive border-2'
+	)}
+>
 	<div class="aspect-square h-full w-full overflow-hidden rounded-md">
 		<a href={`/entries/${entry.id}`}>
 			<img
@@ -30,7 +46,13 @@
 	<div
 		class="items-left p-sm pointer-events-none relative flex h-full w-full flex-col justify-between"
 	>
-		{#if ['draft', 'pending'].includes(entry.status)}
+		{#if ticketRevoked}
+			<div class="right-sm top-sm absolute z-30 max-w-[90%]">
+				<Badge variant="destructive" id={`entry-ticket-revoked-${entry.id}`}>
+					{$t(TICKET_REVOKED_OWNER_MESSAGE)}
+				</Badge>
+			</div>
+		{:else if ['draft', 'pending'].includes(entry.status)}
 			<div class="right-sm top-sm absolute">
 				<StatusIcon status={entry.status} />
 			</div>

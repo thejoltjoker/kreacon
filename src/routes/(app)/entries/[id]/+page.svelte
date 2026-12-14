@@ -13,13 +13,14 @@
 	let isVoted = $state(data.isVoted ?? false);
 	let entry = $derived(data.entry);
 	let isOpenForVoting = $derived(data.isOpenForVoting ?? false);
+	let ticketRevoked = $derived(data.ticketRevoked ?? false);
 </script>
 
 {#if entry != null}
 	<main
 		class="gap-sm px-sm pt-sm md:gap-xl md:px-xl md:pt-xl flex w-full max-w-(--breakpoint-lg) flex-col"
 	>
-		<HeaderSection {entry} {user} bind:isVoted {isOpenForVoting} />
+		<HeaderSection {entry} {user} bind:isVoted {isOpenForVoting} {ticketRevoked} />
 		<MediaSection {entry} />
 		<InfoSection {entry} {user} bind:isVoted {isOpenForVoting} />
 		<ReactionsSection reactions={entry.reactions} />
