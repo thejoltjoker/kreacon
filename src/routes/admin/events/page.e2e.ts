@@ -7,6 +7,81 @@ async function selectDropdownOption(page: Page, optionName: string) {
 	await page.keyboard.press('Enter');
 }
 
+async function loginAsAdminAndGoToEvents(page: Page) {
+	await page.goto('/login');
+	await page.locator('input[name="email"]').fill('john.doe@example.com');
+	await page.locator('input[name="password"]').fill('password');
+	await page.locator('.login-button').click();
+	await page.waitForURL('/profile');
+	await page.goto('/admin/events');
+}
+
+const EVENT_DATE_FIELD_LABELS = [
+	'Submissions Open At',
+	'Submissions Close At',
+	'Voting Open At',
+	'Voting Close At'
+] as const;
+
+type EventFormDates = Record<(typeof EVENT_DATE_FIELD_LABELS)[number], Date>;
+
+async function readSpinbuttonNumber(locator: ReturnType<Page['getByRole']>) {
+	return Number((await locator.innerText()).trim());
+}
+
+async function readEventFormDateField(page: Page, label: string): Promise<Date> {
+	const month = await readSpinbuttonNumber(
+		page.getByRole('spinbutton', { name: `month, ${label}` })
+	);
+	const day = await readSpinbuttonNumber(page.getByRole('spinbutton', { name: `day, ${label}` }));
+	const year = await readSpinbuttonNumber(page.getByRole('spinbutton', { name: `year, ${label}` }));
+	const hour = await readSpinbuttonNumber(page.getByRole('spinbutton', { name: `hour, ${label}` }));
+	const minute = await readSpinbuttonNumber(
+		page.getByRole('spinbutton', { name: `minute, ${label}` })
+	);
+	return new Date(year, month - 1, day, hour, minute);
+}
+
+async function readEventFormDates(page: Page): Promise<EventFormDates> {
+	const dates = {} as EventFormDates;
+	for (const label of EVENT_DATE_FIELD_LABELS) {
+		dates[label] = await readEventFormDateField(page, label);
+	}
+	return dates;
+}
+
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+function expectSameCalendarDay(actual: Date, expected: Date) {
+	expect(actual.getFullYear()).toBe(expected.getFullYear());
+	expect(actual.getMonth()).toBe(expected.getMonth());
+	expect(actual.getDate()).toBe(expected.getDate());
+}
+
+/** Matches server defaults in createEventFormDefaults (fresh create / duplicate). */
+function expectFreshCreateEventDateDefaults(dates: EventFormDates) {
+	const now = Date.now();
+	expect(Math.abs(dates['Submissions Open At'].getTime() - now)).toBeLessThan(5 * 60 * 1000);
+
+	const submissionsOpen = dates['Submissions Open At'].getTime();
+	expect(
+		Math.abs(dates['Submissions Close At'].getTime() - submissionsOpen - 7 * ONE_DAY_MS)
+	).toBeLessThan(ONE_DAY_MS);
+	expect(
+		Math.abs(dates['Voting Open At'].getTime() - submissionsOpen - 7 * ONE_DAY_MS)
+	).toBeLessThan(ONE_DAY_MS);
+	expect(
+		Math.abs(dates['Voting Close At'].getTime() - submissionsOpen - 14 * ONE_DAY_MS)
+	).toBeLessThan(ONE_DAY_MS);
+}
+
+function expectEventFormDatesMatch(a: EventFormDates, b: EventFormDates) {
+	for (const label of EVENT_DATE_FIELD_LABELS) {
+		expectSameCalendarDay(a[label], b[label]);
+		expect(Math.abs(a[label].getTime() - b[label].getTime())).toBeLessThan(ONE_DAY_MS);
+	}
+}
+
 test('Unauthorized access to admin pages', async ({ page }) => {
 	const response = await page.goto('/admin');
 	await expect(response?.status()).toBe(StatusCodes.UNAUTHORIZED);
@@ -15,12 +90,7 @@ test('Unauthorized access to admin pages', async ({ page }) => {
 });
 
 test('Login and view events', async ({ page }) => {
-	await page.goto('/login');
-	await page.locator('input[name="email"]').fill('john.doe@example.com');
-	await page.locator('input[name="password"]').fill('password');
-	await page.locator('.login-button').click();
-	await page.waitForURL('/profile');
-	await page.goto('/admin/events');
+	await loginAsAdminAndGoToEvents(page);
 	const eventsList = await page.locator('.entity-list');
 	// List item should exist
 	await expect(eventsList.locator('li').first()).toContainText('Name');
@@ -149,4 +219,93 @@ test('Admin should be able to create and edit events', async ({ page }) => {
 	await itemLocator.getByRole('button').nth(1).click();
 	await page.locator('html').click();
 	await expect(itemLocator.getByText('My test event edited')).toBeVisible();
+});
+
+test('Admin can Duplicate an Event from the row action menu', async ({ page }) => {
+	test.setTimeout(60_000);
+	await page.setViewportSize({ width: 1280, height: 1200 });
+
+	await loginAsAdminAndGoToEvents(page);
+
+	const sourceTagline = 'Where breaking things is part of the fun!';
+	const sourceDescription =
+		'Join our quirky beta testing event where finding bugs is celebrated and edge cases are embraced. Submit your most creative ways of stress-testing applications, or just help us find interesting ways to make things go wrong!';
+
+	const sourceName = 'Debug Derby';
+	const debugDerbyRow = page
+		.locator('.entity-list li')
+		.filter({ has: page.getByText(sourceName, { exact: true }) });
+	await debugDerbyRow.getByRole('button').nth(1).click();
+	await page.getByRole('menuitem', { name: 'Duplicate' }).click();
+	await page.waitForURL(/\/admin\/events\/create\?from=\d+/);
+	const sourceEventId = new URL(page.url()).searchParams.get('from');
+	expect(sourceEventId).toBeTruthy();
+
+	await expect(page.locator('input[name="name"]')).toHaveValue(`${sourceName} (copy)`);
+	await expect(page.locator('input[name="tagline"]')).toHaveValue(sourceTagline);
+	await expect(page.locator('input[name="description"]')).toHaveValue(sourceDescription);
+
+	const duplicateDates = await readEventFormDates(page);
+	expectFreshCreateEventDateDefaults(duplicateDates);
+
+	await page.goto('/admin/events/create');
+	const blankCreateDates = await readEventFormDates(page);
+	expectFreshCreateEventDateDefaults(blankCreateDates);
+	expectEventFormDatesMatch(duplicateDates, blankCreateDates);
+
+	await page.goto(`/admin/events/create?from=${sourceEventId}`);
+	await page.waitForURL(/\/admin\/events\/create\?from=\d+/);
+
+	const generalRules = page.locator('form .event-rule');
+	await expect(generalRules).toHaveCount(2);
+	await expect(generalRules.nth(0)).toHaveValue(
+		'Submissions must not use copyrighted material without explicit rights or licenses.'
+	);
+	await expect(generalRules.nth(0)).toBeDisabled();
+	await expect(generalRules.nth(1)).toHaveValue(
+		'Kreacon may use and publish submissions on their websites/newsletters with appropriate attribution and links.'
+	);
+	await expect(generalRules.nth(1)).toBeDisabled();
+
+	await expect(
+		page.getByRole('heading', { name: 'Category: Archeological Photography' })
+	).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Category: Prehistoric Sounds' })).toBeVisible();
+	await expect(
+		page.getByRole('heading', { name: 'Category: Zoological Animations' })
+	).toBeVisible();
+
+	const archeologyCategory = page
+		.getByRole('heading', { name: 'Category: Archeological Photography' })
+		.locator('..');
+	const archeologyRules = archeologyCategory.locator('.category-rule');
+	await expect(archeologyRules).toHaveCount(3);
+	await expect(archeologyRules.nth(0)).toHaveValue(
+		"The 'General Rules' apply to all competition categories."
+	);
+	await expect(archeologyRules.nth(0)).toBeDisabled();
+
+	const duplicateName = 'Duplicated Debug Derby Event';
+	await page.locator('input[name="name"]').fill(duplicateName);
+	await page.getByRole('button', { name: 'Create Event' }).click();
+	await page.waitForURL('/admin/events');
+
+	await expect(page.locator('.entity-list li').filter({ hasText: duplicateName })).toBeVisible();
+
+	const duplicateRow = page.locator('.entity-list li').filter({ hasText: duplicateName });
+	await duplicateRow.getByRole('button').nth(1).click();
+	await page.getByRole('menuitem', { name: 'Edit' }).click();
+	await expect(page.locator('input[name="tagline"]')).toHaveValue(sourceTagline);
+	await expect(page.locator('input[name="description"]')).toHaveValue(sourceDescription);
+	await expect(page.locator('form .event-rule')).toHaveCount(2);
+
+	await page.goto(`/admin/events/${sourceEventId}/edit`);
+	await expect(page.locator('input[name="name"]')).toHaveValue(sourceName);
+	await expect(page.locator('input[name="tagline"]')).toHaveValue(sourceTagline);
+
+	await page.goto('/admin/events/create?from=999999');
+	await expect(page.locator('input[name="name"]')).toHaveValue('');
+	await expect(page.locator('input[name="tagline"]')).toHaveValue('');
+	await expect(page.locator('input[name="description"]')).toHaveValue('');
+	await expect(page.locator('form .event-rule')).toHaveCount(0);
 });
