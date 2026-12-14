@@ -143,3 +143,151 @@ test('Revoked Ticket holder cannot submit Entries for that Event', async ({ page
 	await page.getByLabel('Event').click();
 	await expect(page.getByRole('option', { name: 'Debug Derby' })).toBeVisible();
 });
+
+async function selectIssueOption(page: Page, optionName: string | RegExp) {
+	const option = page.getByRole('option', { name: optionName });
+	await option.waitFor({ state: 'attached' });
+	await option.click();
+}
+
+test('Admin can issue a Ticket; restored rows stay unique; eligibility is enforced', async ({
+	page,
+	browser
+}) => {
+	test.setTimeout(60_000);
+	await loginAs(page, 'john.doe@example.com');
+	await page.goto('/admin/tickets');
+
+	// Active holders for the chosen Event are not offered
+	await page.getByRole('button', { name: 'Issue ticket' }).click();
+	await expect(page.getByRole('dialog', { name: 'Issue ticket' })).toBeVisible();
+	await page.getByLabel('Select an event').click();
+	await selectIssueOption(page, 'Debug Derby');
+	await page.getByLabel('Select a user').click();
+	await expect(page.getByRole('option', { name: /john_doe/ })).toHaveCount(0);
+	await expect(page.getByRole('option', { name: /alice_smith/ })).toHaveCount(0);
+	await expect(page.getByRole('option', { name: /wilma_flintstone/ })).toBeVisible();
+	await page.keyboard.press('Escape');
+	await page
+		.getByRole('dialog', { name: 'Issue ticket' })
+		.locator('button[data-dialog-close]')
+		.last()
+		.click();
+
+	// Banned Users are not offered
+	await page.goto('/admin/users');
+	const notVerifiedRow = page.locator('.entity-list li', { hasText: 'not_verified' });
+	await notVerifiedRow.getByRole('button').nth(1).click();
+	await page.getByRole('menuitem', { name: 'Ban user' }).click();
+	await expect(notVerifiedRow.locator('div').filter({ hasText: 'Status' })).toContainText('banned');
+
+	await page.goto('/admin/tickets');
+	await page.getByRole('button', { name: 'Issue ticket' }).click();
+	await page.getByLabel('Select an event').click();
+	await selectIssueOption(page, 'Fossil Finds');
+	await page.getByLabel('Select a user').click();
+	await expect(page.getByRole('option', { name: /not_verified/ })).toHaveCount(0);
+	await page.keyboard.press('Escape');
+	await page
+		.getByRole('dialog', { name: 'Issue ticket' })
+		.locator('button[data-dialog-close]')
+		.last()
+		.click();
+
+	await page.goto('/admin/users');
+	await notVerifiedRow.getByRole('button').nth(1).click();
+	await page.getByRole('menuitem', { name: 'Unban user' }).click();
+	await expect(notVerifiedRow.locator('div').filter({ hasText: 'Status' })).toContainText('active');
+
+	// Issue creates an active Ticket with a generated code
+	await page.goto('/admin/tickets');
+	const beforeCountText = await page.locator('.pagination').textContent();
+	const beforeMatch = beforeCountText?.match(/of (\d+)/);
+	const beforeTotal = Number(beforeMatch?.[1] ?? '0');
+
+	await page.getByRole('button', { name: 'Issue ticket' }).click();
+	await page.getByLabel('Select an event').click();
+	await selectIssueOption(page, 'Debug Derby');
+	await page.getByLabel('Select a user').click();
+	await selectIssueOption(page, /wilma_flintstone/);
+	await page.getByRole('button', { name: 'Issue', exact: true }).click();
+	await expect(page.getByText(/Ticket issued to wilma_flintstone/i)).toBeVisible();
+	await page
+		.getByRole('dialog', { name: 'Issue ticket' })
+		.getByRole('button', { name: 'Done' })
+		.click();
+
+	await page.goto('/admin/tickets?username=wilma_flintstone');
+	await expect(page.locator('.pagination')).toContainText('Showing 1-1 of 1');
+	const wilmaRow = page.locator('.entity-list li', { hasText: 'wilma_flintstone' }).first();
+	await expect(wilmaRow).toContainText('Debug Derby');
+	await expect(wilmaRow.locator('div').filter({ hasText: 'Status' }).first()).toContainText(
+		'active'
+	);
+	const issuedCode =
+		(await wilmaRow.locator('div').filter({ hasText: 'Code' }).first().textContent()) ?? '';
+	expect(issuedCode).toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+
+	// Issued User can submit Entries (event appears as eligible)
+	const wilmaContext = await browser.newContext();
+	const wilmaPage = await wilmaContext.newPage();
+	await loginAs(wilmaPage, 'wilma.flintstone@example.com');
+	await wilmaPage.goto('/entries/create');
+	await wilmaPage.getByLabel('Event').click();
+	await expect(wilmaPage.getByRole('option', { name: 'Debug Derby' })).toBeVisible();
+	await wilmaContext.close();
+
+	// Issue to a revoked holder restores the same row (no second insert)
+	await page.goto('/admin/tickets');
+	await page.getByLabel('Filter by event').click();
+	await page.getByRole('option', { name: 'Mesozoic Masterpieces' }).click();
+	await expect(page.locator('.pagination')).toContainText('Showing 1-2 of 2');
+
+	await openTicketRowMenu(page, 'john_doe');
+	await page.getByRole('menuitem', { name: 'Revoke' }).click();
+	await page.getByRole('button', { name: 'Revoke', exact: true }).click();
+
+	await page.getByRole('button', { name: 'Issue ticket' }).click();
+	await page.getByLabel('Select an event').click();
+	await selectIssueOption(page, 'Mesozoic Masterpieces');
+	await page.getByLabel('Select a user').click();
+	await expect(page.getByRole('option', { name: /john_doe/ })).toBeVisible();
+	await selectIssueOption(page, /john_doe/);
+	await page.getByRole('button', { name: 'Issue', exact: true }).click();
+	await expect(page.getByText(/Ticket issued to john_doe/i)).toBeVisible();
+	await page
+		.getByRole('dialog', { name: 'Issue ticket' })
+		.getByRole('button', { name: 'Done' })
+		.click();
+
+	await page.getByLabel('Filter by event').click();
+	await page.getByRole('option', { name: 'Mesozoic Masterpieces' }).click();
+	await expect(page.locator('.pagination')).toContainText('Showing 1-2 of 2');
+	const restoredJohn = page.locator('.entity-list li', { hasText: 'john_doe' }).first();
+	await expect(restoredJohn.locator('div').filter({ hasText: 'Status' }).first()).toContainText(
+		'active'
+	);
+
+	await page.goto('/admin/tickets');
+	await expect(page.locator('.pagination')).toContainText(`of ${beforeTotal + 1}`);
+});
+
+test('Non-admin cannot issue Tickets', async ({ page, request }) => {
+	await loginAs(page, 'alice.smith@example.com');
+	const cookies = await page.context().cookies();
+	const cookieHeader = cookies.map((c) => `${c.name}=${c.value}`).join('; ');
+
+	const ticketsPage = await page.goto('/admin/tickets');
+	expect(ticketsPage?.status()).toBe(StatusCodes.FORBIDDEN);
+
+	const response = await request.post('/admin/tickets?/issue', {
+		headers: {
+			Cookie: cookieHeader,
+			'Content-Type': 'application/x-www-form-urlencoded'
+		},
+		data: 'userId=f47ac10b-58cc-4372-a567-0e02b2c3d479&eventId=1'
+	});
+	expect([StatusCodes.FORBIDDEN, StatusCodes.UNAUTHORIZED, StatusCodes.SEE_OTHER]).toContain(
+		response.status()
+	);
+});

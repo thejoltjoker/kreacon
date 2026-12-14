@@ -30,6 +30,10 @@ _Avoid_: booking, purchase, attendee pass, booking number
 An **Admin** withdrawing a **User**'s **Ticket** for an **Event**. The **Ticket** is kept, and an **Admin** can restore it. While revoked, the **User** cannot submit **Entries** in that **Event** and their existing **Entries** there are hidden from everyone but them.
 _Avoid_: delete, ban, cancel
 
+**Issue**:
+An **Admin** granting a **Ticket** to a **User** for an **Event** without external validation. Creates an active **Ticket** with a generated code, or restores a revoked one for the same **User** and **Event**.
+_Avoid_: create ticket, assign, grant booking
+
 **License**:
 The grant under which an **Entry** may be shown and reused.
 _Avoid_: copyright, CC, terms

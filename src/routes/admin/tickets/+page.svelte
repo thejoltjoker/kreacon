@@ -1,16 +1,18 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import AlertDialog from '#lib/components/AlertDialog.svelte';
-	import { BanIcon, CopyIcon, RotateCcwIcon } from '@lucide/svelte';
+	import Button from '#lib/components/Button.svelte';
+	import { BanIcon, CopyIcon, PlusIcon, RotateCcwIcon } from '@lucide/svelte';
 	import EventCombobox from '../../(app)/entries/_components/EventCombobox.svelte';
 	import EntityFilterBar from '../_components/EntityFilterBar.svelte';
 	import EntityList from '../_components/EntityList.svelte';
+	import IssueTicketDialog from './_components/IssueTicketDialog.svelte';
 	import StatusFilter from './_components/StatusFilter.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 
-	type TicketRow = PageData['tickets'][number] & {
+	type TicketRow = Omit<PageData['tickets'][number], 'event'> & {
 		username: string;
 		email: string;
 		event: string;
@@ -19,6 +21,7 @@
 
 	let ticketToRevoke: TicketRow | null = $state(null);
 	let showConfirmDialog = $state(false);
+	let showIssueDialog = $state(false);
 
 	const items = $derived(
 		data.tickets.map((ticket): TicketRow => ({
@@ -68,8 +71,15 @@
 
 <EntityFilterBar entityName="tickets">
 	{#snippet buttons()}
-		<!-- TODO allow admin to add ticket -->
-		<!-- <Button href="/admin/tickets/create" variant="outline" icon={PlusIcon}>Add Ticket</Button> -->
+		<Button
+			variant="outline"
+			icon={PlusIcon}
+			onclick={() => {
+				showIssueDialog = true;
+			}}
+		>
+			Issue ticket
+		</Button>
 
 		<StatusFilter />
 		<EventCombobox
@@ -140,4 +150,13 @@
 			</span>
 		{/snippet}
 	</AlertDialog>
+{/if}
+
+{#if showIssueDialog}
+	<IssueTicketDialog
+		bind:isOpen={showIssueDialog}
+		form={data.issueForm}
+		users={data.issueUsers}
+		events={data.events}
+	/>
 {/if}
