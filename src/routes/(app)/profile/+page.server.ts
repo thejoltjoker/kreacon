@@ -1,7 +1,7 @@
 import { db } from '#lib/server/db';
 import users from '#lib/server/db/schema/user';
 import { fail, redirect } from '@sveltejs/kit';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { message, setError, superValidate, type Infer } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 import type { PageServerLoad } from './$types';
@@ -14,6 +14,7 @@ import { authCheck, isEmailVerified } from '../utils';
 import { updateUserSchema } from '#lib/schemas/user';
 import { z } from 'zod/v4';
 import type { SelectEvent } from '#lib/server/db/schema/event';
+import { getAddTicketConflictMessage } from '#lib/server/tickets';
 
 const ticketSchema = z.object({ id: z.string().min(1).max(255) });
 
@@ -171,6 +172,15 @@ export const actions = {
 
 		if (!event) {
 			return setError(ticketForm, 'id', 'Ticket is invalid.');
+		}
+
+		const existing = await db.query.tickets.findFirst({
+			where: and(eq(tickets.userId, locals.user.id), eq(tickets.eventId, event.id)),
+			columns: { status: true }
+		});
+		const conflictMessage = getAddTicketConflictMessage(existing);
+		if (conflictMessage) {
+			return setError(ticketForm, 'id', conflictMessage);
 		}
 
 		try {

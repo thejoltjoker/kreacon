@@ -30,6 +30,7 @@ export const assignBeacon2026Ticket = async (userId: string): Promise<void> => {
 			return;
 		}
 
+		// Keep do-nothing-on-conflict: a revoked Ticket must stay revoked (never re-activated).
 		await db
 			.insert(tickets)
 			.values({

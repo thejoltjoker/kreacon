@@ -9,6 +9,7 @@ import { fail, message, superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 import type { Actions, PageServerLoad } from './$types';
 import { createBackendLogger } from '#lib/server/logger';
+import { activeTicket } from '#lib/server/tickets';
 import { isAuthenticated, isEmailVerified } from '../../utils';
 
 const logger = createBackendLogger('entries/create');
@@ -33,6 +34,7 @@ export const load = (async ({ locals }) => {
 		where: eq(users.id, locals.user.id),
 		with: {
 			tickets: {
+				where: activeTicket,
 				with: {
 					event: {
 						with: { eventCategories: { with: { category: true, rules: true } }, rules: true }
@@ -119,7 +121,7 @@ export const actions = {
 			where: eq(users.id, user.id),
 			with: {
 				tickets: {
-					where: eq(tickets.eventId, form.data.eventId),
+					where: and(eq(tickets.eventId, form.data.eventId), activeTicket),
 					with: {
 						event: {
 							with: { eventCategories: { with: { category: true } } }

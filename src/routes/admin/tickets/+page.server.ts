@@ -1,18 +1,23 @@
 import { db } from '#lib/server/db';
-import { eq } from 'drizzle-orm';
+import { and, eq, type SQL } from 'drizzle-orm';
 import { adminCheck } from '../utils';
 import type { PageServerLoad } from './$types';
 import { tickets, users } from '#lib/server/db/schema';
 import { count } from 'drizzle-orm/sql/functions';
 import type { User } from '#lib/server/db/schema/user';
+import { ticketStatus, type TicketStatus } from '#lib/types/ticketStatus';
 
 export const load = (async ({ locals, url }) => {
 	adminCheck(locals);
-	// Add pagination and sorting params
 	const page = Number(url.searchParams.get('page') ?? '1');
 	const sortBy = url.searchParams.get('sortBy') ?? 'newest';
 	const username = url.searchParams.get('username');
 	const event = url.searchParams.get('event');
+	const statusParam = url.searchParams.get('status');
+	const status: TicketStatus | undefined =
+		statusParam != null && (ticketStatus as readonly string[]).includes(statusParam)
+			? (statusParam as TicketStatus)
+			: undefined;
 	const perPage = 48;
 
 	let user: User | undefined;
@@ -22,22 +27,29 @@ export const load = (async ({ locals, url }) => {
 		});
 	}
 
+	const conditions: SQL[] = [];
+	if (username != null && !user) {
+		// Unknown username: force empty result rather than silently ignoring the filter
+		conditions.push(eq(tickets.userId, '00000000-0000-0000-0000-000000000000'));
+	} else if (user) {
+		conditions.push(eq(tickets.userId, user.id));
+	}
+	if (event) {
+		conditions.push(eq(tickets.eventId, Number(event)));
+	}
+	if (status) {
+		conditions.push(eq(tickets.status, status));
+	}
+	const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+
 	const result = await db.transaction(async (tx) => {
-		const result = await tx.query.tickets.findMany({
+		const ticketRows = await tx.query.tickets.findMany({
 			with: {
 				user: { columns: { username: true, email: true, id: true } },
-				event: { columns: { name: true, id: true } }
+				event: { columns: { name: true, id: true } },
+				revokedByUser: { columns: { username: true } }
 			},
-			where(fields) {
-				if (user && event) {
-					return eq(fields.userId, user.id) && eq(fields.eventId, Number(event));
-				} else if (user) {
-					return eq(fields.userId, user.id);
-				} else if (event) {
-					return eq(fields.eventId, Number(event));
-				}
-				return undefined;
-			},
+			where: whereClause,
 			orderBy: (items, { desc }) => {
 				switch (sortBy) {
 					default:
@@ -48,27 +60,19 @@ export const load = (async ({ locals, url }) => {
 			offset: (page - 1) * perPage
 		});
 
-		const [totalCount] = await tx
-			.select({ count: count() })
-			.from(tickets)
-			.where(
-				user && event
-					? eq(tickets.userId, user.id) && eq(tickets.eventId, Number(event))
-					: user
-						? eq(tickets.userId, user.id)
-						: event
-							? eq(tickets.eventId, Number(event))
-							: undefined
-			);
+		const [totalCount] = await tx.select({ count: count() }).from(tickets).where(whereClause);
 
-		return { tickets: result, totalCount };
+		const allEvents = await tx.query.events.findMany({
+			columns: { id: true, name: true },
+			orderBy: (items, { asc }) => asc(items.name)
+		});
+
+		return { tickets: ticketRows, totalCount, allEvents };
 	});
 
 	return {
 		tickets: result.tickets,
-		events: Array.from(
-			new Map(result.tickets.map((ticket) => [ticket.event.id, ticket.event])).values()
-		),
+		events: result.allEvents,
 		pagination: {
 			page,
 			perPage,
