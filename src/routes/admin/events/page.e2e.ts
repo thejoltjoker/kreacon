@@ -64,15 +64,15 @@ function expectFreshCreateEventDateDefaults(dates: EventFormDates) {
 	expect(Math.abs(dates['Submissions Open At'].getTime() - now)).toBeLessThan(5 * 60 * 1000);
 
 	const submissionsOpen = dates['Submissions Open At'].getTime();
-	expect(Math.abs(dates['Submissions Close At'].getTime() - submissionsOpen - 7 * ONE_DAY_MS)).toBeLessThan(
-		ONE_DAY_MS
-	);
-	expect(Math.abs(dates['Voting Open At'].getTime() - submissionsOpen - 7 * ONE_DAY_MS)).toBeLessThan(
-		ONE_DAY_MS
-	);
-	expect(Math.abs(dates['Voting Close At'].getTime() - submissionsOpen - 14 * ONE_DAY_MS)).toBeLessThan(
-		ONE_DAY_MS
-	);
+	expect(
+		Math.abs(dates['Submissions Close At'].getTime() - submissionsOpen - 7 * ONE_DAY_MS)
+	).toBeLessThan(ONE_DAY_MS);
+	expect(
+		Math.abs(dates['Voting Open At'].getTime() - submissionsOpen - 7 * ONE_DAY_MS)
+	).toBeLessThan(ONE_DAY_MS);
+	expect(
+		Math.abs(dates['Voting Close At'].getTime() - submissionsOpen - 14 * ONE_DAY_MS)
+	).toBeLessThan(ONE_DAY_MS);
 }
 
 function expectEventFormDatesMatch(a: EventFormDates, b: EventFormDates) {
@@ -290,9 +290,7 @@ test('Admin can Duplicate an Event from the row action menu', async ({ page }) =
 	await page.getByRole('button', { name: 'Create Event' }).click();
 	await page.waitForURL('/admin/events');
 
-	await expect(
-		page.locator('.entity-list li').filter({ hasText: duplicateName })
-	).toBeVisible();
+	await expect(page.locator('.entity-list li').filter({ hasText: duplicateName })).toBeVisible();
 
 	const duplicateRow = page.locator('.entity-list li').filter({ hasText: duplicateName });
 	await duplicateRow.getByRole('button').nth(1).click();

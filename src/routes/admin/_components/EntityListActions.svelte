@@ -68,7 +68,7 @@
 							{#if hrefValue != null}
 								<a
 									href={hrefValue}
-									class="gap-sm text-inherit no-underline hover:text-inherit visited:text-inherit flex w-full items-center justify-start"
+									class="gap-sm flex w-full items-center justify-start text-inherit no-underline visited:text-inherit hover:text-inherit"
 								>
 									<Icon class="size-5" />
 									{labelText}
