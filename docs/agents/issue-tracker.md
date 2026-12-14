@@ -2,13 +2,31 @@
 
 Issues and specs for this repo live as GitHub issues on `thejoltjoker/kreacon`. Use the `gh` CLI for all operations.
 
-Work is also tracked on the **Kreacon** GitHub Project: https://github.com/users/thejoltjoker/projects/5 (project number `5`, owner `thejoltjoker`). After creating an issue, add it to the project:
+Work is also tracked on the **Kreacon** GitHub Project: https://github.com/users/thejoltjoker/projects/5 (project number `5`, owner `thejoltjoker`). After creating an issue, add it to the project (new items land in **Backlog**):
 
 ```
 gh project item-add 5 --owner thejoltjoker --url <issue-url>
 ```
 
 Project **Status** is independent of triage labels: Backlog → Ready → In progress → In review → Done. **Category**, **Priority**, **Estimate**, and **Sprint** live on the project, not as repo labels.
+
+### Moving Status (agents)
+
+Agents **must** keep project Status in sync while implementing. Do not move to **Done** — a human does that.
+
+| When | Set Status to |
+| ---- | ------------- |
+| New issue added to the project | **Backlog** (default after `item-add`; set explicitly if needed) |
+| Starting implementation on a ticket | **In progress** |
+| Opening / creating the PR for that ticket | **In review** |
+| Work merged / finished | *(human only — leave Status alone)* |
+
+```
+gh project item-edit 5 --owner thejoltjoker --url <issue-url> --field "Status" --value "In progress"
+gh project item-edit 5 --owner thejoltjoker --url <issue-url> --field "Status" --value "In review"
+```
+
+Use the issue URL (not the PR URL) when the project item is the issue. If the PR itself is the project item, use the PR URL instead.
 
 ## Conventions
 
