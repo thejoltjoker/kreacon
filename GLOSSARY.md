@@ -23,8 +23,12 @@ A **User**'s work in one **Category** of one **Event**, held with a **Ticket**. 
 _Avoid_: submission, work, creation
 
 **Ticket**:
-Proof that a **User** may submit an **Entry** in an **Event**.
+Proof that a **User** may submit an **Entry** in an **Event**. An **Admin** can **Revoke** it, after which the **User** is treated as having no **Ticket** for that **Event** and cannot add one again, until an **Admin** restores it.
 _Avoid_: booking, purchase, attendee pass, booking number
+
+**Revoke**:
+An **Admin** withdrawing a **User**'s **Ticket** for an **Event**. The **Ticket** is kept, and an **Admin** can restore it. While revoked, the **User** cannot submit **Entries** in that **Event** and their existing **Entries** there are hidden from everyone but them.
+_Avoid_: delete, ban, cancel
 
 **License**:
 The grant under which an **Entry** may be shown and reused.
@@ -45,7 +49,7 @@ A person with an identity on Kreacon.
 _Avoid_: member, creator, author, participant, attendee
 
 **Admin**:
-A **User** who can moderate **Entries** and manage **Events**.
+A **User** who can moderate **Entries**, manage **Events**, and manage **Tickets**.
 _Avoid_: superadmin, crew, moderator
 
 ### Work
