@@ -19,7 +19,3 @@ export function getAddTicketConflictMessage(
 	if (existing.status === 'revoked') return REVOKED_TICKET_READD_ERROR;
 	return ALREADY_ADDED_TICKET_ERROR;
 }
-
-export function isActiveTicket(ticket: { status: TicketStatus } | null | undefined): boolean {
-	return ticket?.status === 'active';
-}

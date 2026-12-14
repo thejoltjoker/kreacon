@@ -36,11 +36,9 @@ export const load = (async ({ locals, url }) => {
 		});
 	}
 
+	const unknownUsername = username != null && !user;
 	const conditions: SQL[] = [];
-	if (username != null && !user) {
-		// Unknown username: force empty result rather than silently ignoring the filter
-		conditions.push(eq(tickets.userId, '00000000-0000-0000-0000-000000000000'));
-	} else if (user) {
+	if (user) {
 		conditions.push(eq(tickets.userId, user.id));
 	}
 	if (event) {
@@ -57,6 +55,32 @@ export const load = (async ({ locals, url }) => {
 	);
 
 	const result = await db.transaction(async (tx) => {
+		const allEvents = await tx.query.events.findMany({
+			columns: { id: true, name: true },
+			orderBy: (items, { asc: orderAsc }) => orderAsc(items.name)
+		});
+
+		const issueUsers = await tx.query.users.findMany({
+			where: eq(users.status, 'active'),
+			columns: { id: true, username: true, email: true },
+			with: {
+				tickets: {
+					columns: { eventId: true, status: true }
+				}
+			},
+			orderBy: (items, { asc: orderAsc }) => orderAsc(items.username)
+		});
+
+		// Unknown username filter: empty list without a magic UUID predicate
+		if (unknownUsername) {
+			return {
+				tickets: [],
+				totalCount: { count: 0 },
+				allEvents,
+				issueUsers
+			};
+		}
+
 		const ticketRows = await tx.query.tickets.findMany({
 			with: {
 				user: { columns: { username: true, email: true, id: true } },
@@ -75,22 +99,6 @@ export const load = (async ({ locals, url }) => {
 		});
 
 		const [totalCount] = await tx.select({ count: count() }).from(tickets).where(whereClause);
-
-		const allEvents = await tx.query.events.findMany({
-			columns: { id: true, name: true },
-			orderBy: (items, { asc: orderAsc }) => orderAsc(items.name)
-		});
-
-		const issueUsers = await tx.query.users.findMany({
-			where: eq(users.status, 'active'),
-			columns: { id: true, username: true, email: true },
-			with: {
-				tickets: {
-					columns: { eventId: true, status: true }
-				}
-			},
-			orderBy: (items, { asc: orderAsc }) => orderAsc(items.username)
-		});
 
 		return { tickets: ticketRows, totalCount, allEvents, issueUsers };
 	});

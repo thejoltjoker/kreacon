@@ -14,7 +14,7 @@ import { authCheck, isEmailVerified } from '../utils';
 import { updateUserSchema } from '#lib/schemas/user';
 import { z } from 'zod/v4';
 import type { SelectEvent } from '#lib/server/db/schema/event';
-import { getAddTicketConflictMessage } from '#lib/server/tickets';
+import { activeTicket, getAddTicketConflictMessage } from '#lib/server/tickets';
 
 const ticketSchema = z.object({ id: z.string().min(1).max(255) });
 
@@ -32,6 +32,7 @@ export const load = (async ({ locals }) => {
 			accounts: { columns: { provider: true, providerAccountId: true } },
 			tickets: {
 				columns: { id: true, code: true },
+				where: activeTicket,
 				with: {
 					event: {
 						columns: {

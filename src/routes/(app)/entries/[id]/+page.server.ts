@@ -1,5 +1,5 @@
 import { db } from '#lib/server/db';
-import { entries } from '#lib/server/db/schema';
+import { entries, tickets } from '#lib/server/db/schema';
 import reactions, { insertReactionSchema } from '#lib/server/db/schema/reaction';
 import { fail, redirect } from '@sveltejs/kit';
 import { and, eq, sql } from 'drizzle-orm';
@@ -9,7 +9,8 @@ import { StatusCodes } from 'http-status-codes';
 import { isAuthenticated, isEmailVerified } from '../../utils';
 import { createBackendLogger } from '#lib/server/logger';
 import { isBetweenDates } from '#lib/helpers/isBetweenDates';
-import { canViewerSeeEntry, isEntryTicketHidden } from '#lib/entryVisibility';
+import { isEntryTicketHidden } from '#lib/entryVisibility';
+import { entryListVisibility } from '#lib/server/entryVisibility';
 const logger = createBackendLogger('/entries/[id]');
 export const load = (async ({ params, locals }) => {
 	const { id } = params;
@@ -17,10 +18,19 @@ export const load = (async ({ params, locals }) => {
 
 	const result = await db.transaction(async (tx) => {
 		const entry = await tx.query.entries.findFirst({
-			where: eq(entries.id, id),
+			where: (table) =>
+				and(
+					eq(table.id, id),
+					entryListVisibility(locals.user?.id, {
+						userId: table.userId,
+						eventId: table.eventId,
+						status: table.status
+					})
+				),
 			columns: {
 				id: true,
 				userId: true,
+				eventId: true,
 				title: true,
 				views: true,
 				createdAt: true,
@@ -29,7 +39,6 @@ export const load = (async ({ params, locals }) => {
 				description: true
 			},
 			with: {
-				ticket: { columns: { status: true } },
 				media: {
 					columns: {
 						url: true,
@@ -88,17 +97,15 @@ export const load = (async ({ params, locals }) => {
 			}
 		});
 
-		if (
-			entry == null ||
-			!canViewerSeeEntry({
-				status: entry.status,
-				userId: entry.userId,
-				ticket: entry.ticket,
-				viewerId: locals.user?.id
-			})
-		) {
+		if (entry == null) {
 			return null;
 		}
+
+		// Event-level Ticket (same rule as galleries), not entry.ticketId alone
+		const ownerTicket = await tx.query.tickets.findFirst({
+			where: and(eq(tickets.userId, entry.userId), eq(tickets.eventId, entry.eventId)),
+			columns: { status: true }
+		});
 
 		await tx
 			.update(entries)
@@ -107,22 +114,23 @@ export const load = (async ({ params, locals }) => {
 
 		logger.info(`Incremented view count for entry ID: ${id}`);
 
-		return entry;
+		return { entry, ownerTicket };
 	});
 
 	if (!result) {
 		logger.warn(`Entry with ID: ${id} not found or not visible`);
 	}
 
-	const isVoted = Boolean(result?.votes && result?.votes.length > 0);
+	const entry = result?.entry ?? null;
+	const isVoted = Boolean(entry?.votes && entry?.votes.length > 0);
 	const isOpenForVoting =
-		result && isBetweenDates(new Date(), result.event.votingOpenAt, result.event.votingCloseAt);
-	const ticketRevoked = result != null && isEntryTicketHidden(result.ticket);
+		entry && isBetweenDates(new Date(), entry.event.votingOpenAt, entry.event.votingCloseAt);
+	const ticketRevoked = result != null && isEntryTicketHidden(result.ownerTicket);
 
-	const title = result?.event
-		? { text: result.event.name, href: `/entries?event=${result.event.id}` }
+	const title = entry?.event
+		? { text: entry.event.name, href: `/entries?event=${entry.event.id}` }
 		: { text: 'Entries', href: '/entries' };
-	return { entry: result, user: locals.user, isVoted, title, isOpenForVoting, ticketRevoked };
+	return { entry, user: locals.user, isVoted, title, isOpenForVoting, ticketRevoked };
 }) satisfies PageServerLoad;
 
 export const actions = {
