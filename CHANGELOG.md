@@ -163,6 +163,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [#224](https://github.com/thejoltjoker/kreacon/pull/224)
 - Duplicate events from the admin events list
   [#227](https://github.com/thejoltjoker/kreacon/pull/227)
+- Make AI agents update progress in GitHub project
+  [#230](https://github.com/thejoltjoker/kreacon/pull/230)
 
 ### Deprecated
 
