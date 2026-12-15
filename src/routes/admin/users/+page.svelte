@@ -3,13 +3,17 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import type { UserStatus } from '#lib/types/userStatus';
-	import { BanIcon, ShieldIcon, TicketIcon } from '@lucide/svelte';
+	import { BanIcon, ShieldIcon, TicketIcon, TicketPlusIcon } from '@lucide/svelte';
 	import EntityFilterBar from '../_components/EntityFilterBar.svelte';
 	import EntityList from '../_components/EntityList.svelte';
+	import IssueTicketDialog from '../tickets/_components/IssueTicketDialog.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 	const currentUser = $derived(page.data.user);
+
+	let showIssueDialog = $state(false);
+	let issueUserId = $state<string | undefined>(undefined);
 
 	let users = $derived(
 		data.users.map((user) => ({
@@ -72,6 +76,15 @@
 			onClick: (value) => goto(resolve(`/admin/tickets?username=${value.username}`))
 		},
 		{
+			label: 'Issue ticket',
+			icon: TicketPlusIcon,
+			onClick: (value) => {
+				issueUserId = value.id;
+				showIssueDialog = true;
+			},
+			isHidden: (user: (typeof users)[number]) => user.status === 'banned'
+		},
+		{
 			label: 'Toggle admin',
 			icon: ShieldIcon,
 			onClick: (value) => handleToggleAdmin(value),
@@ -92,3 +105,13 @@
 	]}
 	pagination={data.pagination}
 />
+
+{#if showIssueDialog}
+	<IssueTicketDialog
+		bind:isOpen={showIssueDialog}
+		form={data.issueForm}
+		users={data.issueUsers}
+		events={data.events}
+		preselectedUserId={issueUserId}
+	/>
+{/if}

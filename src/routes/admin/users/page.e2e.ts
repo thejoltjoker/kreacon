@@ -30,6 +30,22 @@ test('Admin should be able to manage users', async ({ page }) => {
 	await page.getByRole('menuitem', { name: 'Show tickets' }).click();
 	await page.waitForURL('/admin/tickets?username=alice_smith');
 
+	// Issue ticket (pre-selects the row user; Events they hold are not offered)
+	await page.goto('/admin/users');
+	await listItemActionsLocator.click();
+	await page.getByRole('menuitem', { name: 'Issue ticket' }).click();
+	const issueDialog = page.getByRole('dialog', { name: 'Issue ticket' });
+	await expect(issueDialog).toBeVisible();
+	const userCombobox = issueDialog.locator('.combobox input');
+	await expect(userCombobox).toHaveValue(/alice_smith/);
+	await expect(userCombobox).toBeDisabled();
+	await issueDialog.getByLabel('Select an event').click();
+	await expect(page.getByRole('option', { name: 'Debug Derby' })).toHaveCount(0);
+	await expect(page.getByRole('option', { name: 'Mesozoic Masterpieces' })).toHaveCount(0);
+	await expect(page.getByRole('option', { name: 'Fossil Finds' })).toBeVisible();
+	await page.keyboard.press('Escape');
+	await issueDialog.locator('button[data-dialog-close]').last().click();
+
 	// Ban user
 	await page.goto('/admin/users');
 	const statusLocator = listItemLocator.locator('div').filter({ hasText: 'Status' });
