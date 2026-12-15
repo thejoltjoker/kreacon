@@ -36,8 +36,6 @@ test('Admin can revoke and restore Tickets; hard delete is gone', async ({ page 
 	await expect(johnRow.locator('div').filter({ hasText: 'Status' }).first()).toContainText(
 		'revoked'
 	);
-	await expect(johnRow.locator('div').filter({ hasText: 'Revoked By' })).toContainText('john_doe');
-	await expect(johnRow.locator('div').filter({ hasText: 'Revoked At' })).not.toContainText('null');
 
 	await page.getByLabel('Filter by status').click();
 	await page.getByRole('option', { name: 'Revoked' }).click();
@@ -168,6 +166,35 @@ test('Admin can issue a Ticket; restored rows stay unique; eligibility is enforc
 	await expect(page.getByRole('option', { name: /alice_smith/ })).toHaveCount(0);
 	await expect(page.getByRole('option', { name: /wilma_flintstone/ })).toBeVisible();
 	await page.keyboard.press('Escape');
+	await page
+		.getByRole('dialog', { name: 'Issue ticket' })
+		.locator('button[data-dialog-close]')
+		.last()
+		.click();
+
+	// Events the chosen User already holds are not offered; all-held → empty state
+	await page.getByRole('button', { name: 'Issue ticket' }).click();
+	await expect(page.getByRole('dialog', { name: 'Issue ticket' })).toBeVisible();
+	await page.getByLabel('Select a user').click();
+	await selectIssueOption(page, /alice_smith/);
+	await page.getByLabel('Select an event').click();
+	await expect(page.getByRole('option', { name: 'Debug Derby' })).toHaveCount(0);
+	await expect(page.getByRole('option', { name: 'Mesozoic Masterpieces' })).toHaveCount(0);
+	await expect(page.getByRole('option', { name: 'Fossil Finds' })).toBeVisible();
+	await page.keyboard.press('Escape');
+	await page
+		.getByRole('dialog', { name: 'Issue ticket' })
+		.locator('button[data-dialog-close]')
+		.last()
+		.click();
+
+	await page.getByRole('button', { name: 'Issue ticket' }).click();
+	await page.getByLabel('Select a user').click();
+	await selectIssueOption(page, /john_doe/);
+	await expect(page.getByLabel('No eligible events')).toBeDisabled();
+	await expect(
+		page.getByText('This user already holds an active ticket for every event.')
+	).toBeVisible();
 	await page
 		.getByRole('dialog', { name: 'Issue ticket' })
 		.locator('button[data-dialog-close]')

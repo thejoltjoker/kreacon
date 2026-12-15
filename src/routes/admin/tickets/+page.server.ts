@@ -3,6 +3,7 @@ import { db } from '#lib/server/db';
 import { events, tickets, users } from '#lib/server/db/schema';
 import type { User } from '#lib/server/db/schema/user';
 import { createBackendLogger } from '#lib/server/logger';
+import { loadIssueTicketOptions } from '#lib/server/tickets/loadIssueTicketOptions';
 import type { SuperFormMessage } from '#lib/types/SuperFormMessage';
 import { ticketStatus, type TicketStatus } from '#lib/types/ticketStatus';
 import { fail } from '@sveltejs/kit';
@@ -55,21 +56,7 @@ export const load = (async ({ locals, url }) => {
 	);
 
 	const result = await db.transaction(async (tx) => {
-		const allEvents = await tx.query.events.findMany({
-			columns: { id: true, name: true },
-			orderBy: (items, { asc: orderAsc }) => orderAsc(items.name)
-		});
-
-		const issueUsers = await tx.query.users.findMany({
-			where: eq(users.status, 'active'),
-			columns: { id: true, username: true, email: true },
-			with: {
-				tickets: {
-					columns: { eventId: true, status: true }
-				}
-			},
-			orderBy: (items, { asc: orderAsc }) => orderAsc(items.username)
-		});
+		const { allEvents, issueUsers } = await loadIssueTicketOptions(tx);
 
 		// Unknown username filter: empty list without a magic UUID predicate
 		if (unknownUsername) {
