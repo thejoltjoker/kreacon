@@ -39,12 +39,12 @@
 			collisionPadding={16}
 			{...contentProps}
 			class={cn(
-				'rounded-form border-shade-600 bg-shade-900 p-xs z-40 flex max-h-60 w-(--bits-select-anchor-width) flex-col overflow-hidden border',
+				'rounded-form border-muted-background bg-muted-background p-xs z-40 flex max-h-60 w-(--bits-select-anchor-width) flex-col overflow-hidden border',
 				contentProps?.class
 			)}
 		>
 			<Select.ScrollUpButton
-				class="py-2xs hover:bg-shade-800 focus-visible:bg-shade-800 z-50 flex items-center justify-center rounded-full"
+				class="py-2xs hover:bg-muted-foreground focus-visible:bg-muted-foreground z-50 flex items-center justify-center rounded-full"
 			>
 				<ChevronUpIcon class="size-4" />
 			</Select.ScrollUpButton>
@@ -55,7 +55,7 @@
 							{value}
 							{label}
 							{disabled}
-							class="gap-sm px-md py-sm hover:bg-shade-800 data-highlighted:bg-shade-800 data-selected:bg-shade-700 data-selected:hover:bg-shade-800 flex cursor-pointer items-center justify-between rounded-sm transition-colors"
+							class="select-item group gap-sm px-md data-highlighted:bg-muted-foreground"
 						>
 							{#snippet children({ selected })}
 								{label}
@@ -68,7 +68,7 @@
 				{/if}
 			</Select.Viewport>
 			<Select.ScrollDownButton
-				class="py-2xs hover:bg-shade-800 focus-visible:bg-shade-800 z-50 flex items-center justify-center rounded-full"
+				class="py-2xs hover:bg-muted-foreground focus-visible:bg-muted-foreground z-50 flex items-center justify-center rounded-full"
 			>
 				<ChevronDownIcon class="size-4" />
 			</Select.ScrollDownButton>
