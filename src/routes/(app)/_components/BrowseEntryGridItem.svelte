@@ -13,8 +13,8 @@
 
 	interface Props {
 		entry: Entry & {
-			category: Category;
-			preview: SelectFile;
+			category: Pick<Category, 'name' | 'mediaType'>;
+			preview: Pick<SelectFile, 'url'>;
 			user: PublicUser;
 			ticket?: { status: TicketStatus } | null;
 		};
@@ -24,7 +24,7 @@
 	let { entry, viewerId }: Props = $props();
 
 	let ticketRevoked = $derived(
-		viewerId != null && entry.user?.id === viewerId && isEntryTicketHidden(entry.ticket)
+		viewerId != null && entry.userId === viewerId && isEntryTicketHidden(entry.ticket)
 	);
 
 	const statusBadgeVariant = $derived(

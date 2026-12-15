@@ -6,7 +6,7 @@
 		entry: {
 			id: string;
 			title: string;
-			user: { username: string; avatar?: { url: string } | null };
+			user: { username: string; avatar?: { url?: string | null } | null };
 			category: { name: string };
 		};
 		badge?: Snippet;

@@ -12,8 +12,8 @@
 
 	interface Props {
 		entry: Entry & {
-			category: Category;
-			preview: SelectFile;
+			category: Pick<Category, 'name' | 'mediaType'>;
+			preview: Pick<SelectFile, 'url'>;
 			user: PublicUser;
 			ticket?: { status: TicketStatus } | null;
 		};

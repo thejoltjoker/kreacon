@@ -3,9 +3,9 @@ import { presentEntryDetailPage } from './presentEntryDetail';
 
 describe('presentEntryDetailPage', () => {
 	it('returns empty title when entry is missing', () => {
-		expect(presentEntryDetailPage(null, undefined)).toEqual({
+		expect(presentEntryDetailPage(null, null)).toEqual({
 			entry: null,
-			user: undefined,
+			user: null,
 			isVoted: false,
 			title: { text: 'Entries', href: '/entries' },
 			isOpenForVoting: false,

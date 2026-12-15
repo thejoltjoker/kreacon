@@ -23,6 +23,7 @@
 		const href = adminTicketsHref(
 			ticketStatusSearchParams(page.url.searchParams.toString(), value)
 		);
+		// @ts-expect-error resolve does not accept dynamic search-param hrefs
 		goto(resolve(href), { replace: true });
 	};
 </script>

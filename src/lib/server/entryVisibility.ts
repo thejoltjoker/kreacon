@@ -1,10 +1,8 @@
-import { and, eq, exists, or, sql, type Column, type SQL } from 'drizzle-orm';
+import { and, eq, exists, or, sql, type SQLWrapper } from 'drizzle-orm';
 import db from '#lib/server/db';
 import { tickets } from './db/schema';
 
-type EntryCol = Column | SQL;
-
-function ownerHasActiveTicket(userIdColumn: EntryCol, eventIdColumn: EntryCol) {
+function ownerHasActiveTicket(userIdColumn: SQLWrapper, eventIdColumn: SQLWrapper) {
 	return exists(
 		db
 			.select({ id: tickets.id })
@@ -20,20 +18,23 @@ function ownerHasActiveTicket(userIdColumn: EntryCol, eventIdColumn: EntryCol) {
 }
 
 export function publiclyVisibleEntry(
-	userIdColumn: EntryCol,
-	eventIdColumn: EntryCol,
-	statusColumn: EntryCol
+	userIdColumn: SQLWrapper,
+	eventIdColumn: SQLWrapper,
+	statusColumn: SQLWrapper
 ) {
-	return and(eq(statusColumn, 'published'), ownerHasActiveTicket(userIdColumn, eventIdColumn));
+	return and(
+		sql`${statusColumn} = ${'published'}`,
+		ownerHasActiveTicket(userIdColumn, eventIdColumn)
+	);
 }
 
 export function entryListVisibility(
 	viewerId: string | undefined,
-	cols: { userId: EntryCol; eventId: EntryCol; status: EntryCol }
+	cols: { userId: SQLWrapper; eventId: SQLWrapper; status: SQLWrapper }
 ) {
 	const publicVis = publiclyVisibleEntry(cols.userId, cols.eventId, cols.status);
 	if (viewerId != null) {
-		return or(eq(cols.userId, viewerId), publicVis);
+		return or(sql`${cols.userId} = ${viewerId}`, publicVis);
 	}
 	return publicVis;
 }
