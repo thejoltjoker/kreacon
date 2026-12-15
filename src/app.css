@@ -71,7 +71,7 @@ layer(base);
 	--mw-screen-lg: 1024px;
 	--mw-screen-xl: 1280px;
 	--mw-screen-2xl: 1536px;
-	--mw-dialog: 500px;
+	--max-width-dialog: 500px;
 
 	/* Custom border radius values */
 	--radius-3xs: 2px;
