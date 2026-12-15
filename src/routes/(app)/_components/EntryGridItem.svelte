@@ -48,7 +48,7 @@
 	>
 		{#if ticketRevoked}
 			<div class="right-sm top-sm absolute z-30">
-				<Badge variant="destructive" id={`entry-ticket-revoked-${entry.id}`}>
+				<Badge variant="destructive" id={`entry-ticket-revoked-${entry.id}`} class="uppercase">
 					{$t('Ticket revoked')}
 				</Badge>
 			</div>
