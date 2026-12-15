@@ -41,25 +41,27 @@ test('Admin should be able to manage users', async ({ page }) => {
 	await page.keyboard.press('Escape');
 	await closeIssueDialog(page);
 
-	// Ban user
+	// Mutate barney only — alice/wilma are shared login fixtures under parallel workers.
 	await page.goto('/admin/users');
-	const statusLocator = listItemLocator.locator('div').filter({ hasText: 'Status' });
-	await expect(statusLocator).toContainText('active');
-	await listItemActionsLocator.click();
+	const barneyRow = entityListLocator.locator('li', { hasText: 'barney_rubble' });
+	const barneyActions = barneyRow.getByRole('button').nth(1);
+	const barneyStatus = barneyRow.locator('div').filter({ hasText: 'Status' });
+	const barneyRole = barneyRow.locator('div').filter({ hasText: 'Role' });
+
+	await expect(barneyStatus).toContainText('active');
+	await barneyActions.click();
 	await page.getByRole('menuitem', { name: 'Ban user' }).click();
-	await expect(statusLocator).toContainText('banned');
+	await expect(barneyStatus).toContainText('banned');
+	await barneyActions.click();
+	await page.getByRole('menuitem', { name: 'Unban user' }).click();
+	await expect(barneyStatus).toContainText('active');
 
-	// Toggle admin
 	// TODO Add a test to verify that an admin cannot toggle their own admin status
-	await page.goto('/admin/users');
-	const roleLocator = listItemLocator.locator('div').filter({ hasText: 'Role' });
-	await expect(roleLocator).toContainText('user');
-	await listItemActionsLocator.click();
+	await expect(barneyRole).toContainText('user');
+	await barneyActions.click();
 	await page.getByRole('menuitem', { name: 'Toggle admin' }).click();
-	await expect(roleLocator).toContainText('admin');
-
-	// Toggle back to user
-	await listItemActionsLocator.click();
+	await expect(barneyRole).toContainText('admin');
+	await barneyActions.click();
 	await page.getByRole('menuitem', { name: 'Toggle admin' }).click();
-	await expect(roleLocator).toContainText('user');
+	await expect(barneyRole).toContainText('user');
 });
