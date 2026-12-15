@@ -12,6 +12,7 @@
 		class?: string;
 		triggerIcon?: LucideIcon;
 		customLabel?: string;
+		ariaLabel?: string;
 	} & (
 		({ type: 'single' } & SelectSingleRootProps) | ({ type: 'multiple' } & SelectMultipleRootProps)
 	);
@@ -35,6 +36,7 @@
 		class: className,
 		triggerIcon: TriggerIcon = ChevronsUpDownIcon,
 		customLabel,
+		ariaLabel,
 		...props
 	}: StyledSelectProps = $props();
 
@@ -63,7 +65,7 @@
 <!-- eslint-disable-next-line @typescript-eslint/no-explicit-any -->
 <Select.Root bind:value={value as any} {...props}>
 	<Select.Trigger
-		aria-label={customLabel ?? selectedLabel ?? placeholder}
+		aria-label={ariaLabel ?? customLabel ?? selectedLabel ?? placeholder}
 		class={cn(
 			'h-form gap-xs rounded-form border-shade-600 bg-shade-950 pl-md pr-sm text-shade-300 hover:border-shade-600/80 hover:bg-shade-900 inline-flex w-full items-center justify-between border text-nowrap transition data-[state=open]:border-violet-500',
 			value != null &&

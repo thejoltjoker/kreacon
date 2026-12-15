@@ -6,6 +6,7 @@
 	import EventCombobox from '../../(app)/entries/_components/EventCombobox.svelte';
 	import EntityFilterBar from '../_components/EntityFilterBar.svelte';
 	import EntityList from '../_components/EntityList.svelte';
+	import TicketStatusField from '../_components/customFields/TicketStatusField.svelte';
 	import IssueTicketDialog from './_components/IssueTicketDialog.svelte';
 	import StatusFilter from './_components/StatusFilter.svelte';
 	import type { PageData } from './$types';
@@ -97,9 +98,7 @@
 		{ name: 'event', minScreen: 'md', sortable: false },
 		{ name: 'email', minScreen: 'lg', sortable: false },
 		{ name: 'username', minScreen: 'sm', sortable: false },
-		{ name: 'status', minScreen: 'all', sortable: false },
-		{ name: 'revokedAt', minScreen: 'xl', sortable: false },
-		{ name: 'revokedBy', minScreen: 'xl', sortable: false }
+		{ name: 'status', minScreen: 'all', sortable: false, customField: TicketStatusField }
 	]}
 	actions={[
 		{ label: 'Copy details', icon: CopyIcon, onClick: handleCopyDetails },
