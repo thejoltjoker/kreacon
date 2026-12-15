@@ -350,7 +350,7 @@ test('Revoked holder Entries are hidden publicly, shown to owner, and restored',
 	await ownerPage.goto('/entries');
 	await expect(ownerPage.getByRole('heading', { name: MESOZOIC_ENTRY_TITLE })).toBeVisible();
 	await expect(ownerPage.locator(`#entry-ticket-revoked-${MESOZOIC_ENTRY_ID}`)).toContainText(
-		REVOKED_MESSAGE
+		'Ticket revoked'
 	);
 
 	await ownerPage.goto(`/entries/${MESOZOIC_ENTRY_ID}`);
@@ -359,7 +359,7 @@ test('Revoked holder Entries are hidden publicly, shown to owner, and restored',
 
 	await ownerPage.goto('/users/alice_smith/entries');
 	await expect(ownerPage.locator(`#entry-ticket-revoked-${MESOZOIC_ENTRY_ID}`)).toContainText(
-		REVOKED_MESSAGE
+		'Ticket revoked'
 	);
 
 	// Existing reaction on an unrelated Entry is still present

@@ -5,7 +5,7 @@
 
 	import { t } from '#lib/i18n';
 	import { cn } from '#lib/utils';
-	import { TICKET_REVOKED_OWNER_MESSAGE, isEntryTicketHidden } from '#lib/entryVisibility';
+	import { isEntryTicketHidden } from '#lib/entryVisibility';
 	import { ImageIcon, MusicIcon, VideoIcon } from '@lucide/svelte';
 	import Pagination from '../_components/Pagination.svelte';
 	import type { PageData } from './$types';
@@ -86,9 +86,9 @@
 					class="items-left p-sm pointer-events-none relative z-20 flex h-full w-full flex-col justify-between"
 				>
 					{#if ticketRevoked}
-						<div class="right-sm top-sm absolute z-30 max-w-[90%]">
+						<div class="right-sm top-sm absolute z-30">
 							<Badge variant="destructive" id={`entry-ticket-revoked-${entry.id}`}>
-								{$t(TICKET_REVOKED_OWNER_MESSAGE)}
+								{$t('Ticket revoked')}
 							</Badge>
 						</div>
 					{:else if ['draft', 'pending', 'rejected'].includes(entry.status)}

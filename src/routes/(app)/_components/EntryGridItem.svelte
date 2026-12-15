@@ -7,7 +7,7 @@
 	import type { Entry } from '#lib/server/db/schema/entry';
 	import type { PublicUser } from '#lib/server/db/schema/user';
 	import type { TicketStatus } from '#lib/types/ticketStatus';
-	import { TICKET_REVOKED_OWNER_MESSAGE, isEntryTicketHidden } from '#lib/entryVisibility';
+	import { isEntryTicketHidden } from '#lib/entryVisibility';
 	import StatusIcon from '../entries/_components/StatusIcon.svelte';
 	import { cn } from '#lib/utils';
 
@@ -47,9 +47,9 @@
 		class="items-left p-sm pointer-events-none relative flex h-full w-full flex-col justify-between"
 	>
 		{#if ticketRevoked}
-			<div class="right-sm top-sm absolute z-30 max-w-[90%]">
+			<div class="right-sm top-sm absolute z-30">
 				<Badge variant="destructive" id={`entry-ticket-revoked-${entry.id}`}>
-					{$t(TICKET_REVOKED_OWNER_MESSAGE)}
+					{$t('Ticket revoked')}
 				</Badge>
 			</div>
 		{:else if ['draft', 'pending'].includes(entry.status)}

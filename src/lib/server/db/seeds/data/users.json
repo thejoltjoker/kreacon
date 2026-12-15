@@ -33,5 +33,14 @@
 		"password": "password",
 		"emailVerifiedAt": null,
 		"role": "user"
+	},
+	{
+		"id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+		"email": "barney.rubble@example.com",
+		"username": "barney_rubble",
+		"password": "password",
+		"emailVerifiedAt": "2024-04-01T00:00:00.000Z",
+		"picture": "/images/monster_002.png",
+		"role": "user"
 	}
 ]
