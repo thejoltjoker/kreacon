@@ -5,7 +5,7 @@ import type { TicketStatus } from '#lib/types/ticketStatus';
 /** Drizzle condition: Ticket is active (counts as holding a valid Ticket). */
 export const activeTicket = eq(tickets.status, 'active');
 
-export const REVOKED_TICKET_READD_ERROR = 'Your ticket for this event was revoked.';
+export const REVOKED_TICKET_READD_ERROR = 'Your Ticket for this Event was revoked';
 export const ALREADY_ADDED_TICKET_ERROR = "You've already added a ticket for this event.";
 
 /**

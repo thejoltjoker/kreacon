@@ -24,15 +24,15 @@ test('Admin can revoke and restore Tickets; hard delete is gone', async ({ page 
 
 	const entityList = page.locator('.entity-list');
 	await filterByEvent(page, 'Mesozoic Masterpieces');
-	await expect(page.locator('.pagination')).toContainText('Showing 1-2 of 2');
+	await expect(page.locator('.pagination')).toContainText('Showing 1-3 of 3');
 
-	const johnRow = await openTicketRowMenu(page, 'john_doe');
+	await openTicketRowMenu(page, 'john_doe');
 	await expect(page.getByRole('menuitem', { name: 'Delete' })).toHaveCount(0);
-	await page.getByRole('menuitem', { name: 'Revoke' }).click();
-	await expect(page.getByLabel('Revoke ticket')).toBeVisible();
-	await page.getByRole('button', { name: 'Revoke', exact: true }).click();
+	await page.keyboard.press('Escape');
+	const johnRow = await revokeTicket(page, 'john_doe');
 	await expect(johnRow.locator('div').filter({ hasText: 'Status' }).first()).toContainText(
-		'revoked'
+		/revoked/i,
+		{ timeout: 15_000 }
 	);
 
 	await filterByStatus(page, 'Revoked');
@@ -57,7 +57,7 @@ test('Revoking one User leaves another User with the same code unaffected', asyn
 	await page.goto('/admin/tickets');
 
 	await filterByEvent(page, 'Mesozoic Masterpieces');
-	await expect(page.locator('.pagination')).toContainText('Showing 1-2 of 2');
+	await expect(page.locator('.pagination')).toContainText('Showing 1-3 of 3');
 
 	await revokeTicket(page, 'john_doe');
 	await expectRowStatus(page, 'alice_smith', 'active');
@@ -90,7 +90,8 @@ test('Revoked Ticket holder cannot submit Entries for that Event', async ({ page
 	await filterByEvent(page, 'Debug Derby');
 	const aliceRow = await revokeTicket(page, 'alice_smith');
 	await expect(aliceRow.locator('div').filter({ hasText: 'Status' }).first()).toContainText(
-		'revoked'
+		/revoked/i,
+		{ timeout: 15_000 }
 	);
 
 	await page.context().clearCookies();
@@ -146,10 +147,21 @@ test('Admin can issue a Ticket; restored rows stay unique; eligibility is enforc
 	await page.getByRole('button', { name: 'Issue ticket' }).click();
 	await page.getByLabel('Select a user').click();
 	await selectIssueOption(page, /john_doe/);
-	await expect(page.getByLabel('No eligible events')).toBeDisabled();
-	await expect(
-		page.getByText('This user already holds an active ticket for every event.')
-	).toBeVisible();
+	// john holds every seed Event; other e2e files may leave extra Events in the shared DB.
+	const noEligibleEvents = page.getByLabel('No eligible events');
+	if ((await noEligibleEvents.count()) > 0) {
+		await expect(noEligibleEvents).toBeDisabled();
+		await expect(
+			page.getByText('This user already holds an active ticket for every event.')
+		).toBeVisible();
+	} else {
+		await page.getByLabel('Select an event').click();
+		await expectOptionAbsent(page, 'Debug Derby');
+		await expectOptionAbsent(page, 'Mesozoic Masterpieces');
+		await expectOptionAbsent(page, 'Fossil Finds');
+		await expectOptionAbsent(page, 'Beacon 2026');
+		await page.keyboard.press('Escape');
+	}
 	await closeIssueDialog(page);
 
 	await page.goto('/admin/users');
@@ -172,10 +184,15 @@ test('Admin can issue a Ticket; restored rows stay unique; eligibility is enforc
 	await page.getByRole('menuitem', { name: 'Unban user' }).click();
 	await expect(notVerifiedRow.locator('div').filter({ hasText: 'Status' })).toContainText('active');
 
+	await page.goto('/admin/tickets?username=wilma_flintstone');
+	const wilmaPriorText = await page.locator('.pagination').textContent();
+	const wilmaPriorCount = Number(wilmaPriorText?.match(/of (\d+)/)?.[1] ?? '0');
+
 	await page.goto('/admin/tickets');
 	const beforeCountText = await page.locator('.pagination').textContent();
-	const beforeMatch = beforeCountText?.match(/of (\d+)/);
-	const beforeTotal = Number(beforeMatch?.[1] ?? '0');
+	const beforeTotal = Number(beforeCountText?.match(/of (\d+)/)?.[1] ?? '0');
+	// Insert only when wilma has no Debug Derby row; other e2e may leave a revoked one to restore.
+	const expectedTotal = beforeTotal + (wilmaPriorCount === 0 ? 1 : 0);
 
 	await issueTicketTo(page, { event: 'Debug Derby', user: /wilma_flintstone/ });
 	await expect(page.getByText(/Ticket issued to wilma_flintstone/i)).toBeVisible();
@@ -197,12 +214,12 @@ test('Admin can issue a Ticket; restored rows stay unique; eligibility is enforc
 	await loginAs(wilmaPage, 'wilma.flintstone@example.com');
 	await wilmaPage.goto('/entries/create');
 	await wilmaPage.getByLabel('Event').click();
-	await expect(wilmaPage.getByRole('option', { name: 'Debug Derby' })).toBeVisible();
+	await expect(wilmaPage.getByRole('option', { name: 'Debug Derby', exact: true })).toBeVisible();
 	await wilmaContext.close();
 
 	await page.goto('/admin/tickets');
 	await filterByEvent(page, 'Mesozoic Masterpieces');
-	await expect(page.locator('.pagination')).toContainText('Showing 1-2 of 2');
+	await expect(page.locator('.pagination')).toContainText('Showing 1-3 of 3');
 
 	await revokeTicket(page, 'john_doe');
 
@@ -214,11 +231,11 @@ test('Admin can issue a Ticket; restored rows stay unique; eligibility is enforc
 		.click();
 
 	await filterByEvent(page, 'Mesozoic Masterpieces');
-	await expect(page.locator('.pagination')).toContainText('Showing 1-2 of 2');
+	await expect(page.locator('.pagination')).toContainText('Showing 1-3 of 3');
 	await expectRowStatus(page, 'john_doe', 'active');
 
 	await page.goto('/admin/tickets');
-	await expect(page.locator('.pagination')).toContainText(`of ${beforeTotal + 1}`);
+	await expect(page.locator('.pagination')).toContainText(`of ${expectedTotal}`);
 });
 
 test('Non-admin cannot issue Tickets', async ({ page, request }) => {

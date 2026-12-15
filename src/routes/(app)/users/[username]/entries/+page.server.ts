@@ -1,8 +1,5 @@
 import db from '#lib/server/db';
-import {
-	buildUserEntriesVisibility,
-	fetchUserEntriesPage
-} from '#lib/server/entries/fetchUserEntriesPage';
+import { fetchUserEntriesPage } from '#lib/server/entries/fetchUserEntriesPage';
 import { parseEntriesPageParams } from '#lib/server/entries/parseEntriesPageParams';
 import { users } from '#lib/server/db/schema/user';
 import { error } from '@sveltejs/kit';
@@ -18,9 +15,14 @@ export const load = (async ({ params, url, locals }) => {
 	});
 	if (!user) throw error(StatusCodes.NOT_FOUND, 'User not found');
 
-	const visibility = buildUserEntriesVisibility(user.id, locals.user?.id);
 	const result = await db.transaction((tx) =>
-		fetchUserEntriesPage(tx, { visibility, sortBy, perPage, page })
+		fetchUserEntriesPage(tx, {
+			ownerUserId: user.id,
+			viewerIsOwner: locals.user?.id === user.id,
+			sortBy,
+			perPage,
+			page
+		})
 	);
 
 	return {

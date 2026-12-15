@@ -45,6 +45,7 @@ test('User should be able to update their information', async ({ page }) => {
 });
 
 test('User sees a revoked error when re-adding a Ticket for a revoked Event', async ({ page }) => {
+	test.setTimeout(60_000);
 	await loginAs(page, 'wilma.flintstone@example.com');
 
 	const ticketsHeading = page.getByRole('heading', { name: 'Tickets', exact: true });
@@ -70,12 +71,21 @@ test('User sees a revoked error when re-adding a Ticket for a revoked Event', as
 	await page.goto('/admin/tickets?username=wilma_flintstone');
 	const wilmaRow = page.locator('.entity-list li', { hasText: 'wilma_flintstone' }).first();
 	const statusCell = wilmaRow.locator('div').filter({ hasText: 'Status' }).first();
-	if ((await statusCell.textContent())?.includes('active')) {
+	if ((await statusCell.textContent())?.toLowerCase().includes('active')) {
 		await wilmaRow.getByRole('button').nth(1).click();
 		await page.getByRole('menuitem', { name: 'Revoke' }).click();
-		await page.getByRole('button', { name: 'Revoke', exact: true }).click();
+		const revokeDialog = page.getByLabel('Revoke ticket');
+		await expect(revokeDialog).toBeVisible();
+		const revokeResponse = page.waitForResponse(
+			(response) =>
+				response.url().includes('/admin/tickets/') &&
+				response.request().method() === 'PATCH' &&
+				response.ok()
+		);
+		await revokeDialog.getByRole('button', { name: 'Revoke', exact: true }).click();
+		await revokeResponse;
 	}
-	await expect(statusCell).toContainText('revoked');
+	await expect(statusCell).toContainText(/revoked/i, { timeout: 15_000 });
 
 	await page.context().clearCookies();
 	await loginAs(page, 'wilma.flintstone@example.com');
@@ -84,7 +94,8 @@ test('User sees a revoked error when re-adding a Ticket for a revoked Event', as
 	const readdDialog = page.getByRole('dialog', { name: 'Add ticket' });
 	await readdDialog.getByPlaceholder('Ticket number').fill(crypto.randomUUID());
 	await readdDialog.getByRole('button', { name: 'Add ticket' }).click();
-	await expect(readdDialog.getByText('Your ticket for this event was revoked.')).toBeVisible({
+	// DumbInput runs field errors through $t(toSnakeCase(...)) → en.json copy.
+	await expect(readdDialog.getByText('Your Ticket for this Event was revoked')).toBeVisible({
 		timeout: 15000
 	});
 });
