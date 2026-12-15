@@ -101,7 +101,6 @@ export const load = (async ({ params, locals }) => {
 			return null;
 		}
 
-		// Event-level Ticket (same rule as galleries), not entry.ticketId alone
 		const ownerTicket = await tx.query.tickets.findFirst({
 			where: and(eq(tickets.userId, entry.userId), eq(tickets.eventId, entry.eventId)),
 			columns: { status: true }

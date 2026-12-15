@@ -24,8 +24,6 @@ export const load = (async ({ params, url, locals }) => {
 	}
 
 	const viewerId = locals.user?.id === user.id ? user.id : undefined;
-	// Non-owners: only publicly visible Entries for this user.
-	// Owners: all of their own Entries (entryListVisibility with viewerId === owner).
 	const visibility = and(
 		eq(entries.userId, user.id),
 		viewerId != null

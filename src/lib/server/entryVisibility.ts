@@ -4,10 +4,6 @@ import { tickets } from './db/schema';
 
 type EntryCol = Column | SQL;
 
-/**
- * Correlated EXISTS: owner has an active Ticket for the Entry's Event.
- * Pass column refs from the outer entries query (plain table or relational callback `table`).
- */
 function ownerHasActiveTicket(userIdColumn: EntryCol, eventIdColumn: EntryCol) {
 	return exists(
 		db
@@ -23,7 +19,6 @@ function ownerHasActiveTicket(userIdColumn: EntryCol, eventIdColumn: EntryCol) {
 	);
 }
 
-/** Published + owner has active Ticket. */
 export function publiclyVisibleEntry(
 	userIdColumn: EntryCol,
 	eventIdColumn: EntryCol,
@@ -32,10 +27,6 @@ export function publiclyVisibleEntry(
 	return and(eq(statusColumn, 'published'), ownerHasActiveTicket(userIdColumn, eventIdColumn));
 }
 
-/**
- * Gallery / listing visibility for a viewer.
- * Logged-in owners always see their own Entries; everyone else sees only publicly visible ones.
- */
 export function entryListVisibility(
 	viewerId: string | undefined,
 	cols: { userId: EntryCol; eventId: EntryCol; status: EntryCol }

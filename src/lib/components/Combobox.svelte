@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n';
 	import { cn } from '#lib/utils';
 	import { Combobox, type WithoutChildrenOrChild, mergeProps } from 'bits-ui';
 	import { ChevronsUpDownIcon, DotIcon } from '@lucide/svelte';
@@ -16,12 +17,14 @@
 		items,
 		value = $bindable(),
 		open = $bindable(false),
-		placeholder = 'Select an item',
+		placeholder,
 		inputProps,
 		contentProps,
 		disabled = false,
 		...restProps
 	}: Props = $props();
+
+	const resolvedPlaceholder = $derived(placeholder ?? $t('Select an item'));
 
 	let searchValue = $state('');
 
@@ -44,9 +47,13 @@
 		mergeProps(restProps, { disabled, onOpenChange: handleOpenChange })
 	);
 	const mergedInputProps = $derived(
-		mergeProps({ placeholder, defaultValue: selectedLabel || undefined }, inputProps, {
-			oninput: handleInput
-		})
+		mergeProps(
+			{ placeholder: resolvedPlaceholder, defaultValue: selectedLabel || undefined },
+			inputProps,
+			{
+				oninput: handleInput
+			}
+		)
 	);
 
 	const contentClassName = $derived(
@@ -72,7 +79,7 @@
 			data-active={active}
 		/>
 		<Combobox.Trigger
-			aria-label={placeholder}
+			aria-label={resolvedPlaceholder}
 			class={cn('combobox-trigger', disabled && 'pointer-events-none opacity-60')}
 		>
 			<ChevronsUpDownIcon />
