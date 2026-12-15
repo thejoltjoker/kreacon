@@ -1,6 +1,7 @@
 ## General instructions
 
 - Run `npm run lint:fix` before committing
+- Avoid committing comments in code, unless it's really needed.
 
 ## Agent skills
 

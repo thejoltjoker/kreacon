@@ -26,7 +26,7 @@
 
 <section id="entry-header" class="gap-sm md:gap-xl flex flex-col">
 	{#if isOwner && ticketRevoked}
-		<p id="entry-ticket-revoked" class="text-destructive text-sm font-bold">
+		<p id="entry-ticket-revoked" class="text-destructive font-bold">
 			{$t(TICKET_REVOKED_OWNER_MESSAGE)}
 		</p>
 	{/if}
@@ -35,7 +35,10 @@
 			<h1 class="text-2xl font-bold">
 				{entry.title}
 			</h1>
-			{#if isOwner}
+
+			{#if isOwner && ticketRevoked}
+				<Badge size="lg" variant="destructive" class="uppercase">{$t('Ticket revoked')}</Badge>
+			{:else if isOwner}
 				{#if entry.status === 'rejected'}
 					<Badge size="lg" variant="destructive">{entry.status.toUpperCase()}</Badge>
 				{:else if entry.status === 'published'}
