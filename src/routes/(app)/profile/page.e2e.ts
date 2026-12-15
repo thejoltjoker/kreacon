@@ -1,16 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { loginAs } from '../../_e2e/login';
 
 test('User should be able to update their information', async ({ page }) => {
 	// Should redirect to login page if not authenticated
 	await page.goto('/profile');
 	await page.waitForURL('/login');
 
-	// Login and access profile page
-	await page.goto('/login');
-	await page.locator('input[name="email"]').fill('wilma.flintstone@example.com');
-	await page.locator('input[name="password"]').fill('password');
-	await page.keyboard.press('Enter');
-	await page.waitForURL('/profile');
+	await loginAs(page, 'wilma.flintstone@example.com');
 
 	const generalSection = page.locator('section', { hasText: 'General' });
 	// Should show the current username
@@ -49,11 +45,7 @@ test('User should be able to update their information', async ({ page }) => {
 });
 
 test('User sees a revoked error when re-adding a Ticket for a revoked Event', async ({ page }) => {
-	await page.goto('/login');
-	await page.locator('input[name="email"]').fill('wilma.flintstone@example.com');
-	await page.locator('input[name="password"]').fill('password');
-	await page.keyboard.press('Enter');
-	await page.waitForURL('/profile');
+	await loginAs(page, 'wilma.flintstone@example.com');
 
 	const ticketsHeading = page.getByRole('heading', { name: 'Tickets', exact: true });
 	const addTicketButton = page.getByRole('button', { name: 'Add ticket' });
@@ -73,11 +65,7 @@ test('User sees a revoked error when re-adding a Ticket for a revoked Event', as
 	}
 
 	await page.context().clearCookies();
-	await page.goto('/login');
-	await page.locator('input[name="email"]').fill('john.doe@example.com');
-	await page.locator('input[name="password"]').fill('password');
-	await page.keyboard.press('Enter');
-	await page.waitForURL('/profile');
+	await loginAs(page, 'john.doe@example.com');
 
 	await page.goto('/admin/tickets?username=wilma_flintstone');
 	const wilmaRow = page.locator('.entity-list li', { hasText: 'wilma_flintstone' }).first();
@@ -90,11 +78,7 @@ test('User sees a revoked error when re-adding a Ticket for a revoked Event', as
 	await expect(statusCell).toContainText('revoked');
 
 	await page.context().clearCookies();
-	await page.goto('/login');
-	await page.locator('input[name="email"]').fill('wilma.flintstone@example.com');
-	await page.locator('input[name="password"]').fill('password');
-	await page.keyboard.press('Enter');
-	await page.waitForURL('/profile');
+	await loginAs(page, 'wilma.flintstone@example.com');
 
 	await page.getByRole('button', { name: 'Add ticket' }).click();
 	const readdDialog = page.getByRole('dialog', { name: 'Add ticket' });

@@ -7,14 +7,13 @@ import { zod4 } from 'sveltekit-superforms/adapters';
 import type { PageServerLoad } from './$types';
 import tickets from '#lib/server/db/schema/ticket';
 import { api as ticketClient } from '#lib/server/services/ticket';
-import { events } from '#lib/server/db/schema';
 import type { SuperFormMessage } from '#lib/types/SuperFormMessage';
 import { StatusCodes } from 'http-status-codes';
 import { authCheck, isEmailVerified } from '../utils';
 import { updateUserSchema } from '#lib/schemas/user';
 import { z } from 'zod/v4';
-import type { SelectEvent } from '#lib/server/db/schema/event';
 import { activeTicket, getAddTicketConflictMessage } from '#lib/server/tickets';
+import { isValidTicketRef, resolveTicketEvent } from '#lib/server/tickets/resolveTicketEvent';
 
 const ticketSchema = z.object({ id: z.string().min(1).max(255) });
 
@@ -129,48 +128,26 @@ export const actions = {
 			return redirect(StatusCodes.TEMPORARY_REDIRECT, '/login');
 		}
 
+		const ticketForm = await superValidate<Infer<typeof ticketSchema>, SuperFormMessage>(
+			request,
+			zod4(ticketSchema)
+		);
+
 		if (!isEmailVerified(locals)) {
-			const ticketForm = await superValidate<Infer<typeof ticketSchema>, SuperFormMessage>(
-				request,
-				zod4(ticketSchema)
-			);
 			return fail(StatusCodes.FORBIDDEN, {
 				ticketForm,
 				error: 'Email verification required'
 			});
 		}
 
-		const ticketForm = await superValidate<Infer<typeof ticketSchema>, SuperFormMessage>(
-			request,
-			zod4(ticketSchema)
-		);
-
 		if (!ticketForm.valid) return fail(400, { ticketForm });
 
 		const validatedTicket = await ticketClient.validate(ticketForm.data.id ?? '');
-
-		if (!validatedTicket) {
+		if (!isValidTicketRef(validatedTicket)) {
 			return setError(ticketForm, 'id', 'Ticket is invalid.');
 		}
 
-		if (!validatedTicket.slug && !validatedTicket.event) {
-			return setError(ticketForm, 'id', 'Ticket is invalid.');
-		}
-
-		let event: SelectEvent | undefined;
-
-		if (validatedTicket.slug) {
-			event = await db.query.events.findFirst({
-				where: eq(events.slug, validatedTicket.slug)
-			});
-		}
-
-		if (!event && validatedTicket.event) {
-			event = await db.query.events.findFirst({
-				where: eq(events.name, validatedTicket.event)
-			});
-		}
-
+		const event = await resolveTicketEvent(validatedTicket!);
 		if (!event) {
 			return setError(ticketForm, 'id', 'Ticket is invalid.');
 		}
@@ -186,7 +163,7 @@ export const actions = {
 
 		try {
 			await db.insert(tickets).values({
-				code: validatedTicket.id,
+				code: validatedTicket!.id,
 				userId: locals.user.id,
 				eventId: event.id
 			});

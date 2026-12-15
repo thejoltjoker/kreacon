@@ -1,19 +1,14 @@
 import { test, expect } from '@playwright/test';
 import { StatusCodes } from 'http-status-codes';
+import { loginAs } from '../../_e2e/login';
+import { closeIssueDialog, expectOptionAbsent, expectOptionVisible } from '../tickets/_e2e/helpers';
 
 test('Admin should be able to manage users', async ({ page }) => {
 	// Should not be able to access admin users page without authentication
 	const response = await page.goto('/admin/users');
 	await expect(response?.status()).toBe(StatusCodes.UNAUTHORIZED);
 
-	// Login and access admin users page
-	await page.goto('/login');
-	await page.locator('input[name="email"]').fill('john.doe@example.com');
-	await page.locator('input[name="password"]').fill('password');
-	await page.keyboard.press('Enter');
-	await page.getByRole('button', { name: 'john_doe' }).click();
-
-	// Go to admin users page
+	await loginAs(page, 'john.doe@example.com');
 	await page.goto('/admin/users');
 	const entityListLocator = page.locator('.entity-list');
 
@@ -40,11 +35,11 @@ test('Admin should be able to manage users', async ({ page }) => {
 	await expect(userCombobox).toHaveValue(/alice_smith/);
 	await expect(userCombobox).toBeDisabled();
 	await issueDialog.getByLabel('Select an event').click();
-	await expect(page.getByRole('option', { name: 'Debug Derby' })).toHaveCount(0);
-	await expect(page.getByRole('option', { name: 'Mesozoic Masterpieces' })).toHaveCount(0);
-	await expect(page.getByRole('option', { name: 'Fossil Finds' })).toBeVisible();
+	await expectOptionAbsent(page, 'Debug Derby');
+	await expectOptionAbsent(page, 'Mesozoic Masterpieces');
+	await expectOptionVisible(page, 'Fossil Finds');
 	await page.keyboard.press('Escape');
-	await issueDialog.locator('button[data-dialog-close]').last().click();
+	await closeIssueDialog(page);
 
 	// Ban user
 	await page.goto('/admin/users');

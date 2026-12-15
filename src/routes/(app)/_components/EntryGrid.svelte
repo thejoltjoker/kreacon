@@ -4,6 +4,7 @@
 	import type { Entry } from '#lib/server/db/schema/entry';
 	import type { PublicUser } from '#lib/server/db/schema/user';
 	import type { TicketStatus } from '#lib/types/ticketStatus';
+	import BrowseEntryGridItem from './BrowseEntryGridItem.svelte';
 	import EntryGridItem from './EntryGridItem.svelte';
 
 	interface Props {
@@ -14,13 +15,26 @@
 			ticket?: { status: TicketStatus } | null;
 		})[];
 		showTicketRevoked?: boolean;
+		viewerId?: string;
+		variant?: 'default' | 'browse';
+		class?: string;
 	}
 
-	let { entries, showTicketRevoked = false }: Props = $props();
+	let {
+		entries,
+		showTicketRevoked = false,
+		viewerId,
+		variant = 'default',
+		class: className = 'grid-cols-entries gap-sm md:gap-xl grid w-full'
+	}: Props = $props();
 </script>
 
-<div class="grid-cols-entries gap-sm md:gap-xl grid w-full">
+<div class={className}>
 	{#each entries as entry (entry.id)}
-		<EntryGridItem {entry} {showTicketRevoked} />
+		{#if variant === 'browse'}
+			<BrowseEntryGridItem {entry} {viewerId} />
+		{:else}
+			<EntryGridItem {entry} {showTicketRevoked} />
+		{/if}
 	{/each}
 </div>

@@ -1,11 +1,11 @@
 import db from '#lib/server/db';
 import users from '#lib/server/db/schema/user';
-import { count, desc, eq, and } from 'drizzle-orm';
+import { count, desc, eq } from 'drizzle-orm';
 import type { LayoutServerLoad } from './$types';
 import entries from '#lib/server/db/schema/entry';
 import { StatusCodes } from 'http-status-codes';
 import { error } from '@sveltejs/kit';
-import { publiclyVisibleEntry } from '#lib/server/entryVisibility';
+import { profileEntriesWhere } from '#lib/server/entries/profileVisibility';
 import { activeTicket } from '#lib/server/tickets';
 
 export const load = (async ({ params, locals }) => {
@@ -33,12 +33,16 @@ export const load = (async ({ params, locals }) => {
 		}
 
 		const isOwner = locals.user?.id === user.id;
+		const visibility = profileEntriesWhere(
+			isOwner,
+			eq(entries.userId, user.id),
+			entries.userId,
+			entries.eventId,
+			entries.status
+		);
 
 		const entriesResult = await tx.query.entries.findMany({
-			where: and(
-				eq(entries.userId, user.id),
-				isOwner ? undefined : publiclyVisibleEntry(entries.userId, entries.eventId, entries.status)
-			),
+			where: visibility,
 			orderBy: desc(entries.createdAt),
 			with: {
 				media: true,
@@ -46,17 +50,7 @@ export const load = (async ({ params, locals }) => {
 			}
 		});
 
-		const [visibleCount] = await tx
-			.select({ count: count() })
-			.from(entries)
-			.where(
-				and(
-					eq(entries.userId, user.id),
-					isOwner
-						? undefined
-						: publiclyVisibleEntry(entries.userId, entries.eventId, entries.status)
-				)
-			);
+		const [visibleCount] = await tx.select({ count: count() }).from(entries).where(visibility);
 
 		return {
 			profileUser: {

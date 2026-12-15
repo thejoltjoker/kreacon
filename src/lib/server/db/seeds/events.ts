@@ -1,5 +1,9 @@
 import { eq } from 'drizzle-orm';
 import type { TicketStatus } from '#lib/types/ticketStatus';
+import {
+	ticketSeedRevokedByUsername,
+	ticketSeedStatusFields
+} from '#lib/server/tickets/ticketSeedValues';
 import { db } from '../../db';
 import * as schema from '../../db/schema';
 import data from './data/events.json';
@@ -23,6 +27,29 @@ const getUserId = async (db: db, username: string) => {
 	}
 	return user.id;
 };
+
+async function seedEventTicket(
+	db: db,
+	eventId: number,
+	ticket: { username: string; status?: TicketStatus; revokedBy?: string }
+) {
+	const userId = await getUserId(db, ticket.username);
+	const seedTicket = {
+		status: ticket.status,
+		revokedBy: ticket.revokedBy
+	};
+	const revokedByUsername = ticketSeedRevokedByUsername(seedTicket);
+	const revokedByUserId =
+		seedTicket.status === 'revoked'
+			? await getUserId(db, revokedByUsername ?? 'john_doe')
+			: undefined;
+	await db.insert(schema.tickets).values({
+		code: 'TEST-TICKET-CODE',
+		userId,
+		eventId,
+		...ticketSeedStatusFields(seedTicket, revokedByUserId)
+	});
+}
 
 export const seed = async (db: db) => {
 	await Promise.all(
@@ -91,26 +118,16 @@ export const seed = async (db: db) => {
 			);
 
 			await Promise.all(
-				event.tickets?.map(async (ticket) => {
-					const userId = await getUserId(db, ticket.username);
-					const status = ('status' in ticket ? ticket.status : 'active') as TicketStatus;
-					const revokedByUsername =
-						'revokedBy' in ticket && typeof ticket.revokedBy === 'string'
-							? ticket.revokedBy
-							: undefined;
-					await db.insert(schema.tickets).values({
-						code: 'TEST-TICKET-CODE',
-						userId,
-						eventId: insertedEvent.id,
-						status,
-						...(status === 'revoked'
-							? {
-									revokedAt: new Date('2024-06-01T12:00:00.000Z'),
-									revokedBy: await getUserId(db, revokedByUsername ?? 'john_doe')
-								}
-							: {})
-					});
-				})
+				event.tickets?.map((ticket) =>
+					seedEventTicket(db, insertedEvent.id, {
+						username: ticket.username,
+						status: ('status' in ticket ? ticket.status : undefined) as TicketStatus | undefined,
+						revokedBy:
+							'revokedBy' in ticket && typeof ticket.revokedBy === 'string'
+								? ticket.revokedBy
+								: undefined
+					})
+				)
 			);
 		})
 	);
