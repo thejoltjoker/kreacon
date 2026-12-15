@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { t } from '#lib/i18n';
 	import { CopyPlusIcon, PencilIcon, TicketIcon } from '@lucide/svelte';
 	import EntityFilterBar from '../_components/EntityFilterBar.svelte';
 	import EntityList from '../_components/EntityList.svelte';
@@ -39,7 +40,7 @@
 				`${resolve('/admin/events/(crud)/create')}?from=${encodeURIComponent(item.id)}`
 		},
 		{
-			label: 'Show tickets',
+			label: $t('Show tickets'),
 			icon: TicketIcon,
 			href: (item) => `${resolve('/admin/tickets')}?event=${encodeURIComponent(item.id)}`
 		}

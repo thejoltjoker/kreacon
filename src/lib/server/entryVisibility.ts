@@ -1,4 +1,6 @@
-import { and, eq, or, sql, type Column, type SQL } from 'drizzle-orm';
+import { and, eq, exists, or, sql, type Column, type SQL } from 'drizzle-orm';
+import db from '#lib/server/db';
+import { tickets } from './db/schema';
 
 type EntryCol = Column | SQL;
 
@@ -7,12 +9,18 @@ type EntryCol = Column | SQL;
  * Pass column refs from the outer entries query (plain table or relational callback `table`).
  */
 function ownerHasActiveTicket(userIdColumn: EntryCol, eventIdColumn: EntryCol) {
-	return sql`exists (
-		select 1 from ticket
-		where ticket.user_id = ${userIdColumn}
-			and ticket.event_id = ${eventIdColumn}
-			and ticket.status = 'active'
-	)`;
+	return exists(
+		db
+			.select({ id: tickets.id })
+			.from(tickets)
+			.where(
+				and(
+					sql`${tickets.userId} = ${userIdColumn}`,
+					sql`${tickets.eventId} = ${eventIdColumn}`,
+					eq(tickets.status, 'active')
+				)
+			)
+	);
 }
 
 /** Published + owner has active Ticket. */
