@@ -74,7 +74,10 @@
 			/>
 		</a>
 	</div>
-	<EntryGridItemBody {entry} class="items-left p-sm pointer-events-none relative z-20 col-start-1 row-start-1 flex h-full w-full flex-col justify-between">
+	<EntryGridItemBody
+		{entry}
+		class="items-left p-sm pointer-events-none relative z-20 col-start-1 row-start-1 flex h-full w-full flex-col justify-between"
+	>
 		{#snippet badge()}
 			{#if ticketRevoked}
 				<TicketRevokedBadge entryId={entry.id} />
