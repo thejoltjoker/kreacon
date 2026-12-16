@@ -26,11 +26,11 @@
 
 <div
 	class={cn(
-		'wrapper group grid max-w-full overflow-hidden rounded-md',
+		'group grid max-w-full overflow-hidden rounded-md',
 		ticketRevoked && 'border-destructive border-2'
 	)}
 >
-	<div class="aspect-square h-full w-full overflow-hidden rounded-md">
+	<div class="col-start-1 row-start-1 aspect-square h-full w-full overflow-hidden rounded-md">
 		<a href={`/entries/${entry.id}`}>
 			<img
 				src={`${entry.preview.url}`}
@@ -54,15 +54,3 @@
 		{/snippet}
 	</EntryGridItemBody>
 </div>
-
-<style lang="postcss">
-	@reference "../../../app.css";
-
-	.wrapper {
-		@apply grid;
-		& > * {
-			grid-column: 1;
-			grid-row: 1;
-		}
-	}
-</style>

@@ -46,7 +46,7 @@
 
 <div
 	class={cn(
-		'wrapper group grid w-full overflow-hidden rounded-md',
+		'group grid w-full overflow-hidden rounded-md',
 		entry.status === 'rejected' && 'border-destructive bg-pomodoro-700 border-2',
 		entry.status === 'pending' && 'border-tertiary border-2',
 		entry.status === 'draft' && 'border-shade-300 border-2',
@@ -55,7 +55,7 @@
 >
 	<div
 		class={cn(
-			'bg-shade-800 text-shade-300 aspect-square h-full w-full overflow-hidden rounded-md text-center',
+			'bg-shade-800 text-shade-300 col-start-1 row-start-1 aspect-square h-full w-full overflow-hidden rounded-md text-center',
 			entry.status === 'pending' && 'animate-pulse'
 		)}
 	>
@@ -74,10 +74,7 @@
 			/>
 		</a>
 	</div>
-	<EntryGridItemBody
-		{entry}
-		class="items-left p-sm pointer-events-none relative z-20 flex h-full w-full flex-col justify-between"
-	>
+	<EntryGridItemBody {entry} class="items-left p-sm pointer-events-none relative z-20 col-start-1 row-start-1 flex h-full w-full flex-col justify-between">
 		{#snippet badge()}
 			{#if ticketRevoked}
 				<TicketRevokedBadge entryId={entry.id} />
@@ -91,15 +88,3 @@
 		{/snippet}
 	</EntryGridItemBody>
 </div>
-
-<style lang="postcss">
-	@reference "../../../app.css";
-
-	.wrapper {
-		@apply grid;
-		& > * {
-			grid-column: 1;
-			grid-row: 1;
-		}
-	}
-</style>

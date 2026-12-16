@@ -17,7 +17,7 @@
 		entry,
 		badge,
 		class:
-			className = 'items-left p-sm pointer-events-none relative flex h-full w-full flex-col justify-between'
+			className = 'items-left p-sm pointer-events-none relative col-start-1 row-start-1 flex h-full w-full flex-col justify-between'
 	}: Props = $props();
 </script>
 
