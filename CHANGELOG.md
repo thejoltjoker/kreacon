@@ -167,6 +167,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [#227](https://github.com/thejoltjoker/kreacon/pull/227)
 - Make AI agents update progress in GitHub project
   [#230](https://github.com/thejoltjoker/kreacon/pull/230)
+- Add coding standards, comment-diff gate, and CI-parity e2e workers for agents
+  [#241](https://github.com/thejoltjoker/kreacon/pull/241)
 
 ### Deprecated
 
