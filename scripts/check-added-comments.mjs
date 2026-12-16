@@ -13,8 +13,7 @@ import { styleText } from 'node:util';
 const ALLOWED =
 	/^\s*(?:\/\/|\/\*+|\*)\s*(?:eslint(?:-disable(?:-next-line)?)?|@ts-(?:expect-error|ignore|nocheck)|fallow-ignore|prettier-ignore|TODO\b|FIXME\b)/;
 
-const IGNORE_PATH =
-	/(^|\/)(_e2e\/|.*\.e2e\.ts$|.*\.test\.ts$|.*\.spec\.ts$|migrations\/|seeds\/)/;
+const IGNORE_PATH = /(^|\/)(_e2e\/|.*\.e2e\.ts$|.*\.test\.ts$|.*\.spec\.ts$|migrations\/|seeds\/)/;
 
 function git(args, { allowFail = false } = {}) {
 	try {

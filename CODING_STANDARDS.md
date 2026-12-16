@@ -4,7 +4,7 @@ Judgement calls for the **reviewer** agent. Mechanical rules live in lint/CI; do
 
 ## Comments
 
-Ship code that reads without narration. Add a comment only when the next reader cannot recover the *why* from names, types, and neighbouring code (a non-obvious constraint, a past bug, an external quirk).
+Ship code that reads without narration. Add a comment only when the next reader cannot recover the _why_ from names, types, and neighbouring code (a non-obvious constraint, a past bug, an external quirk).
 
 `npm run check:comments` fails the PR if the diff adds comment lines outside the allowlist (eslint/ts/fallow/prettier suppressions and `TODO`/`FIXME`).
 
@@ -16,7 +16,7 @@ Server modules (`*.server.ts`, `src/lib/server/**`) do not use `$t`. Form `setEr
 
 ## Drizzle queries
 
-Prefer Drizzle helpers (`exists()`, `and()`, column refs, typed subqueries) over raw `sql\`...\`` strings when the API covers the query. Reach for `sql` for things Drizzle does not express cleanly (e.g. `to_tsvector`, `random()`, true fragments). For correlated filters, mirror `src/lib/server/entryVisibility.ts`.
+Prefer Drizzle helpers (`exists()`, `and()`, column refs, typed subqueries) over raw `sql` template strings when the API covers the query. Reach for `sql` for things Drizzle does not express cleanly (e.g. `to_tsvector`, `random()`, true fragments). For correlated filters, mirror `src/lib/server/entryVisibility.ts`.
 
 ## Design tokens
 
