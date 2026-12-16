@@ -4,7 +4,9 @@
 	import { PlusIcon } from '@lucide/svelte';
 	import { getContext } from 'svelte';
 	import { type Infer, type SuperForm } from 'sveltekit-superforms/client';
+	import type { CategoryRemovalStatus } from '#lib/events/planEventCategoryChange';
 	import CategoryInput from './CategoryInput.svelte';
+	import { page } from '$app/state';
 
 	interface CategoriesSectionProps {
 		/**
@@ -25,6 +27,9 @@
 	}
 
 	const { form } = superform;
+	const categoryRemoval = $derived(
+		(page.data as { categoryRemoval?: CategoryRemovalStatus[] }).categoryRemoval
+	);
 </script>
 
 <div class="flex items-center justify-between">
@@ -42,6 +47,10 @@
 		category={$form.categories[index]}
 		setCategory={(data) => {
 			$form.categories = $form.categories.map((c, i) => (i === index ? data : c));
+		}}
+		{categoryRemoval}
+		onRemove={() => {
+			$form.categories = $form.categories.filter((_, i) => i !== index);
 		}}
 	/>
 {/each}
