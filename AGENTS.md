@@ -1,7 +1,11 @@
 ## General instructions
 
 - Run `npm run lint:fix` before committing
-- Avoid committing comments in code, unless it's needed to understand why decisions were made.
+- Before PR handoff: `npm run check:comments` and `npm run test:e2e:ci` when e2e changed
+
+## Coding standards
+
+Reviewer judgement (`$t`, Drizzle, design tokens, comments, e2e fixtures): `CODING_STANDARDS.md`.
 
 ## Agent skills
 
