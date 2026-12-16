@@ -97,7 +97,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Admin can issue and revoke tickets
   [#236](https://github.com/thejoltjoker/kreacon/pull/236)
 - Admin can remove a Category from an existing Event
-  [#238](https://github.com/thejoltjoker/kreacon/issues/238)
+  [#250](https://github.com/thejoltjoker/kreacon/pull/250)
 
 ### Changed
 
