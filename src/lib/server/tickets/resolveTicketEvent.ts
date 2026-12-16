@@ -8,7 +8,6 @@ export type ValidatedTicketRef = {
 	event?: string | null;
 };
 
-/** Resolve an Event from a validated external Ticket reference. */
 export async function resolveTicketEvent(
 	validated: ValidatedTicketRef
 ): Promise<SelectEvent | undefined> {

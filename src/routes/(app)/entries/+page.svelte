@@ -15,6 +15,12 @@
 	let searchParams = $state(new URLSearchParams(page.url.searchParams.toString()));
 	let pageNum = $derived(Number(searchParams.get('page') ?? 1));
 	let viewerId = $derived(data.user?.id);
+
+	// TODO Showing loading indicators
+	// TODO What happens when a page doesn't exist
+	// TODO Handling edge cases (first/last page)
+	// TODO Recovery from failed requests
+	// TODO Combining pagination with filtering/sorting
 </script>
 
 <div class="px-sm md:px-xl w-full">

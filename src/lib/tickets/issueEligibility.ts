@@ -15,7 +15,6 @@ export function isUserEligibleForEvent(
 	);
 }
 
-/** Next userId after an event change; empty string clears an ineligible unlocked user. */
 export function nextUserIdAfterEventChange(opts: {
 	userLocked: boolean;
 	currentUserId: string;
@@ -27,7 +26,6 @@ export function nextUserIdAfterEventChange(opts: {
 	return '';
 }
 
-/** Next eventId after a user change; 0 clears an incompatible event. */
 export function nextEventIdAfterUserChange(opts: {
 	userLocked: boolean;
 	nextUserId: string;
