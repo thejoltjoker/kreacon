@@ -30,9 +30,6 @@
 	const categoryRemoval = $derived(
 		(page.data as { categoryRemoval?: CategoryRemovalStatus[] }).categoryRemoval
 	);
-
-	const removalFor = (categoryId: number) =>
-		categoryRemoval?.find((status) => status.categoryId === categoryId);
 </script>
 
 <div class="flex items-center justify-between">
@@ -51,7 +48,7 @@
 		setCategory={(data) => {
 			$form.categories = $form.categories.map((c, i) => (i === index ? data : c));
 		}}
-		removal={removalFor($form.categories[index].categoryId)}
+		{categoryRemoval}
 		onRemove={() => {
 			$form.categories = $form.categories.filter((_, i) => i !== index);
 		}}

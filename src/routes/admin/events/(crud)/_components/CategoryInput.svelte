@@ -14,11 +14,15 @@
 	interface Props {
 		category: Category;
 		setCategory: (category: Category) => void;
-		removal?: CategoryRemovalStatus;
+		categoryRemoval?: CategoryRemovalStatus[];
 		onRemove: () => void;
 	}
 
-	let { category, setCategory, removal, onRemove }: Props = $props();
+	let { category, setCategory, categoryRemoval, onRemove }: Props = $props();
+	const persistedCategoryId = category.categoryId;
+	const removal = $derived(
+		categoryRemoval?.find((status) => status.categoryId === persistedCategoryId)
+	);
 	const removalBlocked = $derived(removal != null && !removal.allowed);
 	const removalReason = $derived(
 		removal != null && !removal.allowed
@@ -103,6 +107,7 @@
 		items={categoriesItems}
 		bind:value={selectedCategory}
 		placeholder="Select a category"
+		disabled={removalBlocked}
 	/>
 
 	<div class="mt-sm flex items-center justify-between">
