@@ -2,7 +2,8 @@
 	import Button from '#lib/components/Button.svelte';
 	import DumbInput from '#lib/components/Form/DumbInput.svelte';
 	import DumbSelect from '#lib/components/Form/DumbSelect.svelte';
-	import { PencilIcon, PlusIcon, UnlockIcon } from '@lucide/svelte';
+	import { PencilIcon, PlusIcon, Trash2Icon, UnlockIcon } from '@lucide/svelte';
+	import type { CategoryRemovalStatus } from '#lib/events/planEventCategoryChange';
 	import type { PageData } from '../create/$types';
 	import { page } from '$app/state';
 	import { tick } from 'svelte';
@@ -13,9 +14,19 @@
 	interface Props {
 		category: Category;
 		setCategory: (category: Category) => void;
+		removal?: CategoryRemovalStatus;
+		onRemove: () => void;
 	}
 
-	let { category, setCategory }: Props = $props();
+	let { category, setCategory, removal, onRemove }: Props = $props();
+	const removalBlocked = $derived(removal != null && !removal.allowed);
+	const removalReason = $derived(
+		removal != null && !removal.allowed
+			? removal.reason === 'started'
+				? 'Removal is blocked because this Event has Started.'
+				: 'Removal is blocked because this Category has Entries.'
+			: null
+	);
 	let { categories } = page.data as PageData;
 
 	let categoriesItems = $derived(
@@ -68,7 +79,21 @@
 </script>
 
 <div class="gap-sm rounded-form border-divider p-xl flex w-full flex-col border">
-	<h4>Category: {title ?? 'Unknown'}</h4>
+	<div class="gap-sm flex items-start justify-between">
+		<h4>Category: {title ?? 'Unknown'}</h4>
+		<Button
+			icon={Trash2Icon}
+			variant="destructive"
+			disabled={removalBlocked}
+			title={removalReason ?? 'Remove Category'}
+			onclick={onRemove}
+		>
+			Remove
+		</Button>
+	</div>
+	{#if removalReason}
+		<p class="text-destructive text-sm">{removalReason}</p>
+	{/if}
 	<DumbSelect
 		onValueChange={(value) => {
 			setCategory({ ...category, categoryId: parseInt(value) });

@@ -7,6 +7,12 @@ async function selectDropdownOption(page: Page, optionName: string) {
 	await page.keyboard.press('Enter');
 }
 
+function categoryCard(page: Page, categoryName: string) {
+	return page.locator('div.rounded-form').filter({
+		has: page.getByRole('heading', { name: `Category: ${categoryName}` })
+	});
+}
+
 async function loginAsAdminAndGoToEvents(page: Page) {
 	await page.goto('/login');
 	await page.locator('input[name="email"]').fill('john.doe@example.com');
@@ -168,9 +174,7 @@ test('Admin should be able to create and edit events', async ({ page }) => {
 	await expect(
 		page.getByRole('heading', { name: 'Category: Archeological Photography' })
 	).toBeVisible();
-	const archeologyCategory = page
-		.getByRole('heading', { name: 'Category: Archeological Photography' })
-		.locator('..');
+	const archeologyCategory = categoryCard(page, 'Archeological Photography');
 	await archeologyCategory.getByRole('button', { name: 'Add Rule' }).click();
 	const archeologyRule = archeologyCategory.locator('.category-rule').last();
 	await expect(archeologyRule).toBeVisible();
@@ -205,9 +209,7 @@ test('Admin should be able to create and edit events', async ({ page }) => {
 	await secondCategoryTrigger.click();
 	await selectDropdownOption(page, 'Prehistoric Sounds');
 	await expect(page.getByRole('heading', { name: 'Category: Prehistoric Sounds' })).toBeVisible();
-	const prehistoricCategory = page
-		.getByRole('heading', { name: 'Category: Prehistoric Sounds' })
-		.locator('..');
+	const prehistoricCategory = categoryCard(page, 'Prehistoric Sounds');
 	await prehistoricCategory.getByRole('button', { name: 'Add Rule' }).click();
 	const prehistoricRule = prehistoricCategory.locator('.category-rule').last();
 	await expect(prehistoricRule).toBeVisible();
@@ -275,9 +277,7 @@ test('Admin can Duplicate an Event from the row action menu', async ({ page }) =
 		page.getByRole('heading', { name: 'Category: Zoological Animations' })
 	).toBeVisible();
 
-	const archeologyCategory = page
-		.getByRole('heading', { name: 'Category: Archeological Photography' })
-		.locator('..');
+	const archeologyCategory = categoryCard(page, 'Archeological Photography');
 	const archeologyRules = archeologyCategory.locator('.category-rule');
 	await expect(archeologyRules).toHaveCount(3);
 	await expect(archeologyRules.nth(0)).toHaveValue(
