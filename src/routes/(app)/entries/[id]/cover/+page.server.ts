@@ -1,9 +1,12 @@
 import { db } from '#lib/server/db';
 import { entries } from '#lib/server/db/schema';
+import { entryCoverColumns, entryDetailWith } from '#lib/server/entries/entryDetailQuery';
 import { createBackendLogger } from '#lib/server/logger';
 import { eq } from 'drizzle-orm';
 import type { PageServerLoad } from './$types';
+
 const logger = createBackendLogger('/entries/[id]');
+
 export const load = (async ({ params, locals }) => {
 	const { id } = params;
 	logger.info(`Loading entry with ID: ${id}`);
@@ -11,51 +14,8 @@ export const load = (async ({ params, locals }) => {
 	const result = await db.transaction(async (tx) => {
 		return await tx.query.entries.findFirst({
 			where: eq(entries.id, id),
-			columns: {
-				id: true,
-				title: true,
-				views: true,
-				createdAt: true,
-				status: true,
-				license: true,
-				description: true
-			},
-			with: {
-				media: {
-					columns: {
-						url: true,
-						type: true,
-						name: true
-					}
-				},
-				category: {
-					columns: {
-						id: true,
-						name: true
-					}
-				},
-				event: {
-					columns: {
-						name: true,
-						id: true,
-						votingOpenAt: true,
-						votingCloseAt: true
-					}
-				},
-				preview: {
-					columns: {
-						url: true
-					}
-				},
-				user: {
-					columns: {
-						username: true
-					},
-					with: {
-						avatar: { columns: { url: true } }
-					}
-				}
-			}
+			columns: entryCoverColumns,
+			with: entryDetailWith
 		});
 	});
 

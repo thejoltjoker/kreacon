@@ -43,7 +43,7 @@
 		<AlertDialog.Overlay class="fixed inset-0 z-50 bg-black/80" />
 		<AlertDialog.Content
 			{...contentProps}
-			class="max-w-dialog border-divider bg-bg fixed top-1/2 left-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2 rounded-md border shadow-sm outline-none"
+			class="border-divider bg-bg fixed top-1/2 left-1/2 z-50 w-full max-w-(--mw-dialog) -translate-x-1/2 -translate-y-1/2 rounded-md border shadow-sm outline-none"
 		>
 			<section class="dialog-header px-xl py-xl pr-sm relative w-full">
 				<AlertDialog.Title class="w-full text-left text-lg font-bold">

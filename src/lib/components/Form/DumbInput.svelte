@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n';
 	import { cn } from '#lib/utils';
 	import { Label, type LabelRootProps } from 'bits-ui';
 	import type { LucideIcon, LucideProps } from '@lucide/svelte';
@@ -122,6 +123,6 @@
 	</span>
 
 	{#each errors as error, i (i)}
-		<p class="error">{error}</p>
+		<p class="error">{$t(error)}</p>
 	{/each}
 </div>

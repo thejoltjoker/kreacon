@@ -9,7 +9,7 @@ export { default as media } from './media';
 export { default as reactions, reactionsRelations } from './reaction';
 export { default as sessions, sessionsRelations } from './session';
 export { default as entries, entriesRelations } from './entry';
-export { default as tickets, ticketsRelations } from './ticket';
+export { default as tickets, ticketsRelations, ticketStatusEnum } from './ticket';
 export { default as votes, votesRelations } from './vote';
 export { default as prizes, prizesRelations } from './prize';
 export { default as files } from './file';

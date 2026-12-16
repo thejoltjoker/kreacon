@@ -2,7 +2,8 @@ import { db } from '#lib/server/db';
 import { count } from 'drizzle-orm/sql/functions';
 import type { PageServerLoad } from './$types';
 import entries from '#lib/server/db/schema/entry';
-import { and, eq, or, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
+import { entryListVisibility } from '#lib/server/entryVisibility';
 
 // TODO Handling invalid page numbers
 // TODO Combining pagination with filtering/sorting
@@ -13,6 +14,7 @@ export const load = (async ({ locals, url }) => {
 	const category = url.searchParams.get('category');
 	const sortBy = url.searchParams.get('sortBy') ?? 'newest';
 	const pageSize = 30;
+	const viewerId = locals.user?.id;
 
 	const queryResult = await db.transaction(async (tx) => {
 		// TODO Selectively choose only necessary categoreis
@@ -25,13 +27,16 @@ export const load = (async ({ locals, url }) => {
 				media: true,
 				reactions: true,
 				category: true,
-				preview: { columns: { url: true } }
+				preview: { columns: { url: true } },
+				ticket: { columns: { status: true } }
 			},
-			where: (table, { or, eq }) =>
+			where: (table) =>
 				and(
-					locals.user
-						? or(eq(table.userId, locals.user.id), eq(table.status, 'published'))
-						: eq(table.status, 'published'),
+					entryListVisibility(viewerId, {
+						userId: table.userId,
+						eventId: table.eventId,
+						status: table.status
+					}),
 					event ? eq(table.eventId, Number(event)) : undefined,
 					category ? eq(table.categoryId, Number(category)) : undefined
 					// TODO Filter out banned users submissions
@@ -62,9 +67,11 @@ export const load = (async ({ locals, url }) => {
 			.from(entries)
 			.where(
 				and(
-					locals.user
-						? or(eq(entries.userId, locals.user.id), eq(entries.status, 'published'))
-						: eq(entries.status, 'published'),
+					entryListVisibility(viewerId, {
+						userId: entries.userId,
+						eventId: entries.eventId,
+						status: entries.status
+					}),
 					event ? eq(entries.eventId, Number(event)) : undefined,
 					category ? eq(entries.categoryId, Number(category)) : undefined
 				)

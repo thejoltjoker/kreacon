@@ -136,6 +136,8 @@
 	"voting_open_at": "Voting Open At",
 	"you_already_reacted_to_this_submission": "You already reacted to this submission.",
 	"you_must_be_logged_in_to_share_your_reaction": "You must be logged in to share your reaction.",
+	"ticket_revoked": "Ticket revoked",
+	"your_ticket_for_this_event_was_revoked": "Your Ticket for this Event was revoked",
 	"hero": {
 		"title": "Show off your creative skills",
 		"description": "Join our creative competition and showcase your talent. Let your imagination run wild and stand a chance to win exciting prizes."

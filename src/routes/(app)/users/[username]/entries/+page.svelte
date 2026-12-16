@@ -4,7 +4,8 @@
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+	let showTicketRevoked = $derived(data.user?.username === data.profileUser.username);
 </script>
 
-<EntryGrid entries={data.entries} />
+<EntryGrid entries={data.entries} {showTicketRevoked} />
 <Pagination count={data.count} perPage={data.perPage} />

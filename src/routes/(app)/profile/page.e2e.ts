@@ -1,16 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { loginAs } from '../../_e2e/login';
 
 test('User should be able to update their information', async ({ page }) => {
 	// Should redirect to login page if not authenticated
 	await page.goto('/profile');
 	await page.waitForURL('/login');
 
-	// Login and access profile page
-	await page.goto('/login');
-	await page.locator('input[name="email"]').fill('wilma.flintstone@example.com');
-	await page.locator('input[name="password"]').fill('password');
-	await page.keyboard.press('Enter');
-	await page.waitForURL('/profile');
+	await loginAs(page, 'wilma.flintstone@example.com');
 
 	const generalSection = page.locator('section', { hasText: 'General' });
 	// Should show the current username
@@ -46,5 +42,60 @@ test('User should be able to update their information', async ({ page }) => {
 	await expect(generalSection.getByText('Profile updated successfully!')).toBeVisible();
 
 	// TODO Update email
-	// TODO Add ticket
+});
+
+test('User sees a revoked error when re-adding a Ticket for a revoked Event', async ({ page }) => {
+	test.setTimeout(60_000);
+	await loginAs(page, 'wilma.flintstone@example.com');
+
+	const ticketsHeading = page.getByRole('heading', { name: 'Tickets', exact: true });
+	const addTicketButton = page.getByRole('button', { name: 'Add ticket' });
+
+	// Ensure wilma holds a Debug Derby Ticket (UUID validates to that Event)
+	if (!(await page.getByText('Debug Derby').isVisible())) {
+		await addTicketButton.click();
+		const addDialog = page.getByRole('dialog', { name: 'Add ticket' });
+		await addDialog.getByPlaceholder('Ticket number').fill(crypto.randomUUID());
+		await addDialog.getByRole('button', { name: 'Add ticket' }).click();
+		await expect(addDialog.getByText('Ticket added successfully!')).toBeVisible({
+			timeout: 15000
+		});
+		await addDialog.locator('button[type="button"]', { hasText: 'Close' }).click();
+		await expect(ticketsHeading).toBeVisible();
+		await expect(page.getByText('Debug Derby')).toBeVisible();
+	}
+
+	await page.context().clearCookies();
+	await loginAs(page, 'john.doe@example.com');
+
+	await page.goto('/admin/tickets?username=wilma_flintstone');
+	const wilmaRow = page.locator('.entity-list li', { hasText: 'wilma_flintstone' }).first();
+	const statusCell = wilmaRow.locator('div').filter({ hasText: 'Status' }).first();
+	if ((await statusCell.textContent())?.toLowerCase().includes('active')) {
+		await wilmaRow.getByRole('button').nth(1).click();
+		await page.getByRole('menuitem', { name: 'Revoke' }).click();
+		const revokeDialog = page.getByLabel('Revoke ticket');
+		await expect(revokeDialog).toBeVisible();
+		const revokeResponse = page.waitForResponse(
+			(response) =>
+				response.url().includes('/admin/tickets/') &&
+				response.request().method() === 'PATCH' &&
+				response.ok()
+		);
+		await revokeDialog.getByRole('button', { name: 'Revoke', exact: true }).click();
+		await revokeResponse;
+	}
+	await expect(statusCell).toContainText(/revoked/i, { timeout: 15_000 });
+
+	await page.context().clearCookies();
+	await loginAs(page, 'wilma.flintstone@example.com');
+
+	await page.getByRole('button', { name: 'Add ticket' }).click();
+	const readdDialog = page.getByRole('dialog', { name: 'Add ticket' });
+	await readdDialog.getByPlaceholder('Ticket number').fill(crypto.randomUUID());
+	await readdDialog.getByRole('button', { name: 'Add ticket' }).click();
+	// DumbInput runs field errors through $t(toSnakeCase(...)) → en.json copy.
+	await expect(readdDialog.getByText('Your Ticket for this Event was revoked')).toBeVisible({
+		timeout: 15000
+	});
 });

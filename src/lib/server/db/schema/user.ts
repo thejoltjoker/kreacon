@@ -31,7 +31,8 @@ export const usersRelations = relations(users, ({ many, one }) => ({
 	entries: many(entries),
 	votes: many(votes),
 	reactions: many(reactions),
-	tickets: many(tickets),
+	tickets: many(tickets, { relationName: 'ticketHolder' }),
+	revokedTickets: many(tickets, { relationName: 'ticketRevoker' }),
 	avatar: one(files, {
 		fields: [users.avatarId],
 		references: [files.id]

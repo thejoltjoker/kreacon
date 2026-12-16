@@ -141,5 +141,57 @@
 				"value": "🦕"
 			}
 		]
+	},
+	{
+		"id": "StrongCuriousDachshund",
+		"status": "published",
+		"user": { "email": "barney.rubble@example.com" },
+		"title": "Triceratops Close-Up",
+		"description": "Museum lighting on a Triceratops skull — taken on a quiet Tuesday before the tour groups arrived.",
+		"category": { "name": "Archeological Photography" },
+		"event": { "name": "Debug Derby" },
+		"createdAt": "2024-05-10T00:00:00.000Z",
+		"license": "cc-by",
+		"media": {
+			"type": "image/png",
+			"url": "/images/kreacon_00014_.png",
+			"alt": "Triceratops skull close-up",
+			"filename": "kreacon_00014_.png"
+		},
+		"thumbnail": {
+			"type": "image/png",
+			"url": "/images/kreacon_00014_.png",
+			"alt": "Triceratops skull close-up",
+			"filename": "kreacon_00014_.png"
+		},
+		"reactions": [
+			{
+				"user": { "email": "alice.smith@example.com" },
+				"value": "🦴"
+			}
+		]
+	},
+	{
+		"id": "StrongCuriousLoach",
+		"status": "published",
+		"user": { "email": "barney.rubble@example.com" },
+		"title": "Amber Enclosure Study",
+		"description": "A short study of insects in amber, rendered as a looping zoological animation.",
+		"category": { "name": "Zoological Animations" },
+		"event": { "name": "Debug Derby" },
+		"createdAt": "2024-05-12T00:00:00.000Z",
+		"license": "cc0",
+		"media": {
+			"type": "image/png",
+			"url": "/images/monster_002.png",
+			"alt": "Amber enclosure study render",
+			"filename": "monster_002.png"
+		},
+		"thumbnail": {
+			"type": "image/png",
+			"url": "/images/monster_002.png",
+			"alt": "Amber enclosure study render",
+			"filename": "monster_002.png"
+		}
 	}
 ]

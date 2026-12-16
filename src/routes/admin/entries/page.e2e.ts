@@ -23,13 +23,13 @@ test('Admin should be able to manage entries', async ({ page }) => {
 	await page.waitForURL('/admin/entries');
 	const entityListLocator = page.locator('.entity-list');
 	// Show newest first
-	await expect(entityListLocator.locator('li').first()).toContainText('Stegosaurus at Sunset');
+	await expect(entityListLocator.locator('li').first()).toContainText('Amber Enclosure Study');
 
 	// Sort by title
 	await page.getByRole('button', { name: 'Title' }).click();
-	await expect(entityListLocator.locator('li').first()).toContainText('Gentle Giants');
+	await expect(entityListLocator.locator('li').first()).toContainText('Amber Enclosure Study');
 	await page.getByRole('button', { name: 'Title' }).click();
-	await expect(entityListLocator.locator('li').first()).toContainText('T-Rex in Morning Light');
+	await expect(entityListLocator.locator('li').first()).toContainText('Triceratops Close-Up');
 
 	// TODO Don't use bits selector
 	const listItemLocator = entityListLocator.locator('li').first();

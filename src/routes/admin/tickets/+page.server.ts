@@ -1,79 +1,65 @@
-import { db } from '#lib/server/db';
-import { eq } from 'drizzle-orm';
+import { issueTicketSchema } from '#lib/schemas/issueTicketSchema';
+import { issueTicketFormResult } from '#lib/server/tickets/issueTicketFormResult';
+import {
+	adminTicketsQueryFromUrl,
+	queryAdminTicketsPage,
+	resolveTicketUsernameFilter
+} from '#lib/server/tickets/loadAdminTickets';
+import { runIssueTicket } from '#lib/server/tickets/runIssueTicket';
+import type { SuperFormMessage } from '#lib/types/SuperFormMessage';
+import { fail } from '@sveltejs/kit';
+import { StatusCodes } from 'http-status-codes';
+import { superValidate, type Infer } from 'sveltekit-superforms';
+import { zod4 } from 'sveltekit-superforms/adapters';
 import { adminCheck } from '../utils';
-import type { PageServerLoad } from './$types';
-import { tickets, users } from '#lib/server/db/schema';
-import { count } from 'drizzle-orm/sql/functions';
-import type { User } from '#lib/server/db/schema/user';
+import type { Actions, PageServerLoad } from './$types';
 
 export const load = (async ({ locals, url }) => {
 	adminCheck(locals);
-	// Add pagination and sorting params
-	const page = Number(url.searchParams.get('page') ?? '1');
-	const sortBy = url.searchParams.get('sortBy') ?? 'newest';
-	const username = url.searchParams.get('username');
-	const event = url.searchParams.get('event');
-	const perPage = 48;
+	const query = adminTicketsQueryFromUrl(url);
+	const { user, unknownUsername } = await resolveTicketUsernameFilter(query.username);
 
-	let user: User | undefined;
-	if (username != null) {
-		user = await db.query.users.findFirst({
-			where: eq(users.username, username)
-		});
-	}
+	const issueForm = await superValidate<Infer<typeof issueTicketSchema>, SuperFormMessage>(
+		zod4(issueTicketSchema),
+		{ id: 'issueForm' }
+	);
 
-	const result = await db.transaction(async (tx) => {
-		const result = await tx.query.tickets.findMany({
-			with: {
-				user: { columns: { username: true, email: true, id: true } },
-				event: { columns: { name: true, id: true } }
-			},
-			where(fields) {
-				if (user && event) {
-					return eq(fields.userId, user.id) && eq(fields.eventId, Number(event));
-				} else if (user) {
-					return eq(fields.userId, user.id);
-				} else if (event) {
-					return eq(fields.eventId, Number(event));
-				}
-				return undefined;
-			},
-			orderBy: (items, { desc }) => {
-				switch (sortBy) {
-					default:
-						return desc(items.createdAt);
-				}
-			},
-			limit: perPage,
-			offset: (page - 1) * perPage
-		});
-
-		const [totalCount] = await tx
-			.select({ count: count() })
-			.from(tickets)
-			.where(
-				user && event
-					? eq(tickets.userId, user.id) && eq(tickets.eventId, Number(event))
-					: user
-						? eq(tickets.userId, user.id)
-						: event
-							? eq(tickets.eventId, Number(event))
-							: undefined
-			);
-
-		return { tickets: result, totalCount };
+	const result = await queryAdminTicketsPage({
+		page: query.page,
+		perPage: query.perPage,
+		sortBy: query.sortBy,
+		userId: user?.id,
+		eventId: query.event ? Number(query.event) : undefined,
+		status: query.status,
+		unknownUsername
 	});
 
 	return {
 		tickets: result.tickets,
-		events: Array.from(
-			new Map(result.tickets.map((ticket) => [ticket.event.id, ticket.event])).values()
-		),
+		events: result.allEvents,
+		issueUsers: result.issueUsers,
+		issueForm,
 		pagination: {
-			page,
-			perPage,
+			page: query.page,
+			perPage: query.perPage,
 			count: result.totalCount.count
 		},
 		title: { text: 'Tickets', href: '/admin/tickets' }
 	};
 }) satisfies PageServerLoad;
+
+export const actions = {
+	issue: async ({ request, locals }) => {
+		adminCheck(locals);
+
+		const form = await superValidate<Infer<typeof issueTicketSchema>, SuperFormMessage>(
+			request,
+			zod4(issueTicketSchema),
+			{ id: 'issueForm' }
+		);
+		if (!form.valid) return fail(StatusCodes.BAD_REQUEST, { issueForm: form });
+
+		const result = await runIssueTicket(form.data.userId, form.data.eventId);
+		return issueTicketFormResult(form, result);
+	}
+} satisfies Actions;

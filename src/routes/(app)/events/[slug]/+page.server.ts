@@ -1,5 +1,6 @@
 import db from '#lib/server/db';
 import { eventCategories, events } from '#lib/server/db/schema';
+import { activeTicket } from '#lib/server/tickets';
 import { error } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 import { StatusCodes } from 'http-status-codes';
@@ -19,7 +20,10 @@ export const load = (async ({ params }) => {
 				submissionsOpenAt: true,
 				submissionsCloseAt: true
 			},
-			with: { rules: { columns: { text: true } }, tickets: { columns: { id: true } } }
+			with: {
+				rules: { columns: { text: true } },
+				tickets: { columns: { id: true }, where: activeTicket }
+			}
 		});
 
 		if (!event) {

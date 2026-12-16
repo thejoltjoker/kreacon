@@ -136,6 +136,8 @@
 	"voting_open_at": "Röstning öppnar kl",
 	"you_already_reacted_to_this_submission": "Du har redan reagerat på denna inskickning.",
 	"you_must_be_logged_in_to_share_your_reaction": "Du måste vara inloggad för att dela din reaktion.",
+	"ticket_revoked": "Biljett återkallad",
+	"your_ticket_for_this_event_was_revoked": "Din biljett för detta evenemang har återkallats",
 	"hero": {
 		"title": "Visa upp dina kreativa färdigheter",
 		"description": "Gå med i vår kreativa tävling och visa upp din talang. Låt din fantasi flöda och ha en chans att vinna spännande priser."
