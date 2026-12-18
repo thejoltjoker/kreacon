@@ -33,7 +33,7 @@ export const votingEventFixture: SelectEvent = {
 	votingCloseAt: daysFromNow(5)
 };
 
-export const scheduledEventFixture: SelectEvent = {
+const scheduledEventFixture: SelectEvent = {
 	...eventFixture,
 	id: 3,
 	name: 'Summer Splash',
@@ -44,7 +44,7 @@ export const scheduledEventFixture: SelectEvent = {
 	votingCloseAt: daysFromNow(60)
 };
 
-export const closedEventFixture: SelectEvent = {
+const closedEventFixture: SelectEvent = {
 	...eventFixture,
 	id: 4,
 	name: 'Autumn Archive',
@@ -55,7 +55,7 @@ export const closedEventFixture: SelectEvent = {
 	votingCloseAt: daysFromNow(-30)
 };
 
-export const eventFixtures: SelectEvent[] = [
+const eventFixtures: SelectEvent[] = [
 	eventFixture,
 	votingEventFixture,
 	scheduledEventFixture,

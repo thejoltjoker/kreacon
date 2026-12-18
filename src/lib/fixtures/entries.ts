@@ -15,14 +15,14 @@ const timestamps = {
 	updatedAt: new Date('2025-02-01T12:00:00Z')
 };
 
-export type EntryGridEntry = Entry & {
+type EntryGridEntry = Entry & {
 	category: Pick<Category, 'name' | 'mediaType'>;
 	preview: Pick<SelectFile, 'url'>;
 	user: PublicUser;
 	ticket?: { status: TicketStatus } | null;
 };
 
-export const publicUserFixture: PublicUser = {
+const publicUserFixture: PublicUser = {
 	username: 'pixelpilot',
 	avatar: { url: svgDataUri('#4f46e5', 'PP') }
 };

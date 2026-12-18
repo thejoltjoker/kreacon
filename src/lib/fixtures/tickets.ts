@@ -27,4 +27,4 @@ export const revokedTicketFixture: Ticket = {
 	revokedBy: adminFixture.id
 };
 
-export const ticketFixtures: Ticket[] = [ticketFixture, revokedTicketFixture];
+const ticketFixtures: Ticket[] = [ticketFixture, revokedTicketFixture];

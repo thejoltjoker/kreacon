@@ -7,7 +7,7 @@ import { z } from 'zod/v4';
 
 type LinkedAccount = Pick<Account, 'provider' | 'providerAccountId'>;
 
-export const profileAccountFixture: LinkedAccount = {
+const profileAccountFixture: LinkedAccount = {
 	provider: 'discord',
 	providerAccountId: '184729384710293847'
 };
@@ -18,7 +18,7 @@ export const profileAccountFixtures: LinkedAccount[] = [
 	{ provider: 'google', providerAccountId: '109283746501928374650' }
 ];
 
-export const profileTicketFixture = {
+const profileTicketFixture = {
 	id: '00000000-0000-4000-8000-0000000000a1',
 	code: 'KRC-2025-0001',
 	event: { id: 1, name: 'Kreacon 2025' }

@@ -3,13 +3,13 @@ import { defaults } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 import type { SuperValidated } from 'sveltekit-superforms';
 
-export const entryFormSchema = z.object({
+const entryFormSchema = z.object({
 	title: z.string().min(3).max(60),
 	description: z.string().max(500),
 	category: z.string().min(1)
 });
 
-export type EntryFormData = z.infer<typeof entryFormSchema>;
+type EntryFormData = z.infer<typeof entryFormSchema>;
 
 export const entryFormFixture: SuperValidated<EntryFormData> = defaults(
 	{ title: '', description: '', category: '' },
