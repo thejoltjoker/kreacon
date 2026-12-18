@@ -1,6 +1,8 @@
 import db from '#lib/server/db';
 import { fetchUserEntriesPage } from '#lib/server/entries/fetchUserEntriesPage';
 import { parseEntriesPageParams } from '#lib/server/entries/parseEntriesPageParams';
+import { loadEntryMarks } from '#lib/server/results/loadEntryMarks';
+import { isAdmin } from '../../../../admin/utils';
 import { users } from '#lib/server/db/schema/user';
 import { error } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
@@ -25,8 +27,11 @@ export const load = (async ({ params, url, locals }) => {
 		})
 	);
 
+	const marks = await loadEntryMarks(result.entries, isAdmin(locals));
+
 	return {
 		entries: result.entries,
+		marks,
 		count: result.totalCount.count,
 		perPage
 	};

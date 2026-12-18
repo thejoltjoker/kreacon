@@ -4,6 +4,8 @@ import type { PageServerLoad } from './$types';
 import entries from '#lib/server/db/schema/entry';
 import { and, eq, sql } from 'drizzle-orm';
 import { entryListVisibility } from '#lib/server/entryVisibility';
+import { loadEntryMarks } from '#lib/server/results/loadEntryMarks';
+import { isAdmin } from '../../admin/utils';
 
 // TODO Handling invalid page numbers
 // TODO Combining pagination with filtering/sorting
@@ -90,8 +92,10 @@ export const load = (async ({ locals, url }) => {
 				.map((event) => [event.id, event])
 		).values()
 	).sort((a, b) => (a.name > b.name ? 1 : -1));
+	const marks = await loadEntryMarks(queryResult.entries, isAdmin(locals));
 	return {
 		entries: queryResult.entries,
+		marks,
 		totalCount: queryResult.totalCount.count,
 		categories,
 		user: locals.user,

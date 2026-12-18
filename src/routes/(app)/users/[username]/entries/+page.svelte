@@ -7,5 +7,5 @@
 	let showTicketRevoked = $derived(data.user?.username === data.profileUser.username);
 </script>
 
-<EntryGrid entries={data.entries} {showTicketRevoked} />
+<EntryGrid entries={data.entries} {showTicketRevoked} marks={data.marks} />
 <Pagination count={data.count} perPage={data.perPage} />
