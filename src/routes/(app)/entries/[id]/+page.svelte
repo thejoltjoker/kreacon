@@ -13,6 +13,7 @@
 	let isVoted = $state(data.isVoted ?? false);
 	let entry = $derived(data.entry);
 	let isOpenForVoting = $derived(data.isOpenForVoting ?? false);
+	let voteCount = $derived(data.voteCount);
 	let ticketRevoked = $derived(data.ticketRevoked ?? false);
 </script>
 
@@ -22,7 +23,7 @@
 	>
 		<HeaderSection {entry} {user} bind:isVoted {isOpenForVoting} {ticketRevoked} />
 		<MediaSection {entry} />
-		<InfoSection {entry} {user} bind:isVoted {isOpenForVoting} />
+		<InfoSection {entry} {user} bind:isVoted {isOpenForVoting} {voteCount} />
 		<ReactionsSection reactions={entry.reactions} />
 		<!-- TODO More work/related grid -->
 	</main>

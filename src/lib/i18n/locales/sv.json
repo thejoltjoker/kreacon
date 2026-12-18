@@ -132,6 +132,7 @@
 	"views": "visningar",
 	"vote": "Rösta",
 	"voted": "Röstat",
+	"votes": "Röster",
 	"voting_close_at": "Röstning stänger kl",
 	"voting_open_at": "Röstning öppnar kl",
 	"you_already_reacted_to_this_submission": "Du har redan reagerat på denna inskickning.",
@@ -144,7 +145,7 @@
 	},
 	"publish_results": "Publicera resultat",
 	"unpublish_results": "Avpublicera resultat",
-	"results": "Resultat",
+	"1_in": "#1 i",
 	"audience_favorite": "Publikfavorit",
-	"1_in": "#1 i"
+	"results": "Resultat"
 }
