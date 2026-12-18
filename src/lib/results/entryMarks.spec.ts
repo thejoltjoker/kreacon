@@ -17,6 +17,7 @@ const results = new Map<number, EventResults>([
 						]
 					}
 				],
+				winners: ['a', 'b'],
 				audienceFavorite: ['a']
 			}
 		}
@@ -47,6 +48,23 @@ describe('entryMarks', () => {
 			rankOne: { categoryName: 'Wild', eventName: 'Kreacon 2025' },
 			audienceFavorite: { eventName: 'Kreacon 2025' }
 		});
+	});
+
+	it('does not mark a rank-1 Entry that is not a winner', () => {
+		const noVotes = new Map<number, EventResults>([
+			[
+				1,
+				{
+					eventName: 'Kreacon 2025',
+					ranking: {
+						categories: [{ categoryId: 10, entries: [{ entryId: 'a', rank: 1 }] }],
+						winners: [],
+						audienceFavorite: []
+					}
+				}
+			]
+		]);
+		expect(entryMarks(noVotes, entry('a'))).toBeUndefined();
 	});
 
 	it('does not mark lower ranks', () => {

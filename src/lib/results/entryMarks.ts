@@ -7,10 +7,9 @@ export type EntryMarks = {
 	audienceFavorite?: { eventName: string };
 };
 
-type MarkableEntry = {
+export type MarkableEntry = {
 	id: string;
 	eventId: number;
-	categoryId: number;
 	category: { name: string };
 };
 
@@ -22,9 +21,7 @@ export function entryMarks(
 	if (!results) return undefined;
 	const { eventName, ranking } = results;
 
-	const isRankOne = ranking.categories
-		.find((category) => category.categoryId === entry.categoryId)
-		?.entries.some((ranked) => ranked.entryId === entry.id && ranked.rank === 1);
+	const isRankOne = ranking.winners.includes(entry.id);
 	const isFavorite = ranking.audienceFavorite.includes(entry.id);
 
 	if (!isRankOne && !isFavorite) return undefined;

@@ -14,7 +14,11 @@ function isEntryOpenForVoting(entry: NonNullable<NonNullable<EntryDetailResult>[
 	return isBetweenDates(new Date(), entry.event.votingOpenAt, entry.event.votingCloseAt);
 }
 
-export function presentEntryDetailPage(result: EntryDetailResult, user: App.Locals['user']) {
+export function presentEntryDetailPage(
+	result: EntryDetailResult,
+	user: App.Locals['user'],
+	viewerIsAdmin: boolean
+) {
 	if (result == null) {
 		return {
 			entry: null,
@@ -28,7 +32,6 @@ export function presentEntryDetailPage(result: EntryDetailResult, user: App.Loca
 	}
 
 	const { entry, ownerTicket, voteCount } = result;
-	const isAdmin = user?.role === 'admin' || user?.role === 'superadmin';
 	return {
 		entry,
 		user,
@@ -36,6 +39,6 @@ export function presentEntryDetailPage(result: EntryDetailResult, user: App.Loca
 		title: entryTitle(entry),
 		isOpenForVoting: isEntryOpenForVoting(entry),
 		ticketRevoked: isEntryTicketHidden(ownerTicket),
-		voteCount: resultsVisible(entry.event, { isAdmin }) ? voteCount : null
+		voteCount: resultsVisible(entry.event, { isAdmin: viewerIsAdmin }) ? voteCount : null
 	};
 }

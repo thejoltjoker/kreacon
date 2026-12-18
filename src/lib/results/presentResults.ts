@@ -54,9 +54,10 @@ export function presentResults(
 			: [];
 	});
 
+	const winnerIds = new Set(ranking.winners);
 	const winners = presented.flatMap((category) =>
 		category.entries
-			.filter((entry) => entry.rank === 1)
+			.filter((entry) => winnerIds.has(entry.id))
 			.map((entry) => ({ anchor: category.anchor, categoryName: category.name, entry }))
 	);
 

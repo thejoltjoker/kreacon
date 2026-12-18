@@ -17,6 +17,7 @@ export type CategoryRanking = { categoryId: number; entries: RankedEntry[] };
 
 export type EventRanking = {
 	categories: CategoryRanking[];
+	winners: string[];
 	audienceFavorite: string[];
 };
 
@@ -60,10 +61,17 @@ export function rankEntries(entries: RankableEntry[]): EventRanking {
 		};
 	});
 
+	const votesById = new Map(scored.map((item) => [item.id, item.votes]));
+	const winners = categories.flatMap(({ entries: ranked }) =>
+		ranked
+			.filter((item) => item.rank === 1 && (votesById.get(item.entryId) ?? 0) > 0)
+			.map((item) => item.entryId)
+	);
+
 	const overall = [...scored].sort(byVotesThenTotal);
 	const top = overall[0];
 	const audienceFavorite =
 		top && top.votes > 0 ? overall.filter((item) => isLevel(top, item)).map((item) => item.id) : [];
 
-	return { categories, audienceFavorite };
+	return { categories, winners, audienceFavorite };
 }

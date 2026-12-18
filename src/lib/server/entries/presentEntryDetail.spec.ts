@@ -28,7 +28,7 @@ const admin = { id: 'admin', role: 'admin' } as unknown as User;
 
 describe('presentEntryDetailPage', () => {
 	it('returns empty title when entry is missing', () => {
-		expect(presentEntryDetailPage(null, null)).toEqual({
+		expect(presentEntryDetailPage(null, null, false)).toEqual({
 			entry: null,
 			user: null,
 			isVoted: false,
@@ -41,18 +41,18 @@ describe('presentEntryDetailPage', () => {
 
 	it('shows the vote count to everyone once results are published', () => {
 		const published = detail(new Date('2020-03-01'));
-		expect(presentEntryDetailPage(published, null).voteCount).toBe(7);
-		expect(presentEntryDetailPage(published, other).voteCount).toBe(7);
+		expect(presentEntryDetailPage(published, null, false).voteCount).toBe(7);
+		expect(presentEntryDetailPage(published, other, false).voteCount).toBe(7);
 	});
 
 	it('hides the vote count before publish from the owner and other users', () => {
 		const unpublished = detail(null);
-		expect(presentEntryDetailPage(unpublished, owner).voteCount).toBeNull();
-		expect(presentEntryDetailPage(unpublished, other).voteCount).toBeNull();
-		expect(presentEntryDetailPage(unpublished, null).voteCount).toBeNull();
+		expect(presentEntryDetailPage(unpublished, owner, false).voteCount).toBeNull();
+		expect(presentEntryDetailPage(unpublished, other, false).voteCount).toBeNull();
+		expect(presentEntryDetailPage(unpublished, null, false).voteCount).toBeNull();
 	});
 
 	it('shows the vote count to admins before publish', () => {
-		expect(presentEntryDetailPage(detail(null), admin).voteCount).toBe(7);
+		expect(presentEntryDetailPage(detail(null), admin, true).voteCount).toBe(7);
 	});
 });

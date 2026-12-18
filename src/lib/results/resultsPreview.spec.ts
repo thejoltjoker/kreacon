@@ -25,6 +25,7 @@ describe('buildResultsPreview', () => {
 				},
 				{ categoryId: 2, entries: [{ entryId: 'c', rank: 1 }] }
 			],
+			winners: ['b', 'c'],
 			audienceFavorite: ['b']
 		};
 		const preview = buildResultsPreview(ranking, entries, categories);
@@ -48,14 +49,18 @@ describe('buildResultsPreview', () => {
 	});
 
 	it('resolves the Audience Favorite to Entry details', () => {
-		const ranking: EventRanking = { categories: [], audienceFavorite: ['a', 'b'] };
+		const ranking: EventRanking = { categories: [], winners: [], audienceFavorite: ['a', 'b'] };
 		const preview = buildResultsPreview(ranking, entries, categories);
 		expect(preview.audienceFavorite.map((e) => e.entryId)).toEqual(['a', 'b']);
 		expect(preview.audienceFavorite[1]).toMatchObject({ title: 'Beta', votes: 5 });
 	});
 
 	it('is empty when nothing is ranked', () => {
-		const preview = buildResultsPreview({ categories: [], audienceFavorite: [] }, [], []);
+		const preview = buildResultsPreview(
+			{ categories: [], winners: [], audienceFavorite: [] },
+			[],
+			[]
+		);
 		expect(preview).toEqual({ categories: [], audienceFavorite: [] });
 	});
 });

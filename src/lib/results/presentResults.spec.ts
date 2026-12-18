@@ -19,7 +19,11 @@ const categories = [
 describe('presentResults', () => {
 	it('is empty when nothing was ranked', () => {
 		expect(
-			presentResults({ categories: [], audienceFavorite: [] }, [info('a', 1)], categories)
+			presentResults(
+				{ categories: [], winners: [], audienceFavorite: [] },
+				[info('a', 1)],
+				categories
+			)
 		).toEqual({ audienceFavorite: [], winners: [], categories: [] });
 	});
 
@@ -27,6 +31,7 @@ describe('presentResults', () => {
 		const result = presentResults(
 			{
 				categories: [{ categoryId: 2, entries: [{ entryId: 'a', rank: 1 }] }],
+				winners: ['a'],
 				audienceFavorite: ['a']
 			},
 			[info('a', 2)],
@@ -57,6 +62,7 @@ describe('presentResults', () => {
 						]
 					}
 				],
+				winners: ['c', 'a', 'b'],
 				audienceFavorite: []
 			},
 			[info('a', 1), info('b', 1), info('c', 2), info('d', 1)],
@@ -75,10 +81,25 @@ describe('presentResults', () => {
 		]);
 	});
 
+	it('shows no winner for a Category whose rank-1 Entries have no Votes', () => {
+		const result = presentResults(
+			{
+				categories: [{ categoryId: 2, entries: [{ entryId: 'c', rank: 1 }] }],
+				winners: [],
+				audienceFavorite: []
+			},
+			[info('c', 2)],
+			categories
+		);
+		expect(result.winners).toEqual([]);
+		expect(result.categories[0].entries[0].rank).toBe(1);
+	});
+
 	it('gives each Category a stable anchor id', () => {
 		const result = presentResults(
 			{
 				categories: [{ categoryId: 2, entries: [{ entryId: 'c', rank: 1 }] }],
+				winners: ['c'],
 				audienceFavorite: []
 			},
 			[info('c', 2)],
@@ -92,6 +113,7 @@ describe('presentResults', () => {
 		const result = presentResults(
 			{
 				categories: [{ categoryId: 1, entries: [{ entryId: 'x', rank: 1 }] }],
+				winners: ['x'],
 				audienceFavorite: ['x']
 			},
 			[],

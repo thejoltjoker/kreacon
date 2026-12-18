@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
 import { StatusCodes } from 'http-status-codes';
-import { rankEntries } from '#lib/results/rankEntries';
 import { buildResultsPreview } from '#lib/results/resultsPreview';
 import db from '#lib/server/db';
+import { loadRankedEvents } from '#lib/server/results/loadRankedEvents';
 import { adminCheck } from '../../../utils';
 import type { PageServerLoad } from './$types';
 
@@ -24,28 +24,7 @@ export const load = (async ({ params, locals }) => {
 		return error(StatusCodes.NOT_FOUND, { message: 'Event not found' });
 	}
 
-	const entries = await db.query.entries.findMany({
-		columns: { id: true, userId: true, categoryId: true, status: true, title: true },
-		where: (table, { eq }) => eq(table.eventId, eventId),
-		with: {
-			user: { columns: { username: true } },
-			ticket: { columns: { status: true } },
-			votes: { columns: { userId: true } },
-			reactions: { columns: { userId: true } }
-		}
-	});
-
-	const ranking = rankEntries(
-		entries.map((entry) => ({
-			id: entry.id,
-			userId: entry.userId,
-			categoryId: entry.categoryId,
-			status: entry.status,
-			ticket: entry.ticket,
-			votes: entry.votes.length,
-			reactions: entry.reactions
-		}))
-	);
+	const { entries, ranking } = (await loadRankedEvents(db, [eventId])).get(eventId)!;
 
 	const preview = buildResultsPreview(
 		ranking,

@@ -1,7 +1,6 @@
 import type { db as Db } from '#lib/server/db';
 import { presentResults, type ResultsView } from '#lib/results/presentResults';
-import { rankEntries } from '#lib/results/rankEntries';
-import { eq } from 'drizzle-orm';
+import { loadRankedEvents } from './loadRankedEvents';
 
 type Tx = Pick<typeof Db, 'query'>;
 
@@ -10,22 +9,7 @@ export async function loadEventResults(
 	eventId: number,
 	categories: { id: number; name: string }[]
 ): Promise<ResultsView> {
-	const rows = await tx.query.entries.findMany({
-		where: (table) => eq(table.eventId, eventId),
-		columns: { id: true, userId: true, categoryId: true, status: true, title: true },
-		with: {
-			ticket: { columns: { status: true } },
-			votes: { columns: { userId: true } },
-			reactions: { columns: { userId: true } },
-			preview: { columns: { url: true } },
-			user: {
-				columns: { username: true },
-				with: { avatar: { columns: { url: true } } }
-			}
-		}
-	});
-
-	const ranking = rankEntries(rows.map((row) => ({ ...row, votes: row.votes.length })));
+	const { entries: rows, ranking } = (await loadRankedEvents(tx, [eventId])).get(eventId)!;
 
 	return presentResults(
 		ranking,

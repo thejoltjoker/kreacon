@@ -6,6 +6,7 @@ import { and, eq } from 'drizzle-orm';
 import type { PageServerLoad } from './$types';
 import votes, { insertVoteSchema } from '#lib/server/db/schema/vote';
 import { StatusCodes } from 'http-status-codes';
+import { isAdmin } from '../../../admin/utils';
 import { isAuthenticated, isEmailVerified } from '../../utils';
 import { createBackendLogger } from '#lib/server/logger';
 import { isBetweenDates } from '#lib/helpers/isBetweenDates';
@@ -26,7 +27,7 @@ export const load = (async ({ params, locals }) => {
 		logger.warn(`Entry with ID: ${id} not found or not visible`);
 	}
 
-	return presentEntryDetailPage(result, locals.user);
+	return presentEntryDetailPage(result, locals.user, isAdmin(locals));
 }) satisfies PageServerLoad;
 
 export const actions = {

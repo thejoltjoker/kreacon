@@ -21,7 +21,7 @@ function reactions(n: number) {
 
 describe('rankEntries', () => {
 	it('returns nothing for an Event without Entries', () => {
-		expect(rankEntries([])).toEqual({ categories: [], audienceFavorite: [] });
+		expect(rankEntries([])).toEqual({ categories: [], winners: [], audienceFavorite: [] });
 	});
 
 	it('orders a Category by Votes descending', () => {
@@ -122,7 +122,32 @@ describe('rankEntries', () => {
 
 	it('omits a Category whose Entries are all hidden', () => {
 		const result = rankEntries([entry({ id: 'a', categoryId: 3, status: 'pending', votes: 2 })]);
-		expect(result).toEqual({ categories: [], audienceFavorite: [] });
+		expect(result).toEqual({ categories: [], winners: [], audienceFavorite: [] });
+	});
+
+	describe('winners', () => {
+		it('are the rank-1 Entries of each Category, ties included', () => {
+			const result = rankEntries([
+				entry({ id: 'a', categoryId: 1, votes: 2 }),
+				entry({ id: 'b', categoryId: 1, votes: 2 }),
+				entry({ id: 'c', categoryId: 1, votes: 1 }),
+				entry({ id: 'd', categoryId: 2, votes: 5 })
+			]);
+			expect(result.winners).toEqual(['a', 'b', 'd']);
+		});
+
+		it('are empty for a Category whose top Entries have no Votes, ranks kept', () => {
+			const result = rankEntries([
+				entry({ id: 'a', categoryId: 1, votes: 0, reactions: reactions(1) }),
+				entry({ id: 'b', categoryId: 1, votes: 0 }),
+				entry({ id: 'c', categoryId: 2, votes: 3 })
+			]);
+			expect(result.winners).toEqual(['c']);
+			expect(result.categories[0].entries).toEqual([
+				{ entryId: 'a', rank: 1 },
+				{ entryId: 'b', rank: 2 }
+			]);
+		});
 	});
 
 	describe('Audience Favorite', () => {
