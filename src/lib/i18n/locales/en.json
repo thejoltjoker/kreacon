@@ -143,5 +143,12 @@
 		"description": "Join our creative competition and showcase your talent. Let your imagination run wild and stand a chance to win exciting prizes."
 	},
 	"publish_results": "Publish results",
-	"unpublish_results": "Unpublish results"
+	"unpublish_results": "Unpublish results",
+	"results_preview": "Results preview",
+	"results_are_published": "Results are published",
+	"results_are_not_published": "Results are not published",
+	"back_to_events": "Back to events",
+	"audience_favorite": "Audience Favorite",
+	"no_votes_yet": "No Votes yet",
+	"votes": "Votes"
 }

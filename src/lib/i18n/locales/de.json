@@ -112,5 +112,11 @@
 	"vote": "Abstimmen",
 	"votes": "Stimmen",
 	"publish_results": "Ergebnisse veröffentlichen",
-	"unpublish_results": "Veröffentlichung der Ergebnisse aufheben"
+	"unpublish_results": "Veröffentlichung der Ergebnisse aufheben",
+	"results_preview": "Ergebnisvorschau",
+	"results_are_published": "Ergebnisse sind veröffentlicht",
+	"results_are_not_published": "Ergebnisse sind nicht veröffentlicht",
+	"back_to_events": "Zurück zu den Events",
+	"audience_favorite": "Publikumsliebling",
+	"no_votes_yet": "Noch keine Stimmen"
 }

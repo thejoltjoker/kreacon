@@ -143,5 +143,12 @@
 		"description": "Gå med i vår kreativa tävling och visa upp din talang. Låt din fantasi flöda och ha en chans att vinna spännande priser."
 	},
 	"publish_results": "Publicera resultat",
-	"unpublish_results": "Avpublicera resultat"
+	"unpublish_results": "Avpublicera resultat",
+	"results_preview": "Förhandsgranskning av resultat",
+	"results_are_published": "Resultaten är publicerade",
+	"results_are_not_published": "Resultaten är inte publicerade",
+	"back_to_events": "Tillbaka till evenemang",
+	"audience_favorite": "Publikens favorit",
+	"no_votes_yet": "Inga röster ännu",
+	"votes": "Röster"
 }
