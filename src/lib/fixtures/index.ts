@@ -1,4 +1,6 @@
 export * from './categories';
+export * from './entries';
+export * from './events';
 export * from './users';
 export * from './tickets';
 export * from './adminEvents';
