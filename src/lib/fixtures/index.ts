@@ -5,3 +5,4 @@ export * from './adminEvents';
 export * from './adminLists';
 export * from './profile';
 export * from './forms';
+export * from './media';
