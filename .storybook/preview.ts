@@ -29,9 +29,7 @@ const preview: Preview = {
 	parameters: {
 		layout: 'centered',
 		a11y: { test: 'todo' },
-		sveltekit_experimental: {
-			stores: { page: { url: new URL('http://localhost/') } }
-		}
+		docs: { story: { inline: false } }
 	}
 };
 

@@ -1,4 +1,5 @@
 <script module lang="ts">
+	import { mockPage } from '#lib/storybook/mockPage';
 	import { defineMeta } from '@storybook/sveltekit';
 	import ReactionsList from './ReactionsList.svelte';
 	import { entryFixtures, userFixture } from '#lib/fixtures';
@@ -11,11 +12,7 @@
 		value: emojis[index % emojis.length]
 	}));
 
-	const withUser = (user: typeof userFixture | null) => ({
-		sveltekit_experimental: {
-			stores: { page: { url: new URL('http://localhost/'), data: { user } } }
-		}
-	});
+	const withUser = (user: typeof userFixture | null) => mockPage({ data: { user } });
 
 	const { Story } = defineMeta({
 		title: 'Routes/App/ReactionsList',
@@ -25,10 +22,21 @@
 	});
 </script>
 
-<Story name="Signed out" parameters={withUser(null)} />
+<Story name="Signed out" beforeEach={withUser(null)} />
 
-<Story name="Signed in" parameters={withUser(userFixture)} />
+<Story name="Signed in" beforeEach={withUser(userFixture)} />
 
-<Story name="Empty, signed out" args={{ reactions: [] }} parameters={withUser(null)} />
+<Story name="Empty, signed out" args={{ reactions: [] }} beforeEach={withUser(null)} />
 
-<Story name="Empty, signed in" args={{ reactions: [] }} parameters={withUser(userFixture)} />
+<Story name="Empty, signed in" args={{ reactions: [] }} beforeEach={withUser(userFixture)} />
+
+<Story
+	name="Many reactions"
+	args={{
+		reactions: Array.from({ length: 24 }, (_, index) => ({
+			...reactions[index % reactions.length],
+			id: `reaction-${index}`
+		}))
+	}}
+	beforeEach={withUser(userFixture)}
+/>

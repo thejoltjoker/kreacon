@@ -3,7 +3,6 @@ import type { SelectFile } from '#lib/server/db/schema/file';
 import type { Category } from '#lib/server/db/schema/category';
 import type { SelectReaction } from '#lib/server/db/schema/reaction';
 import type { Vote } from '#lib/server/db/schema/vote';
-import type { TicketStatus } from '#lib/types/ticketStatus';
 import { categoryFixture } from './categories';
 import { userFixture } from './users';
 
@@ -39,7 +38,7 @@ const entryPreviewFixture: SelectFile = {
 	name: 'sunset-city-preview.png'
 };
 
-export const entryAuthorFixture: DetailUser = {
+const entryAuthorFixture: DetailUser = {
 	username: userFixture.username,
 	avatar: { url: placeholderImage('#3fa0d0', 'PP') }
 };
@@ -94,45 +93,6 @@ export const entryVoteFixture: Vote = {
 	userId: '00000000-0000-4000-8000-000000000011',
 	...timestamps
 };
-
-type EntryGridFixture = Entry & {
-	category: Pick<Category, 'name' | 'mediaType'>;
-	preview: Pick<SelectFile, 'url'>;
-	user: DetailUser;
-	ticket?: { status: TicketStatus } | null;
-};
-
-export const entryGridFixture: EntryGridFixture = {
-	...sunsetEntryFixture,
-	category: { name: categoryFixture.name, mediaType: categoryFixture.mediaType },
-	preview: { url: entryPreviewFixture.url },
-	user: entryAuthorFixture,
-	ticket: { status: 'active' }
-};
-
-export const entryGridFixtures: EntryGridFixture[] = [
-	entryGridFixture,
-	{
-		...entryGridFixture,
-		id: 'entry00002',
-		title: 'Moonlit Harbour',
-		preview: { url: placeholderImage('#3f6ad0', 'Harbour') }
-	},
-	{
-		...entryGridFixture,
-		id: 'entry00003',
-		title: 'Late Night Loop',
-		category: { name: 'Chiptune', mediaType: 'audio' },
-		preview: { url: placeholderImage('#3fd07b', 'Loop') }
-	},
-	{
-		...entryGridFixture,
-		id: 'entry00004',
-		title: 'Ten Seconds',
-		category: { name: 'Short Film', mediaType: 'video' },
-		preview: { url: placeholderImage('#d03f8f', 'Film') }
-	}
-];
 
 type EntryDetailFixture = Pick<
 	Entry,

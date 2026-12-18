@@ -26,4 +26,16 @@
 	}}
 />
 
+<Story
+	name="Statuses"
+	args={{
+		entries: [
+			{ ...entryFixtures[0], status: 'published' },
+			{ ...entryFixtures[1], status: 'draft' },
+			{ ...entryFixtures[2], status: 'pending' },
+			{ ...entryFixtures[0], id: 'entry-rejected', status: 'rejected' }
+		]
+	}}
+/>
+
 <Story name="Empty" args={{ entries: [] }} />

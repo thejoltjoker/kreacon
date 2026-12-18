@@ -1,4 +1,5 @@
 <script module lang="ts">
+	import { mockPage } from '#lib/storybook/mockPage';
 	import { defineMeta } from '@storybook/sveltekit';
 	import HorizontalMenu from './HorizontalMenu.svelte';
 	import HorizontalMenuItem from './HorizontalMenuItem.svelte';
@@ -9,13 +10,7 @@
 	});
 </script>
 
-<Story
-	name="Default"
-	asChild
-	parameters={{
-		sveltekit_experimental: { stores: { page: { url: new URL('http://localhost/events') } } }
-	}}
->
+<Story name="Default" asChild beforeEach={mockPage({ url: '/events' })}>
 	<HorizontalMenu>
 		<HorizontalMenuItem href="/events">Events</HorizontalMenuItem>
 		<HorizontalMenuItem href="/entries">Entries</HorizontalMenuItem>

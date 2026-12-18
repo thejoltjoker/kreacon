@@ -1,4 +1,5 @@
 <script module lang="ts">
+	import { mockPage } from '#lib/storybook/mockPage';
 	import { defineMeta } from '@storybook/sveltekit';
 	import FilterBar from './FilterBar.svelte';
 	import { categoryFixtures, kreaconEventFixtures } from '#lib/fixtures';
@@ -15,11 +16,7 @@
 
 <Story
 	name="Category and event selected"
-	parameters={{
-		sveltekit_experimental: {
-			stores: { page: { url: new URL('http://localhost/entries?category=2&event=2') } }
-		}
-	}}
+	beforeEach={mockPage({ url: '/entries?category=2&event=2' })}
 />
 
 <Story

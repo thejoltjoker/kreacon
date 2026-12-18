@@ -1,4 +1,5 @@
 <script module lang="ts">
+	import { mockPage } from '#lib/storybook/mockPage';
 	import { defineMeta } from '@storybook/sveltekit';
 	import StatusFilter from './StatusFilter.svelte';
 
@@ -10,11 +11,4 @@
 
 <Story name="All" />
 
-<Story
-	name="Revoked"
-	parameters={{
-		sveltekit_experimental: {
-			stores: { page: { url: new URL('http://localhost/admin/tickets?status=revoked') } }
-		}
-	}}
-/>
+<Story name="Revoked" beforeEach={mockPage({ url: '/admin/tickets?status=revoked' })} />

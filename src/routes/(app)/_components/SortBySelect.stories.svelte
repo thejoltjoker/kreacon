@@ -1,4 +1,5 @@
 <script module lang="ts">
+	import { mockPage } from '#lib/storybook/mockPage';
 	import { defineMeta } from '@storybook/sveltekit';
 	import SortBySelect from './SortBySelect.svelte';
 
@@ -17,14 +18,7 @@
 
 <Story name="Default" />
 
-<Story
-	name="Sorted by oldest"
-	parameters={{
-		sveltekit_experimental: {
-			stores: { page: { url: new URL('http://localhost/entries?sortBy=oldest') } }
-		}
-	}}
-/>
+<Story name="Sorted by oldest" beforeEach={mockPage({ url: '/entries?sortBy=oldest' })} />
 
 <Story
 	name="With disabled option"
