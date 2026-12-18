@@ -1,5 +1,6 @@
 import { isEntryTicketHidden } from '#lib/entryVisibility';
 import { isBetweenDates } from '#lib/helpers/isBetweenDates';
+import { resultsVisible } from '#lib/results/resultsPublication';
 import type { loadVisibleEntryDetail } from './loadEntryDetail';
 
 type EntryDetailResult = Awaited<ReturnType<typeof loadVisibleEntryDetail>>;
@@ -21,17 +22,20 @@ export function presentEntryDetailPage(result: EntryDetailResult, user: App.Loca
 			isVoted: false,
 			title: { text: 'Entries', href: '/entries' },
 			isOpenForVoting: false,
-			ticketRevoked: false
+			ticketRevoked: false,
+			voteCount: null
 		};
 	}
 
-	const { entry, ownerTicket } = result;
+	const { entry, ownerTicket, voteCount } = result;
+	const isAdmin = user?.role === 'admin' || user?.role === 'superadmin';
 	return {
 		entry,
 		user,
 		isVoted: (entry.votes?.length ?? 0) > 0,
 		title: entryTitle(entry),
 		isOpenForVoting: isEntryOpenForVoting(entry),
-		ticketRevoked: isEntryTicketHidden(ownerTicket)
+		ticketRevoked: isEntryTicketHidden(ownerTicket),
+		voteCount: resultsVisible(entry.event, { isAdmin }) ? voteCount : null
 	};
 }
