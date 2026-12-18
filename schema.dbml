@@ -27,6 +27,12 @@ enum media_type {
 enum role {
   user
   admin
+  superadmin
+}
+
+enum ticket_status {
+  active
+  revoked
 }
 
 enum status {
@@ -64,6 +70,7 @@ table entry {
   ticket_id varchar(255) [not null]
   status entry_status [not null, default: 'draft']
   title varchar(255) [not null]
+  description varchar(1024)
   views integer [not null, default: 0]
   license license [not null]
   media_id uuid [not null]
@@ -92,6 +99,7 @@ table event {
   id serial [pk, not null, increment]
   description varchar(512) [not null]
   name varchar(255) [not null]
+  results_published_at timestamp
   slug varchar(255) [not null, unique]
   submissions_close_at timestamp [not null]
   submissions_open_at timestamp [not null]
@@ -169,8 +177,12 @@ table session {
 
 table ticket {
   id varchar(255) [pk, not null]
+  code varchar(255) [not null]
   user_id uuid [not null]
   event_id integer [not null]
+  status ticket_status [not null, default: 'active']
+  revoked_at timestamp
+  revoked_by uuid
   created_at timestamp [not null, default: `now()`]
   updated_at timestamp [not null, default: `now()`]
 
@@ -232,6 +244,8 @@ ref: rule.event_id > event.id
 ref: session.user_id - user.id
 
 ref: ticket.user_id > user.id
+
+ref: ticket.revoked_by > user.id
 
 ref: ticket.event_id > event.id
 

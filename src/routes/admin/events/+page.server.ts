@@ -7,6 +7,9 @@ import { fail } from '@sveltejs/kit';
 import { adminCheck } from '../utils';
 import { z } from 'zod/v4';
 import { StatusCodes } from 'http-status-codes';
+import { canPublishResults } from '#lib/results/resultsPublication';
+
+const eventIdSchema = z.object({ eventId: z.coerce.number() });
 
 export const load = (async ({ locals, url }) => {
 	adminCheck(locals);
@@ -63,5 +66,36 @@ export const actions = {
 			console.error(error);
 			return fail(StatusCodes.BAD_REQUEST, { message: "Couldn't delete event" });
 		}
+	},
+	publishResults: async ({ request, locals }) => {
+		adminCheck(locals);
+		const parsed = eventIdSchema.safeParse(Object.fromEntries(await request.formData()));
+		if (!parsed.success) {
+			return fail(StatusCodes.BAD_REQUEST, { message: 'Invalid event' });
+		}
+		const event = await db.query.events.findFirst({
+			columns: { id: true, votingCloseAt: true },
+			where: eq(events.id, parsed.data.eventId)
+		});
+		if (!event) {
+			return fail(StatusCodes.NOT_FOUND, { message: 'Event not found' });
+		}
+		if (!canPublishResults(event, new Date())) {
+			return fail(StatusCodes.BAD_REQUEST, {
+				message: "Results can't be published before voting has closed"
+			});
+		}
+		await db.update(events).set({ resultsPublishedAt: new Date() }).where(eq(events.id, event.id));
+	},
+	unpublishResults: async ({ request, locals }) => {
+		adminCheck(locals);
+		const parsed = eventIdSchema.safeParse(Object.fromEntries(await request.formData()));
+		if (!parsed.success) {
+			return fail(StatusCodes.BAD_REQUEST, { message: 'Invalid event' });
+		}
+		await db
+			.update(events)
+			.set({ resultsPublishedAt: null })
+			.where(eq(events.id, parsed.data.eventId));
 	}
 } satisfies Actions;

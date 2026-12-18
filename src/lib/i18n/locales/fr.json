@@ -110,5 +110,7 @@
 	"verify_email": "Vérifier l'email",
 	"views": "Vue",
 	"vote": "Vote",
-	"votes": "Votes"
+	"votes": "Votes",
+	"publish_results": "Publier les résultats",
+	"unpublish_results": "Dépublier les résultats"
 }
