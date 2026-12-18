@@ -112,5 +112,8 @@
 	"vote": "Vote",
 	"votes": "Votes",
 	"publish_results": "Publier les résultats",
-	"unpublish_results": "Dépublier les résultats"
+	"unpublish_results": "Dépublier les résultats",
+	"results": "Résultats",
+	"audience_favorite": "Favori du public",
+	"1_in": "n°1 en"
 }

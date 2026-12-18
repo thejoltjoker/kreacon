@@ -112,5 +112,8 @@
 	"vote": "Abstimmen",
 	"votes": "Stimmen",
 	"publish_results": "Ergebnisse veröffentlichen",
-	"unpublish_results": "Veröffentlichung der Ergebnisse aufheben"
+	"unpublish_results": "Veröffentlichung der Ergebnisse aufheben",
+	"results": "Ergebnisse",
+	"audience_favorite": "Publikumsliebling",
+	"1_in": "#1 in"
 }
