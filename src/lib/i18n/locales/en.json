@@ -147,5 +147,10 @@
 	"unpublish_results": "Unpublish results",
 	"1_in": "#1 in",
 	"audience_favorite": "Audience Favorite",
-	"results": "Results"
+	"results": "Results",
+	"results_preview": "Results preview",
+	"results_are_published": "Results are published",
+	"results_are_not_published": "Results are not published",
+	"back_to_events": "Back to events",
+	"no_votes_yet": "No Votes yet"
 }

@@ -115,5 +115,10 @@
 	"unpublish_results": "Veröffentlichung der Ergebnisse aufheben",
 	"1_in": "Nr. 1 in",
 	"audience_favorite": "Publikumsliebling",
-	"results": "Ergebnisse"
+	"results": "Ergebnisse",
+	"results_preview": "Ergebnisvorschau",
+	"results_are_published": "Ergebnisse sind veröffentlicht",
+	"results_are_not_published": "Ergebnisse sind nicht veröffentlicht",
+	"back_to_events": "Zurück zu den Events",
+	"no_votes_yet": "Noch keine Stimmen"
 }

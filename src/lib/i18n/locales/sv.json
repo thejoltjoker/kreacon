@@ -147,5 +147,10 @@
 	"unpublish_results": "Avpublicera resultat",
 	"1_in": "#1 i",
 	"audience_favorite": "Publikfavorit",
-	"results": "Resultat"
+	"results": "Resultat",
+	"results_preview": "Förhandsgranskning av resultat",
+	"results_are_published": "Resultaten är publicerade",
+	"results_are_not_published": "Resultaten är inte publicerade",
+	"back_to_events": "Tillbaka till evenemang",
+	"no_votes_yet": "Inga röster ännu"
 }

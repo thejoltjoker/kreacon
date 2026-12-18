@@ -2,7 +2,14 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { t } from '#lib/i18n';
-	import { CopyPlusIcon, EyeIcon, EyeOffIcon, PencilIcon, TicketIcon } from '@lucide/svelte';
+	import {
+		ChartNoAxesColumnIcon,
+		CopyPlusIcon,
+		EyeIcon,
+		EyeOffIcon,
+		PencilIcon,
+		TicketIcon
+	} from '@lucide/svelte';
 	import { invalidateAll } from '$app/navigation';
 	import EntityFilterBar from '../_components/EntityFilterBar.svelte';
 	import EntityList from '../_components/EntityList.svelte';
@@ -63,6 +70,11 @@
 			icon: EyeOffIcon,
 			isHidden: (item) => item.resultsPublishedAt == null,
 			onClick: (item) => postResultsAction('unpublishResults', item.id)
+		},
+		{
+			label: $t('Results preview'),
+			icon: ChartNoAxesColumnIcon,
+			href: (item) => resolve('/admin/events/[id]/results', { id: String(item.id) })
 		},
 		{
 			label: $t('Show tickets'),
