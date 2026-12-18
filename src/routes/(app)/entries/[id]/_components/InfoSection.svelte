@@ -14,12 +14,14 @@
 		entry,
 		user,
 		isVoted = $bindable(),
-		isOpenForVoting = $bindable()
+		isOpenForVoting = $bindable(),
+		voteCount = null
 	}: {
 		entry: NonNullable<PageData['entry']>;
 		user: PageData['user'];
 		isVoted: boolean;
 		isOpenForVoting: boolean;
+		voteCount?: number | null;
 	} = $props();
 
 	let isDownloadingCover = $state(false);
@@ -47,6 +49,12 @@
 	<div id="entry-meta" class="gap-lg flex flex-1 flex-wrap items-center text-lg">
 		<p><span class="text-white">{entry.views}</span> {$t('Views')}</p>
 		<p><span class="text-white">{entry.reactions.length}</span> {$t('Reactions')}</p>
+		{#if voteCount != null}
+			<p id="entry-meta-votes">
+				<span class="text-white">{voteCount}</span>
+				{$t('Votes')}
+			</p>
+		{/if}
 		<p id="entry-meta-license" class="gap-xs inline-flex items-center">
 			<span class="text-white">{entry.license.toUpperCase()}</span>
 			<LicenseTooltip license={entry.license} />

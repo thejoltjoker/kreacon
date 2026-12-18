@@ -132,6 +132,7 @@
 	"views": "visningar",
 	"vote": "Rösta",
 	"voted": "Röstat",
+	"votes": "Röster",
 	"voting_close_at": "Röstning stänger kl",
 	"voting_open_at": "Röstning öppnar kl",
 	"you_already_reacted_to_this_submission": "Du har redan reagerat på denna inskickning.",
@@ -144,11 +145,11 @@
 	},
 	"publish_results": "Publicera resultat",
 	"unpublish_results": "Avpublicera resultat",
+	"1_in": "#1 i",
+	"audience_favorite": "Publikfavorit",
 	"results_preview": "Förhandsgranskning av resultat",
 	"results_are_published": "Resultaten är publicerade",
 	"results_are_not_published": "Resultaten är inte publicerade",
 	"back_to_events": "Tillbaka till evenemang",
-	"audience_favorite": "Publikens favorit",
-	"no_votes_yet": "Inga röster ännu",
-	"votes": "Röster"
+	"no_votes_yet": "Inga röster ännu"
 }
