@@ -141,5 +141,7 @@
 	"hero": {
 		"title": "Visa upp dina kreativa färdigheter",
 		"description": "Gå med i vår kreativa tävling och visa upp din talang. Låt din fantasi flöda och ha en chans att vinna spännande priser."
-	}
+	},
+	"publish_results": "Publicera resultat",
+	"unpublish_results": "Avpublicera resultat"
 }

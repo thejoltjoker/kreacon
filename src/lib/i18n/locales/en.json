@@ -141,5 +141,7 @@
 	"hero": {
 		"title": "Show off your creative skills",
 		"description": "Join our creative competition and showcase your talent. Let your imagination run wild and stand a chance to win exciting prizes."
-	}
+	},
+	"publish_results": "Publish results",
+	"unpublish_results": "Unpublish results"
 }

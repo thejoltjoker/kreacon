@@ -2,7 +2,8 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { t } from '#lib/i18n';
-	import { CopyPlusIcon, PencilIcon, TicketIcon } from '@lucide/svelte';
+	import { CopyPlusIcon, EyeIcon, EyeOffIcon, PencilIcon, TicketIcon } from '@lucide/svelte';
+	import { invalidateAll } from '$app/navigation';
 	import EntityFilterBar from '../_components/EntityFilterBar.svelte';
 	import EntityList from '../_components/EntityList.svelte';
 	import type { PageData } from './$types';
@@ -11,6 +12,17 @@
 
 	const handleEdit = (id: string) => {
 		goto(resolve('/admin/events/(crud)/[id]/edit', { id }));
+	};
+
+	const postResultsAction = async (action: 'publishResults' | 'unpublishResults', id: number) => {
+		const body = new FormData();
+		body.set('eventId', String(id));
+		await fetch(`/admin/events?/${action}`, {
+			method: 'POST',
+			body,
+			headers: { 'x-sveltekit-action': 'true' }
+		});
+		await invalidateAll();
 	};
 </script>
 
@@ -38,6 +50,19 @@
 			icon: CopyPlusIcon,
 			href: (item) =>
 				`${resolve('/admin/events/(crud)/create')}?from=${encodeURIComponent(item.id)}`
+		},
+		{
+			label: $t('Publish results'),
+			icon: EyeIcon,
+			isHidden: (item) =>
+				item.resultsPublishedAt != null || new Date(item.votingCloseAt) > new Date(),
+			onClick: (item) => postResultsAction('publishResults', item.id)
+		},
+		{
+			label: $t('Unpublish results'),
+			icon: EyeOffIcon,
+			isHidden: (item) => item.resultsPublishedAt == null,
+			onClick: (item) => postResultsAction('unpublishResults', item.id)
 		},
 		{
 			label: $t('Show tickets'),

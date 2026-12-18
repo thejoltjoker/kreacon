@@ -110,5 +110,7 @@
 	"verify_email": "E-Mail verifizieren",
 	"views": "Ansichten",
 	"vote": "Abstimmen",
-	"votes": "Stimmen"
+	"votes": "Stimmen",
+	"publish_results": "Ergebnisse veröffentlichen",
+	"unpublish_results": "Veröffentlichung der Ergebnisse aufheben"
 }
