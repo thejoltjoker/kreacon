@@ -1,0 +1,49 @@
+import { z } from 'zod';
+import { defaults } from 'sveltekit-superforms';
+import { zod4 } from 'sveltekit-superforms/adapters';
+import type { SuperValidated } from 'sveltekit-superforms';
+
+export const entryFormSchema = z.object({
+	title: z.string().min(3).max(60),
+	description: z.string().max(500),
+	category: z.string().min(1)
+});
+
+export type EntryFormData = z.infer<typeof entryFormSchema>;
+
+export const entryFormFixture: SuperValidated<EntryFormData> = defaults(
+	{ title: '', description: '', category: '' },
+	zod4(entryFormSchema)
+);
+
+export const filledEntryFormFixture: SuperValidated<EntryFormData> = {
+	...entryFormFixture,
+	data: {
+		title: 'Midnight Drive',
+		description: 'A synthwave track made for the weekly Event.',
+		category: '1'
+	}
+};
+
+export const invalidEntryFormFixture: SuperValidated<EntryFormData> = {
+	...filledEntryFormFixture,
+	data: { ...filledEntryFormFixture.data, title: 'Hi', category: '' },
+	valid: false,
+	posted: true,
+	errors: {
+		title: ['Title must be at least 3 characters'],
+		category: ['Pick a Category']
+	}
+};
+
+export const errorEntryFormFixture: SuperValidated<EntryFormData> = {
+	...filledEntryFormFixture,
+	valid: false,
+	posted: true,
+	message: { status: 'error', text: 'Could not save the Entry. Try again.' }
+};
+
+export const successEntryFormFixture: SuperValidated<EntryFormData> = {
+	...filledEntryFormFixture,
+	message: { status: 'success', text: 'Entry saved.' }
+};
