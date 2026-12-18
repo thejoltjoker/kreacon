@@ -11,7 +11,7 @@
 </script>
 
 <Story name="Fade">
-	{#snippet template(args)}
+	{#snippet template({ children: _children, ...args })}
 		<AnimateOnScroll {...args}>
 			<p>Fades in once visible</p>
 		</AnimateOnScroll>
@@ -19,7 +19,7 @@
 </Story>
 
 <Story name="Fly" args={{ id: 'animate-fly', animation: 'fly' }}>
-	{#snippet template(args)}
+	{#snippet template({ children: _children, ...args })}
 		<AnimateOnScroll {...args}>
 			<p>Flies in once visible</p>
 		</AnimateOnScroll>

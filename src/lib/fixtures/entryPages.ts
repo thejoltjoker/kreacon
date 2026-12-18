@@ -3,10 +3,11 @@ import type { SelectFile } from '#lib/server/db/schema/file';
 import type { Category } from '#lib/server/db/schema/category';
 import type { SelectReaction } from '#lib/server/db/schema/reaction';
 import type { Vote } from '#lib/server/db/schema/vote';
-import type { PublicUser } from '#lib/server/db/schema/user';
 import type { TicketStatus } from '#lib/types/ticketStatus';
 import { categoryFixture } from './categories';
 import { userFixture } from './users';
+
+type DetailUser = { username: string; avatar: { url: string } | null };
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -38,7 +39,7 @@ const entryPreviewFixture: SelectFile = {
 	name: 'sunset-city-preview.png'
 };
 
-export const entryAuthorFixture: PublicUser = {
+export const entryAuthorFixture: DetailUser = {
 	username: userFixture.username,
 	avatar: { url: placeholderImage('#3fa0d0', 'PP') }
 };
@@ -61,7 +62,7 @@ const sunsetEntryFixture: Entry = {
 	...timestamps
 };
 
-export const entryReactionFixtures: (SelectReaction & { user: PublicUser })[] = [
+export const entryReactionFixtures: (SelectReaction & { user: DetailUser })[] = [
 	{
 		value: '🔥',
 		userId: '00000000-0000-4000-8000-000000000011',
@@ -97,7 +98,7 @@ export const entryVoteFixture: Vote = {
 type EntryGridFixture = Entry & {
 	category: Pick<Category, 'name' | 'mediaType'>;
 	preview: Pick<SelectFile, 'url'>;
-	user: PublicUser;
+	user: DetailUser;
 	ticket?: { status: TicketStatus } | null;
 };
 
@@ -149,8 +150,8 @@ type EntryDetailFixture = Pick<
 	category: Pick<Category, 'id' | 'name'>;
 	event: { id: number; name: string; votingOpenAt: Date; votingCloseAt: Date };
 	preview: Pick<SelectFile, 'url'>;
-	user: PublicUser;
-	reactions: (Pick<SelectReaction, 'userId' | 'value' | 'createdAt'> & { user: PublicUser })[];
+	user: DetailUser;
+	reactions: (Pick<SelectReaction, 'userId' | 'value' | 'createdAt'> & { user: DetailUser })[];
 	votes: Vote[];
 };
 

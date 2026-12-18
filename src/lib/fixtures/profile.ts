@@ -21,7 +21,7 @@ export const profileAccountFixtures: LinkedAccount[] = [
 export const profileTicketFixture = {
 	id: '00000000-0000-4000-8000-0000000000a1',
 	code: 'KRC-2025-0001',
-	event: { id: '00000000-0000-4000-8000-0000000000e1', name: 'Kreacon 2025' }
+	event: { id: 1, name: 'Kreacon 2025' }
 };
 
 export const profileTicketFixtures = [
@@ -29,7 +29,7 @@ export const profileTicketFixtures = [
 	{
 		id: '00000000-0000-4000-8000-0000000000a2',
 		code: 'KRC-2025-0002',
-		event: { id: '00000000-0000-4000-8000-0000000000e2', name: 'Kreacon Winter Showcase' }
+		event: { id: 2, name: 'Kreacon Winter Showcase' }
 	}
 ];
 

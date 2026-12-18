@@ -73,6 +73,7 @@ type EventPageFixture = Pick<
 > & {
 	rules: Pick<Rule, 'text'>[];
 	participants: number;
+	tickets: { id: string }[];
 };
 
 export const eventPageFixture: EventPageFixture = {
@@ -85,7 +86,8 @@ export const eventPageFixture: EventPageFixture = {
 	submissionsOpenAt: kreaconEventFixture.submissionsOpenAt,
 	submissionsCloseAt: kreaconEventFixture.submissionsCloseAt,
 	rules: eventRuleFixtures,
-	participants: 128
+	participants: 128,
+	tickets: []
 };
 
 type EventCategoryFixture = Category & { rules: Rule[] };

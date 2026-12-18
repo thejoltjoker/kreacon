@@ -10,7 +10,7 @@
 </script>
 
 <Story name="Default">
-	{#snippet template(args)}
+	{#snippet template({ children: _children, ...args })}
 		<PageTransition {...args}>
 			<p>Page content</p>
 		</PageTransition>

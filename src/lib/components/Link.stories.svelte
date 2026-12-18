@@ -10,7 +10,7 @@
 </script>
 
 <Story name="Default">
-	{#snippet template(args)}
+	{#snippet template({ children: _children, ...args })}
 		<Link {...args}>Browse events</Link>
 	{/snippet}
 </Story>
