@@ -8,3 +8,5 @@ export * from './adminLists';
 export * from './profile';
 export * from './forms';
 export * from './media';
+export * from './entryPages';
+export * from './eventPages';
