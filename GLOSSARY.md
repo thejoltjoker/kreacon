@@ -15,8 +15,8 @@ An **Admin** starting a new **Event** from an existing one. It carries over the 
 _Avoid_: clone, create from
 
 **Category**:
-A named class of **Entries**, reused across **Events**.
-_Avoid_: compo, event-category, contest class
+A named class of **Entries**, reused across **Events**. An **Admin** attaches it to an **Event**; it is then attached to that **Event**, whether or not it has any **Entries** there.
+_Avoid_: compo, event-category, contest class, active category, enabled category
 
 **Entry**:
 A **User**'s work in one **Category** of one **Event**, held with a **Ticket**. A **User** has at most one **Entry** in a given **Category** of an **Event**.
