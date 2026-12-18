@@ -11,7 +11,7 @@ A dated creative contest with a window for submitting **Entries** and a window f
 _Avoid_: competition, party, showcase, LAN party, demoparty
 
 **Duplicate**:
-An **Admin** starting a new **Event** from an existing one. It carries over the name (with a `(copy)` suffix), tagline, description, **Rules** and **Categories** with their **Rules**. It does not carry over the dates, or anything a **User** produced (**Entries**, **Votes**, **Reactions**, **Tickets**) or **Prizes**.
+An **Admin** starting a new **Event** from an existing one. It carries over the name (with a `(copy)` suffix), tagline, description, **Ticket required**, **Rules** and **Categories** with their **Rules**. It does not carry over the dates, or anything a **User** produced (**Entries**, **Votes**, **Reactions**, **Tickets**) or **Prizes**.
 _Avoid_: clone, create from
 
 **Category**:
@@ -25,6 +25,10 @@ _Avoid_: submission, work, creation
 **Ticket**:
 Proof that a **User** may submit an **Entry** in an **Event**. An **Admin** can **Revoke** it, after which the **User** is treated as having no **Ticket** for that **Event** and cannot add one again, until an **Admin** restores it.
 _Avoid_: booking, purchase, attendee pass, booking number
+
+**Ticket required**:
+Whether a **User** must bring a **Ticket** before submitting an **Entry** in an **Event**. On by default. When off, Kreacon issues the **User** a **Ticket** itself when they submit their first **Entry** in that **Event**.
+_Avoid_: free event, open event, ticketless, free for all
 
 **Revoke**:
 An **Admin** withdrawing a **User**'s **Ticket** for an **Event**. The **Ticket** is kept, and an **Admin** can restore it. While revoked, the **User** cannot submit **Entries** in that **Event** and their existing **Entries** there are hidden from everyone but them.
