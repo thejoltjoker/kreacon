@@ -41,7 +41,7 @@
 		</div>
 	</div>
 {:else}
-	<div class="absolute inset-x-0 top-0 h-[672px]"><Media {entry} /></div>
+	<div class="absolute inset-x-0 top-0 h-[984px]"><Media {entry} /></div>
 	<div
 		class="bg-shade-950 border-squid-600 absolute inset-x-0 bottom-0 flex h-24 items-center gap-6 border-t-4 px-6"
 	>

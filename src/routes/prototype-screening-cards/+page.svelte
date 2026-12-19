@@ -1,6 +1,6 @@
 <!--
 	PROTOTYPE (#272 "What do the Screening cards look like?"), throwaway.
-	Three variants of the Category title card, entry card and in-Entry QR margin at 1920×768,
+	Three variants of the Category title card, entry card and in-Entry QR margin at 1920×1080,
 	switchable via ?variant=A|B|C. ?frame=<fixture>.<card> shows one frame at full size.
 -->
 <script lang="ts">
@@ -14,7 +14,7 @@
 	import VariantC from './_components/VariantC.svelte';
 
 	const W = 1920;
-	const H = 768;
+	const H = 1080;
 	const variants = { A: VariantA, B: VariantB, C: VariantC };
 	const names = { A: '2026 rebuild', B: 'Lower third', C: 'Side rail' };
 	const cards: { key: Card; label: string }[] = [
