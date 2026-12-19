@@ -38,6 +38,10 @@ _Avoid_: create ticket, assign, grant booking
 The grant under which an **Entry** may be shown and reused.
 _Avoid_: copyright, CC, terms
 
+**Screening**:
+The continuous showing of an **Event**'s published **Entries**, one **Category** at a time, to an audience during the **Event**.
+_Avoid_: party playback, show, compo show, playlist
+
 **Prize**:
 A ranked award for a **Category** in an **Event**.
 _Avoid_: jackpot, payout
