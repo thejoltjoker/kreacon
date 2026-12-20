@@ -46,6 +46,10 @@ _Avoid_: copyright, CC, terms
 The continuous showing of an **Event**'s published **Entries**, one **Category** at a time, to an audience during the **Event**.
 _Avoid_: party playback, show, compo show, playlist
 
+**Export**:
+A folder an **Admin** takes from a prepared **Screening**, holding its **Media**, cards and a timeline, so the **Screening** can be rebuilt in an editing program if the live showing fails.
+_Avoid_: render, bundle, backup
+
 **Prize**:
 A ranked award for a **Category** in an **Event**. **Entries** are ranked by their number of **Votes**; an **Admin** breaks ties.
 _Avoid_: jackpot, payout
