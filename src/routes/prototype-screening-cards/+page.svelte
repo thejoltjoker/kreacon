@@ -12,11 +12,12 @@
 	import VariantA from './_components/VariantA.svelte';
 	import VariantB from './_components/VariantB.svelte';
 	import VariantC from './_components/VariantC.svelte';
+	import VariantD from './_components/VariantD.svelte';
 
 	const W = 1920;
 	const H = 1080;
-	const variants = { A: VariantA, B: VariantB, C: VariantC };
-	const names = { A: '2026 rebuild', B: 'Lower third', C: 'Side rail' };
+	const variants = { A: VariantA, B: VariantB, C: VariantC, D: VariantD };
+	const names = { A: '2026 rebuild', B: 'Lower third', C: 'Side rail', D: 'Mix' };
 	const cards: { key: Card; label: string }[] = [
 		{ key: 'category', label: 'Category title card' },
 		{ key: 'entry', label: 'Entry card' },
@@ -97,4 +98,4 @@
 	{/if}
 </div>
 
-<PrototypeSwitcher variants={['A', 'B', 'C']} {names} />
+<PrototypeSwitcher variants={['A', 'B', 'C', 'D']} {names} />

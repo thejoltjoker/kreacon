@@ -16,7 +16,7 @@
 		const url = new URL(page.url);
 		url.searchParams.set(param, variants[i]);
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- keeps the current route, only swaps the query
-		goto(url, { replaceState: true, noScroll: true, keepFocus: true });
+		goto(url, { replace: true, reset: false });
 	}
 
 	function onkeydown(e: KeyboardEvent) {
