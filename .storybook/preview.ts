@@ -4,6 +4,8 @@ import { defaultLocale } from '../src/lib/i18n/locales';
 import '../src/lib/i18n';
 import '../src/app.css';
 
+document.body.classList.add('dark');
+
 const preview: Preview = {
 	tags: ['autodocs'],
 	loaders: [

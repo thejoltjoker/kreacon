@@ -40,7 +40,7 @@ Typed, hand-written sample data lives in `src/lib/fixtures/`, one camelCase file
 - `$app/*` modules are mocked by the SvelteKit framework. `parameters.sveltekit_experimental` was removed in Storybook 11 and makes the story throw. Mock in `beforeEach` instead.
 - For `page` from `$app/state` (URL, `page.data`) use `mockPage` from `#lib/storybook/mockPage`: `beforeEach: mockPage({ url: '/entries?page=2', data: { user: userFixture } })` in `defineMeta`, or `beforeEach={mockPage(...)}` on a single `<Story>`. The page is reset between stories. For `$app/navigation` and forms, use `@storybook/sveltekit/navigation.mock` and `@storybook/sveltekit/forms.mock`.
 - Docs pages render stories in iframes (`docs.story.inline: false` in `.storybook/preview.ts`) because inline stories would share one `page` mock.
-- Theme: the app has no theme switch; Tailwind's `dark:` variant follows the OS colour scheme, so Storybook does too. There is no theme toolbar.
+- Theme: the app is always dark via `class="dark"` on `<body>` in `src/app.html`. Tailwind `dark:` uses `darkMode: 'selector'`. `.storybook/preview.ts` adds the same `dark` class to the preview iframe body. There is no theme toolbar.
 - The i18n layer is initialised in `.storybook/preview.ts` with the default locale (`en`). Stories show translated text without any setup. A toolbar item switches locale.
 - The Sentry Vite plugin is removed from the Storybook build in `.storybook/main.ts`.
 - Components that need other context (Superforms, live server data) must get it through props or a wrapper story. If that is not feasible, skip the component.
