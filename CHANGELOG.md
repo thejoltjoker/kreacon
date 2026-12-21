@@ -98,6 +98,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [#236](https://github.com/thejoltjoker/kreacon/pull/236)
 - Admin can remove a Category from an existing Event
   [#250](https://github.com/thejoltjoker/kreacon/pull/250)
+- Storybook for developing and documenting components, with fixtures and stories
+  [#265](https://github.com/thejoltjoker/kreacon/pull/265)
 
 ### Changed
 
