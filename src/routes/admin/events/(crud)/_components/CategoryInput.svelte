@@ -92,7 +92,7 @@
 			aria-label="Remove"
 			title={removalReason ?? 'Remove'}
 			onclick={onRemove}
-			class="border-destructive hover:bg-destructive/20 hover:text-destructive disabled:hover:border-destructive disabled:hover:bg-background disabled:hover:text-white"
+			class="border-destructive hover:bg-destructive/20 hover:text-destructive disabled:border-shade-400 disabled:text-shade-400 disabled:hover:border-shade-400 disabled:hover:text-shade-400 disabled:opacity-100 disabled:hover:bg-transparent"
 		>
 			<TrashIcon />
 		</Button>
