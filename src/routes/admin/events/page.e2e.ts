@@ -223,6 +223,52 @@ test('Admin should be able to create and edit events', async ({ page }) => {
 	await expect(itemLocator.getByText('My test event edited')).toBeVisible();
 });
 
+test('Admin must confirm before removing a Category from an Event', async ({ page }) => {
+	test.setTimeout(60_000);
+	await page.setViewportSize({ width: 1280, height: 1200 });
+
+	await loginAsAdminAndGoToEvents(page);
+	await page.goto('/admin/events/create');
+
+	await page.getByRole('button', { name: 'Add Category' }).click();
+	const firstCategoryTrigger = page.getByRole('combobox').filter({ hasText: 'Select a category' });
+	await firstCategoryTrigger.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+	await firstCategoryTrigger.click();
+	await selectDropdownOption(page, 'Archeological Photography');
+
+	await page.getByRole('button', { name: 'Add Category' }).click();
+	const secondCategoryTrigger = page.getByRole('combobox').filter({ hasText: 'Select a category' });
+	await secondCategoryTrigger.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+	await secondCategoryTrigger.click();
+	await selectDropdownOption(page, 'Prehistoric Sounds');
+
+	const archeologyHeading = page.getByRole('heading', {
+		name: 'Category: Archeological Photography'
+	});
+	const prehistoricHeading = page.getByRole('heading', {
+		name: 'Category: Prehistoric Sounds'
+	});
+	await expect(archeologyHeading).toBeVisible();
+	await expect(prehistoricHeading).toBeVisible();
+
+	const archeologyCategory = categoryCard(page, 'Archeological Photography');
+	await archeologyCategory.getByRole('button', { name: 'Remove' }).click();
+	await expect(page.getByRole('heading', { name: 'Remove Category' })).toBeVisible();
+	await expect(archeologyHeading).toBeVisible();
+
+	await page.getByRole('button', { name: 'Cancel' }).click();
+	await expect(page.getByRole('heading', { name: 'Remove Category' })).not.toBeVisible();
+	await expect(archeologyHeading).toBeVisible();
+
+	await archeologyCategory.getByRole('button', { name: 'Remove' }).click();
+	await expect(page.getByRole('heading', { name: 'Remove Category' })).toBeVisible();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Remove' }).click();
+	await expect(archeologyHeading).not.toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Remove Category' })).not.toBeVisible();
+	await expect(page.getByRole('alertdialog')).toHaveCount(0);
+	await expect(prehistoricHeading).toBeVisible();
+});
+
 test('Admin can Duplicate an Event from the row action menu', async ({ page }) => {
 	test.setTimeout(60_000);
 	await page.setViewportSize({ width: 1280, height: 1200 });
