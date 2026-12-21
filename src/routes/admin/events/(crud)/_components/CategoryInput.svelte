@@ -2,7 +2,7 @@
 	import Button from '#lib/components/Button.svelte';
 	import DumbInput from '#lib/components/Form/DumbInput.svelte';
 	import DumbSelect from '#lib/components/Form/DumbSelect.svelte';
-	import { PencilIcon, PlusIcon, Trash2Icon, UnlockIcon } from '@lucide/svelte';
+	import { PencilIcon, PlusIcon, TrashIcon, UnlockIcon } from '@lucide/svelte';
 	import type { CategoryRemovalStatus } from '#lib/events/planEventCategoryChange';
 	import type { PageData } from '../create/$types';
 	import { page } from '$app/state';
@@ -92,9 +92,9 @@
 			aria-label="Remove"
 			title={removalReason ?? 'Remove'}
 			onclick={onRemove}
-			class="hover:border-destructive hover:text-destructive rounded-full bg-transparent hover:bg-transparent disabled:hover:border-white disabled:hover:bg-transparent disabled:hover:text-white"
+			class="border-destructive hover:bg-destructive/20 hover:text-destructive disabled:hover:border-destructive disabled:hover:bg-background disabled:hover:text-white"
 		>
-			<Trash2Icon />
+			<TrashIcon />
 		</Button>
 	</div>
 	{#if removalReason}
