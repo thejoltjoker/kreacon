@@ -86,13 +86,15 @@
 	<div class="gap-sm flex items-start justify-between">
 		<h4>Category: {title ?? 'Unknown'}</h4>
 		<Button
-			icon={Trash2Icon}
-			variant="destructive"
+			size="icon"
+			variant="outline"
 			disabled={removalBlocked}
-			title={removalReason ?? 'Remove Category'}
+			aria-label="Remove"
+			title={removalReason ?? 'Remove'}
 			onclick={onRemove}
+			class="hover:border-destructive hover:text-destructive rounded-full bg-transparent hover:bg-transparent disabled:hover:border-white disabled:hover:bg-transparent disabled:hover:text-white"
 		>
-			Remove
+			<Trash2Icon />
 		</Button>
 	</div>
 	{#if removalReason}
