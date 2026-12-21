@@ -1,8 +1,10 @@
 <script lang="ts">
+	import AlertDialog from '#lib/components/AlertDialog.svelte';
 	import Button from '#lib/components/Button.svelte';
 	import DumbInput from '#lib/components/Form/DumbInput.svelte';
 	import DumbSelect from '#lib/components/Form/DumbSelect.svelte';
-	import { PencilIcon, PlusIcon, UnlockIcon } from '@lucide/svelte';
+	import { PencilIcon, PlusIcon, TrashIcon, UnlockIcon } from '@lucide/svelte';
+	import type { CategoryRemovalStatus } from '#lib/events/planEventCategoryChange';
 	import type { PageData } from '../create/$types';
 	import { page } from '$app/state';
 	import { tick } from 'svelte';
@@ -13,9 +15,23 @@
 	interface Props {
 		category: Category;
 		setCategory: (category: Category) => void;
+		categoryRemoval?: CategoryRemovalStatus[];
+		onRemove: () => void;
 	}
 
-	let { category, setCategory }: Props = $props();
+	let { category, setCategory, categoryRemoval, onRemove }: Props = $props();
+	const persistedCategoryId = category.categoryId;
+	const removal = $derived(
+		categoryRemoval?.find((status) => status.categoryId === persistedCategoryId)
+	);
+	const removalBlocked = $derived(removal != null && !removal.allowed);
+	const removalReason = $derived(
+		removal != null && !removal.allowed
+			? removal.reason === 'started'
+				? 'Removal is blocked because this Event has Started.'
+				: 'Removal is blocked because this Category has Entries.'
+			: null
+	);
 	let { categories } = page.data as PageData;
 
 	let categoriesItems = $derived(
@@ -28,9 +44,11 @@
 	let rulesContainerRef: HTMLUListElement | undefined = $state(undefined);
 
 	let selectedCategory = $state(category.categoryId.toString() ?? '');
+	let removeDialogOpen = $state(false);
 
-	let title = $derived(
-		categories.find((cat: PageData['categories'][number]) => cat.id === category.categoryId)?.name
+	let categoryName = $derived(
+		categories.find((cat: PageData['categories'][number]) => cat.id === category.categoryId)
+			?.name ?? 'Unknown'
 	);
 
 	const handleAddRule = async (value: string, lockIndex?: number) => {
@@ -68,7 +86,61 @@
 </script>
 
 <div class="gap-sm rounded-form border-divider p-xl flex w-full flex-col border">
-	<h4>Category: {title ?? 'Unknown'}</h4>
+	<div class="gap-sm flex items-start justify-between">
+		<h4>Category: {categoryName}</h4>
+		{#if removalBlocked}
+			<Button
+				size="icon"
+				variant="outline"
+				disabled
+				aria-label="Remove"
+				title={removalReason ?? 'Remove'}
+				class="border-destructive hover:bg-destructive/20 hover:text-destructive disabled:border-shade-400 disabled:text-shade-400 disabled:hover:border-shade-400 disabled:hover:text-shade-400 disabled:opacity-100 disabled:hover:bg-transparent"
+			>
+				<TrashIcon />
+			</Button>
+		{:else}
+			<AlertDialog
+				bind:open={removeDialogOpen}
+				variant="destructive"
+				confirmText="Remove"
+				onConfirm={() => {
+					removeDialogOpen = false;
+					onRemove();
+				}}
+			>
+				{#snippet title()}
+					Remove Category
+				{/snippet}
+				{#snippet description()}
+					<p>
+						Are you sure you want to remove {categoryName} from this Event?
+						<br />
+						{#if removal != null}
+							Its Rules and Prizes will also be removed.
+						{:else}
+							Its Rules will also be removed.
+						{/if}
+					</p>
+				{/snippet}
+				{#snippet trigger({ props })}
+					<Button
+						{...props}
+						size="icon"
+						variant="outline"
+						aria-label="Remove"
+						title="Remove"
+						class="border-destructive hover:bg-destructive/20 hover:text-destructive"
+					>
+						<TrashIcon />
+					</Button>
+				{/snippet}
+			</AlertDialog>
+		{/if}
+	</div>
+	{#if removalReason}
+		<p class="text-destructive text-sm">{removalReason}</p>
+	{/if}
 	<DumbSelect
 		onValueChange={(value) => {
 			setCategory({ ...category, categoryId: parseInt(value) });
@@ -78,6 +150,7 @@
 		items={categoriesItems}
 		bind:value={selectedCategory}
 		placeholder="Select a category"
+		disabled={removalBlocked}
 	/>
 
 	<div class="mt-sm flex items-center justify-between">

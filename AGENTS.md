@@ -20,6 +20,7 @@ Canonical roles mapped 1:1: `needs-triage`, `needs-info`, `ready-for-agent`, `re
 ### Storybook
 
 Component stories, fixtures and mocking conventions: `docs/agents/storybook.md`. Run with `npm run storybook`.
+Create a new story for each significant new component.
 
 ### Domain docs
 
