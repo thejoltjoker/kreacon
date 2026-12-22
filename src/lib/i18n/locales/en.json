@@ -132,6 +132,7 @@
 	"views": "Views",
 	"vote": "Vote",
 	"voted": "Voted",
+	"votes": "Votes",
 	"voting_close_at": "Voting Close At",
 	"voting_open_at": "Voting Open At",
 	"you_already_reacted_to_this_submission": "You already reacted to this submission.",
@@ -141,5 +142,15 @@
 	"hero": {
 		"title": "Show off your creative skills",
 		"description": "Join our creative competition and showcase your talent. Let your imagination run wild and stand a chance to win exciting prizes."
-	}
+	},
+	"publish_results": "Publish results",
+	"unpublish_results": "Unpublish results",
+	"1_in": "#1 in",
+	"audience_favorite": "Audience Favorite",
+	"results": "Results",
+	"results_preview": "Results preview",
+	"results_are_published": "Results are published",
+	"results_are_not_published": "Results are not published",
+	"back_to_events": "Back to events",
+	"no_votes_yet": "No Votes yet"
 }

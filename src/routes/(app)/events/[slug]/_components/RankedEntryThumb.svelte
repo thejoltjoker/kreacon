@@ -1,0 +1,35 @@
+<script lang="ts">
+	import Avatar from '#lib/components/Avatar.svelte';
+	import type { ResultEntry } from '#lib/results/presentResults';
+
+	interface Props {
+		entry: ResultEntry;
+		rank: number;
+	}
+
+	let { entry, rank }: Props = $props();
+</script>
+
+<li>
+	<a
+		href={`/entries/${entry.id}`}
+		class="group rounded-form bg-shade-800 relative grid aspect-square items-center justify-center overflow-hidden"
+	>
+		<img
+			src={entry.previewUrl}
+			alt={entry.title}
+			class="col-1 row-1 h-full w-full object-cover text-transparent"
+		/>
+		<span
+			class="px-sm py-3xs absolute top-2 left-2 rounded-full bg-black/75 text-sm font-bold backdrop-blur"
+		>
+			#{rank}
+		</span>
+		<div
+			class="gap-xs col-1 row-1 flex h-full w-full flex-col items-center justify-center bg-transparent opacity-0 backdrop-blur-none transition-all group-hover:bg-black/60 group-hover:opacity-100 group-hover:backdrop-blur-sm"
+		>
+			<Avatar src={entry.user.avatarUrl ?? ''} username={entry.user.username} size="md" />
+			<p class="max-w-full truncate px-2 text-sm font-bold">{entry.user.username}</p>
+		</div>
+	</a>
+</li>

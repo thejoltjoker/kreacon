@@ -1,12 +1,15 @@
 import db from '#lib/server/db';
 import { eventCategories, events } from '#lib/server/db/schema';
+import { resultsVisible } from '#lib/results/resultsPublication';
+import { loadEventResults } from '#lib/server/results/loadEventResults';
 import { activeTicket } from '#lib/server/tickets';
 import { error } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 import { StatusCodes } from 'http-status-codes';
+import { isAdmin } from '../../../admin/utils';
 import type { PageServerLoad } from './$types';
 
-export const load = (async ({ params }) => {
+export const load = (async ({ params, locals }) => {
 	const result = await db.transaction(async (tx) => {
 		const event = await tx.query.events.findFirst({
 			where: eq(events.slug, params.slug),
@@ -18,7 +21,8 @@ export const load = (async ({ params }) => {
 				votingOpenAt: true,
 				votingCloseAt: true,
 				submissionsOpenAt: true,
-				submissionsCloseAt: true
+				submissionsCloseAt: true,
+				resultsPublishedAt: true
 			},
 			with: {
 				rules: { columns: { text: true } },
@@ -38,14 +42,27 @@ export const load = (async ({ params }) => {
 			}
 		});
 
-		return { categories, event: { ...event, participants: event.tickets.length } };
+		const { resultsPublishedAt, ...publicEvent } = event;
+		const results = resultsVisible({ resultsPublishedAt }, { isAdmin: isAdmin(locals) })
+			? await loadEventResults(
+					tx,
+					event.id,
+					categories.map(({ category }) => ({ id: category.id, name: category.name }))
+				)
+			: null;
+
+		return {
+			categories,
+			results,
+			event: { ...publicEvent, participants: event.tickets.length }
+		};
 	});
 
 	const title = { text: 'Events', href: '/events' };
-	const { event } = result;
+	const { event, results } = result;
 	const categories = result.categories.map((category) => ({
 		...category.category,
 		rules: category.rules
 	}));
-	return { categories, event, title };
+	return { categories, event, results, title };
 }) satisfies PageServerLoad;
