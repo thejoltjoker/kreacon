@@ -1,7 +1,7 @@
 <!--
 	PROTOTYPE (#273 "How is an audio Entry shown on screen?"), throwaway.
 	Three ways to fill the 1920×984 Entry area above the card bar from #272 (variant D) while an
-	audio Entry plays, switchable via ?variant=A|B|C. "Capture video" toggles option (c): a supplied
+	audio Entry plays, switchable via ?variant=A|B|C|D. "Capture video" toggles option (c): a supplied
 	capture video takes over in every variant. ?frame=<fixture> shows one frame at full size.
 -->
 <script lang="ts">
@@ -16,7 +16,7 @@
 
 	const W = 1920;
 	const H = 1080;
-	const names = { A: 'Artwork', B: 'Pixel visualizer', C: 'Artwork + visualizer' };
+	const names = { A: 'Artwork', B: 'Pixel visualizer', C: 'Artwork + visualizer', D: 'Synthwave' };
 
 	let variant = $derived(page.url.searchParams.get('variant') ?? 'A');
 	let frame = $derived(page.url.searchParams.get('frame'));
@@ -95,4 +95,4 @@
 	{/if}
 </div>
 
-<PrototypeSwitcher variants={['A', 'B', 'C']} {names} />
+<PrototypeSwitcher variants={['A', 'B', 'C', 'D']} {names} />

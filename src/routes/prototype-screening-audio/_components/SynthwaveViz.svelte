@@ -1,0 +1,176 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { player } from '../audio.svelte';
+
+	let { class: klass = '' }: { class?: string } = $props();
+
+	const W = 384;
+	const H = 197;
+	const HORIZON = Math.round(H * 0.6);
+	const SUN_R = 44;
+	const BASE = [5, 10, 6, 13, 7, 11, 5, 8];
+	const BANDS = [
+		[2, 6],
+		[6, 12],
+		[12, 22],
+		[22, 40],
+		[40, 70],
+		[70, 120],
+		[120, 200],
+		[200, 320]
+	];
+	const SKY = [
+		'#07060f',
+		'#0d0a1f',
+		'#160d33',
+		'#29076e',
+		'#4711a1',
+		'#861532',
+		'#c21443',
+		'#ef3576'
+	];
+	const SUN = ['#fde9c8', '#fbd28c', '#f9b450', '#f8a33b', '#f76fa2', '#ef3576'];
+
+	let canvas: HTMLCanvasElement;
+
+	const stars = Array.from({ length: 22 }, (_, i) => ({
+		x: (i * 97 + 13) % W,
+		y: (i * 53 + 7) % Math.round(HORIZON * 0.55),
+		a: 0.2 + ((i * 37) % 5) / 10
+	}));
+
+	onMount(() => {
+		const ctx = canvas.getContext('2d')!;
+		const heights = BASE.map((b) => b);
+		let bass = 0;
+		let phase = 0;
+		let last = performance.now();
+		let raf = 0;
+
+		const bandLevel = ([lo, hi]: number[]) => {
+			let sum = 0;
+			for (let i = lo; i < hi; i++) sum += player.bins[i];
+			return sum / (hi - lo) / 255;
+		};
+
+		const update = (dt: number) => {
+			player.sample();
+			BANDS.forEach((band, i) => {
+				const target = BASE[i] + bandLevel(band) * 16;
+				heights[i] += (target - heights[i]) * 0.035;
+			});
+			bass += (bandLevel(BANDS[0]) - bass) * 0.05;
+			phase = (phase + dt * 0.00012 * (1 + bass)) % 1;
+		};
+
+		const drawSky = () => {
+			let y = 0;
+			SKY.forEach((color, i) => {
+				const h = Math.round((HORIZON * (i + 1) ** 1.6) / SKY.length ** 1.6) - y;
+				ctx.fillStyle = color;
+				ctx.fillRect(0, y, W, h);
+				y += h;
+			});
+			ctx.fillStyle = '#ffffff';
+			for (const s of stars) {
+				ctx.globalAlpha = s.a;
+				ctx.fillRect(s.x, s.y, 1, 1);
+			}
+			ctx.globalAlpha = 1;
+		};
+
+		const drawSun = () => {
+			const cx = W / 2;
+			const cy = HORIZON - 20;
+			const glow = ctx.createRadialGradient(cx, cy, SUN_R * 0.6, cx, cy, SUN_R * (2.2 + bass));
+			glow.addColorStop(0, 'rgba(247,111,162,0.45)');
+			glow.addColorStop(1, 'rgba(247,111,162,0)');
+			ctx.fillStyle = glow;
+			ctx.fillRect(0, 0, W, HORIZON);
+			ctx.save();
+			ctx.beginPath();
+			ctx.arc(cx, cy, SUN_R, 0, Math.PI * 2);
+			ctx.clip();
+			const bandH = (SUN_R * 2) / SUN.length;
+			SUN.forEach((color, i) => {
+				ctx.fillStyle = color;
+				ctx.fillRect(cx - SUN_R, cy - SUN_R + i * bandH, SUN_R * 2, Math.ceil(bandH));
+			});
+			ctx.fillStyle = SKY[SKY.length - 2];
+			for (let i = 0; i < 5; i++) {
+				const y = cy - 8 + i * 6;
+				ctx.fillRect(cx - SUN_R, y, SUN_R * 2, 1 + Math.floor(i / 2));
+			}
+			ctx.restore();
+		};
+
+		const ridge = (x: number) => {
+			const t = (x / W) * (heights.length - 1);
+			const i = Math.floor(t);
+			const f = (1 - Math.cos((t - i) * Math.PI)) / 2;
+			const a = heights[i];
+			const b = heights[Math.min(i + 1, heights.length - 1)];
+			return HORIZON - (a + (b - a) * f);
+		};
+
+		const drawMountains = () => {
+			const ys = Array.from({ length: W / 2 + 1 }, (_, i) => Math.round(ridge(i * 2)));
+			ctx.beginPath();
+			ctx.moveTo(0, HORIZON);
+			ys.forEach((y, i) => ctx.lineTo(i * 2, y));
+			ctx.lineTo(W, HORIZON);
+			ctx.fillStyle = '#0d0a1f';
+			ctx.fill();
+			ctx.beginPath();
+			ys.forEach((y, i) => ctx.lineTo(i * 2, y + 0.5));
+			ctx.strokeStyle = 'rgba(247,111,162,0.7)';
+			ctx.lineWidth = 1;
+			ctx.stroke();
+		};
+
+		const drawGround = () => {
+			ctx.fillStyle = '#07060f';
+			ctx.fillRect(0, HORIZON, W, H - HORIZON);
+			ctx.fillStyle = 'rgba(239,53,118,0.6)';
+			ctx.fillRect(0, HORIZON, W, 1);
+			const vx = W / 2;
+			ctx.strokeStyle = 'rgba(159,128,255,0.45)';
+			ctx.beginPath();
+			for (let k = -6; k <= 6; k++) {
+				ctx.moveTo(vx + k * 6, HORIZON);
+				ctx.lineTo(vx + k * (W / 5), H);
+			}
+			ctx.stroke();
+			for (let i = 0; i < 7; i++) {
+				const z = (i + phase) / 7;
+				const y = Math.round(HORIZON + (H - HORIZON) * z ** 2.4) + 0.5;
+				ctx.globalAlpha = 0.15 + z * 0.5;
+				ctx.beginPath();
+				ctx.moveTo(0, y);
+				ctx.lineTo(W, y);
+				ctx.stroke();
+			}
+			ctx.globalAlpha = 1;
+		};
+
+		const frame = (now: number) => {
+			update(now - last);
+			last = now;
+			drawSky();
+			drawSun();
+			drawMountains();
+			drawGround();
+			raf = requestAnimationFrame(frame);
+		};
+		raf = requestAnimationFrame(frame);
+		return () => cancelAnimationFrame(raf);
+	});
+</script>
+
+<canvas
+	bind:this={canvas}
+	width={W}
+	height={H}
+	class="block {klass}"
+	style:image-rendering="pixelated"
+></canvas>

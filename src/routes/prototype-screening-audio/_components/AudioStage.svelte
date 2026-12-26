@@ -3,6 +3,7 @@
 	import { player } from '../audio.svelte';
 	import type { AudioFixture } from '../fixtures';
 	import PixelViz from './PixelViz.svelte';
+	import SynthwaveViz from './SynthwaveViz.svelte';
 
 	let {
 		variant,
@@ -53,6 +54,9 @@
 		<div class="absolute inset-0 flex items-end justify-center px-16 pt-16 pb-12">
 			<PixelViz cols={96} rows={46} class="h-full w-full" />
 		</div>
+		{@render progress()}
+	{:else if variant === 'D'}
+		<SynthwaveViz class="absolute inset-0 h-full w-full" />
 		{@render progress()}
 	{:else}
 		<Backdrop {entry} blur={80} opacity={0.3} />
