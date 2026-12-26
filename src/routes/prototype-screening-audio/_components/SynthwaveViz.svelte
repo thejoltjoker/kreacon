@@ -51,8 +51,8 @@
 		const update = (dt: number) => {
 			player.sample();
 			BANDS.forEach((band, i) => {
-				const target = BASE[i] + bandLevel(band) ** 1.4 * 24;
-				heights[i] += (target - heights[i]) * (0.4 - (0.28 * i) / (COUNT - 1));
+				const target = BASE[i] + bandLevel(band) ** 1.4 * 24 * (0.5 + (1.3 * i) / (COUNT - 1));
+				heights[i] += (target - heights[i]) * (0.12 + (0.28 * i) / (COUNT - 1));
 			});
 			bass += (bandLevel(BANDS[0]) - bass) * 0.05;
 			phase = (phase + dt * 0.00012 * (1 + bass)) % 1;
@@ -103,7 +103,7 @@
 		};
 
 		const ridge = (x: number) => {
-			const t = (Math.abs(x - W / 2) / (W / 2)) * (heights.length - 1);
+			const t = (1 - Math.abs(x - W / 2) / (W / 2)) * (heights.length - 1);
 			const i = Math.floor(t);
 			const f = (1 - Math.cos((t - i) * Math.PI)) / 2;
 			const a = heights[i];
