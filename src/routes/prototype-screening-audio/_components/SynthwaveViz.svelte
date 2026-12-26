@@ -52,7 +52,7 @@
 			player.sample();
 			BANDS.forEach((band, i) => {
 				const target = BASE[i] + bandLevel(band) ** 1.4 * 24;
-				heights[i] += (target - heights[i]) * 0.22;
+				heights[i] += (target - heights[i]) * (0.4 - (0.28 * i) / (COUNT - 1));
 			});
 			bass += (bandLevel(BANDS[0]) - bass) * 0.05;
 			phase = (phase + dt * 0.00012 * (1 + bass)) % 1;
@@ -77,11 +77,14 @@
 		const drawSun = () => {
 			const cx = W / 2;
 			const cy = HORIZON - 20;
-			const glow = ctx.createRadialGradient(cx, cy, SUN_R * 0.6, cx, cy, SUN_R * (2.2 + bass));
-			glow.addColorStop(0, 'rgba(247,111,162,0.45)');
-			glow.addColorStop(1, 'rgba(247,111,162,0)');
-			ctx.fillStyle = glow;
-			ctx.fillRect(0, 0, W, HORIZON);
+			ctx.fillStyle = 'rgb(247,111,162)';
+			ctx.globalAlpha = 0.12;
+			for (let k = 4; k >= 0; k--) {
+				ctx.beginPath();
+				ctx.arc(cx, cy, Math.round(SUN_R * (1.15 + k * 0.28 + bass * 0.4)), 0, Math.PI * 2);
+				ctx.fill();
+			}
+			ctx.globalAlpha = 1;
 			ctx.save();
 			ctx.beginPath();
 			ctx.arc(cx, cy, SUN_R, 0, Math.PI * 2);
@@ -100,7 +103,7 @@
 		};
 
 		const ridge = (x: number) => {
-			const t = (x / W) * (heights.length - 1);
+			const t = (Math.abs(x - W / 2) / (W / 2)) * (heights.length - 1);
 			const i = Math.floor(t);
 			const f = (1 - Math.cos((t - i) * Math.PI)) / 2;
 			const a = heights[i];
