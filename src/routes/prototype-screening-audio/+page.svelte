@@ -78,7 +78,7 @@
 		<label class="flex items-center gap-2">
 			<input type="checkbox" bind:checked={useCapture} /> Capture video when supplied
 		</label>
-		<span class="text-neutral-400">Synthetic chiptune; one track drives every frame.</span>
+		<span class="text-neutral-400">One sample track drives every frame; starts muted.</span>
 		{#if single}<a class="ml-auto text-yellow-300 underline" href={href(null)}>← all frames</a>{/if}
 	</div>
 	{#if single}

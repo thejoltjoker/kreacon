@@ -11,7 +11,7 @@ const shared = {
 	categoryCount: 8,
 	entryCount: 9,
 	type: 'audio' as const,
-	media: `${base}/chiptune.mp3`
+	media: '/audio/synth_sample.mp3'
 };
 
 export const fixtures: AudioFixture[] = [

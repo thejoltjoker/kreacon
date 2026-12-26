@@ -55,7 +55,7 @@
 				heights[i] += (target - heights[i]) * (0.12 + (0.28 * i) / (COUNT - 1));
 			});
 			bass += (bandLevel(BANDS[0]) - bass) * 0.05;
-			phase = (phase + dt * 0.00012 * (1 + bass)) % 1;
+			phase = (phase + dt * 0.0005 * (1 + bass)) % 1;
 		};
 
 		const drawSky = () => {
