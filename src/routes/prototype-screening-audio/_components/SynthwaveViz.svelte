@@ -8,17 +8,12 @@
 	const H = 197;
 	const HORIZON = Math.round(H * 0.6);
 	const SUN_R = 44;
-	const BASE = [5, 10, 6, 13, 7, 11, 5, 8];
-	const BANDS = [
-		[2, 6],
-		[6, 12],
-		[12, 22],
-		[22, 40],
-		[40, 70],
-		[70, 120],
-		[120, 200],
-		[200, 320]
-	];
+	const COUNT = 20;
+	const BANDS = Array.from({ length: COUNT }, (_, i) => [
+		Math.round(2 * 180 ** (i / COUNT)),
+		Math.max(Math.round(2 * 180 ** (i / COUNT)) + 1, Math.round(2 * 180 ** ((i + 1) / COUNT)))
+	]);
+	const BASE = BANDS.map((_, i) => 4 + ((i * 7) % 5) * 1.6);
 	const SKY = [
 		'#07060f',
 		'#0d0a1f',
@@ -56,8 +51,8 @@
 		const update = (dt: number) => {
 			player.sample();
 			BANDS.forEach((band, i) => {
-				const target = BASE[i] + bandLevel(band) * 16;
-				heights[i] += (target - heights[i]) * 0.035;
+				const target = BASE[i] + bandLevel(band) ** 1.4 * 24;
+				heights[i] += (target - heights[i]) * 0.22;
 			});
 			bass += (bandLevel(BANDS[0]) - bass) * 0.05;
 			phase = (phase + dt * 0.00012 * (1 + bass)) % 1;
