@@ -37,7 +37,8 @@
 		"i18n:translate": "tsx src/lib/i18n/translate.ts",
 		"i18n:check": "tsx src/lib/i18n/check.ts",
 		"setup:azure": "tsx src/lib/helpers/createContainers.ts",
-		"prototype:screening": "vite dev --open /prototype-screening-cards"
+		"prototype:screening": "vite dev --open /prototype-screening-cards",
+		"prototype:screening-audio": "vite dev --open /prototype-screening-audio"
 	},
 	"dependencies": {
 		"@azure/communication-email": "^1.1.0",
