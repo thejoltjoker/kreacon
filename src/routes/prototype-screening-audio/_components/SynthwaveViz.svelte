@@ -24,6 +24,7 @@
 		'#c21443',
 		'#ef3576'
 	];
+	const FLOOR = ['#6e0f3a', '#520519', '#3a0730', '#260a2e', '#160d24', '#0d0a1a', '#07060f'];
 	const SUN = ['#fde9c8', '#fbd28c', '#f9b450', '#f8a33b', '#f76fa2', '#ef3576'];
 
 	let canvas: HTMLCanvasElement;
@@ -31,7 +32,9 @@
 	const stars = Array.from({ length: 22 }, (_, i) => ({
 		x: (i * 97 + 13) % W,
 		y: (i * 53 + 7) % Math.round(HORIZON * 0.55),
-		a: 0.2 + ((i * 37) % 5) / 10
+		a: 0.2 + ((i * 37) % 5) / 10,
+		speed: 0.0008 + Math.random() * 0.003,
+		phase: Math.random() * Math.PI * 2
 	}));
 
 	onMount(() => {
@@ -68,7 +71,8 @@
 			});
 			ctx.fillStyle = '#ffffff';
 			for (const s of stars) {
-				ctx.globalAlpha = s.a;
+				const flicker = Math.random() < 0.004 ? 0 : 1;
+				ctx.globalAlpha = s.a * (0.55 + 0.45 * Math.sin(last * s.speed + s.phase)) * flicker;
 				ctx.fillRect(s.x, s.y, 1, 1);
 			}
 			ctx.globalAlpha = 1;
@@ -81,7 +85,7 @@
 			ctx.globalAlpha = 0.12;
 			for (let k = 4; k >= 0; k--) {
 				ctx.beginPath();
-				ctx.arc(cx, cy, Math.round(SUN_R * (1.15 + k * 0.28 + bass * 0.4)), 0, Math.PI * 2);
+				ctx.arc(cx, cy, Math.round(SUN_R * (1.15 + k * 0.28)), 0, Math.PI * 2);
 				ctx.fill();
 			}
 			ctx.globalAlpha = 1;
@@ -127,10 +131,13 @@
 		};
 
 		const drawGround = () => {
-			ctx.fillStyle = '#07060f';
-			ctx.fillRect(0, HORIZON, W, H - HORIZON);
-			ctx.fillStyle = 'rgba(239,53,118,0.6)';
-			ctx.fillRect(0, HORIZON, W, 1);
+			let y = HORIZON;
+			FLOOR.forEach((color, i) => {
+				const h = Math.round(HORIZON + ((H - HORIZON) * (i + 1) ** 1.8) / FLOOR.length ** 1.8) - y;
+				ctx.fillStyle = color;
+				ctx.fillRect(0, y, W, h);
+				y += h;
+			});
 			const vx = W / 2;
 			ctx.strokeStyle = 'rgba(159,128,255,0.45)';
 			ctx.beginPath();
@@ -151,6 +158,25 @@
 			ctx.globalAlpha = 1;
 		};
 
+		const drawHorizon = () => {
+			const cx = W / 2;
+			const swell = 1 + bass * 0.35;
+			for (let k = 0; k < 6; k++) {
+				const half = Math.round((W / 2) * (1 - k * 0.16) * (k ? swell : 1));
+				ctx.fillStyle = k < 3 ? 'rgb(239,53,118)' : 'rgb(251,210,140)';
+				ctx.globalAlpha = Math.min(1, 0.35 + k * 0.13);
+				ctx.fillRect(cx - half, HORIZON, half * 2, 1);
+			}
+			ctx.fillStyle = 'rgb(247,111,162)';
+			for (let r = 1; r <= 4; r++) {
+				const half = Math.round(((W * 0.34) / r) * swell);
+				ctx.globalAlpha = 0.5 - r * 0.1;
+				ctx.fillRect(cx - half, HORIZON - r, half * 2, 1);
+				ctx.fillRect(cx - half, HORIZON + r, half * 2, 1);
+			}
+			ctx.globalAlpha = 1;
+		};
+
 		const frame = (now: number) => {
 			update(now - last);
 			last = now;
@@ -158,6 +184,7 @@
 			drawSun();
 			drawMountains();
 			drawGround();
+			drawHorizon();
 			raf = requestAnimationFrame(frame);
 		};
 		raf = requestAnimationFrame(frame);
