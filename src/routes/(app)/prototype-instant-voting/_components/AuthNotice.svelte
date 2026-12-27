@@ -35,8 +35,13 @@
 	<div class="p-md bg-muted-background gap-2xs flex flex-col rounded-md">
 		<p class="font-bold">Join the venue Wi-Fi to vote</p>
 		<p class="text-shade-300 text-sm">
-			Voting needs a Ticket. Connect to the Beacon network and reload. You can still react.
+			Voting needs a Ticket. Connect to the Beacon network and reload, or add a Ticket. You can
+			still react.
 		</p>
+		<!-- Real page: opens the profile's existing "Add ticket" dialog, then comes back here. -->
+		<Button variant="outline" class="mt-xs" onclick={() => (sim.auth = 'checked-in')}>
+			Add ticket
+		</Button>
 	</div>
 {:else if !sim.votingOpen}
 	<p class="text-shade-300 text-sm">Voting is closed.</p>
