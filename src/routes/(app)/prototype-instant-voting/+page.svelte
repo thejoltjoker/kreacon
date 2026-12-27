@@ -26,8 +26,8 @@
 	const auths: [Auth, string][] = [
 		['signed-out', 'Signed out'],
 		['unverified', 'Email not verified'],
-		['no-ticket', 'Signed in, off network'],
-		['checked-in', 'Checked in']
+		['no-ticket', 'No Ticket, off network'],
+		['checked-in', 'Has Ticket (any network)']
 	];
 	const chip = (on: boolean) =>
 		`rounded-full px-2 py-1 text-xs font-mono ${on ? 'bg-yellow-300 text-black' : 'bg-shade-700 text-white'}`;
