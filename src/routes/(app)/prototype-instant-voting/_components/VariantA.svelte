@@ -2,11 +2,12 @@
      Vote under it, an emoji grid, then everything shown earlier. Reads like the Entry page. -->
 <script lang="ts">
 	import { fly } from 'svelte/transition';
-	import { EMOJIS, sim } from '../sim.svelte';
+	import { PRESETS, sim } from '../sim.svelte';
 	import AuthNotice from './AuthNotice.svelte';
 	import ConnPill from './ConnPill.svelte';
 	import EarlierRow from './EarlierRow.svelte';
 	import Holding from './Holding.svelte';
+	import MoreButton from './MoreButton.svelte';
 	import ReactButton from './ReactButton.svelte';
 	import Thumb from './Thumb.svelte';
 	import VoteToggle from './VoteToggle.svelte';
@@ -33,9 +34,10 @@
 					<AuthNotice />
 				{/if}
 				<div class="gap-sm grid grid-cols-4 justify-items-center">
-					{#each EMOJIS as emoji (emoji)}
+					{#each PRESETS as emoji (emoji)}
 						<ReactButton entryId={sim.entry.id} {emoji} size={64} />
 					{/each}
+					<MoreButton entryId={sim.entry.id} size={64} />
 				</div>
 				<p class="text-shade-400 text-center text-sm">
 					Tap as often as you like. Your Reactions show on the big screen.

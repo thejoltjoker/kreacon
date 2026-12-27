@@ -3,11 +3,12 @@
 <script lang="ts">
 	import { ChevronUpIcon, XIcon } from '@lucide/svelte';
 	import { fade, fly } from 'svelte/transition';
-	import { EMOJIS, sim } from '../sim.svelte';
+	import { PRESETS, sim } from '../sim.svelte';
 	import AuthNotice from './AuthNotice.svelte';
 	import ConnPill from './ConnPill.svelte';
 	import EarlierRow from './EarlierRow.svelte';
 	import Holding from './Holding.svelte';
+	import MoreButton from './MoreButton.svelte';
 	import ReactButton from './ReactButton.svelte';
 	import Thumb from './Thumb.svelte';
 	import VoteToggle from './VoteToggle.svelte';
@@ -32,9 +33,10 @@
 				class="grid grow grid-cols-2 place-items-center gap-y-2 py-4"
 				in:fade={{ duration: 200 }}
 			>
-				{#each EMOJIS as emoji (emoji)}
+				{#each PRESETS as emoji (emoji)}
 					<ReactButton entryId={sim.entry.id} {emoji} size={84} />
 				{/each}
+				<MoreButton entryId={sim.entry.id} size={84} />
 			</div>
 			<div class="gap-xs flex flex-col">
 				{#if sim.auth === 'checked-in' && sim.votingOpen}

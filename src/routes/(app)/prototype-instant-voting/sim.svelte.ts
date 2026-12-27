@@ -8,7 +8,8 @@ export type Conn = 'live' | 'polling' | 'offline';
 export type Auth = 'signed-out' | 'unverified' | 'no-ticket' | 'checked-in';
 export type Entry = Fixture & { category: string };
 
-export const EMOJIS = ['🔥', '👏', '😍', '🎉', '🤯', '💯', '😂', '🚀'];
+/** Seven presets; the 8th slot opens the full picker. */
+export const PRESETS = ['🔥', '👏', '😍', '🎉', '🤯', '💯', '😂'];
 
 const pick = (key: string) => fixtures.find((f) => f.key === key)!;
 

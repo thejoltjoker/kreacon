@@ -5,10 +5,11 @@
 	import { tick } from 'svelte';
 	import { slide } from 'svelte/transition';
 	import Button from '#lib/components/Button.svelte';
-	import { EMOJIS, program, sim } from '../sim.svelte';
+	import { PRESETS, program, sim } from '../sim.svelte';
 	import AuthNotice from './AuthNotice.svelte';
 	import ConnPill from './ConnPill.svelte';
 	import EarlierRow from './EarlierRow.svelte';
+	import MoreButton from './MoreButton.svelte';
 	import ReactButton from './ReactButton.svelte';
 	import Thumb from './Thumb.svelte';
 	import VoteToggle from './VoteToggle.svelte';
@@ -79,9 +80,10 @@
 											/>{/if}
 									</div>
 									<div class="-mx-sm px-sm -mt-8 flex gap-2 overflow-x-auto pt-8 pb-1">
-										{#each EMOJIS as emoji (emoji)}
+										{#each PRESETS as emoji (emoji)}
 											<ReactButton entryId={entry.id} {emoji} size={52} class="shrink-0" />
 										{/each}
+										<MoreButton entryId={entry.id} size={52} class="shrink-0" />
 									</div>
 								</div>
 							</li>
