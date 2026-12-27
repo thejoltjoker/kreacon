@@ -82,6 +82,10 @@ _Avoid_: file, upload, asset
 The still image that represents an **Entry** in the gallery.
 _Avoid_: thumbnail, cover, poster
 
+**Recording**:
+A video of an **Entry**'s **Media** running, for showing an **Entry** whose **Media** is an archive. An **Entry** has at most one.
+_Avoid_: capture, demo video, playthrough
+
 **Proof**:
 Evidence that the **User** made the **Entry**.
 _Avoid_: archive, source files
