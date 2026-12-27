@@ -26,7 +26,7 @@
 		/>
 	{:else}
 		<div
-			class="from-squid-700 to-bubblegum-700 flex items-center justify-center rounded-lg bg-linear-135 p-10 text-center shadow-2xl {size}"
+			class="from-squid-700 to-bubblegum-700 flex aspect-square items-center justify-center rounded-lg bg-linear-135 p-10 text-center shadow-2xl {size}"
 		>
 			<span class="line-clamp-4 text-6xl leading-tight font-bold">{entry.title}</span>
 		</div>
@@ -57,6 +57,12 @@
 		{@render progress()}
 	{:else if variant === 'D'}
 		<SynthwaveViz class="absolute inset-0 h-full w-full" />
+		{@render progress()}
+	{:else if variant === 'E'}
+		<SynthwaveViz class="absolute inset-0 h-full w-full" />
+		<div class="absolute inset-0 flex items-center justify-center">
+			{@render art('h-[560px] w-auto max-w-[900px] ring-1 ring-white/20')}
+		</div>
 		{@render progress()}
 	{:else}
 		<Backdrop {entry} blur={80} opacity={0.3} />
