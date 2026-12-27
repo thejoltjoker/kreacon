@@ -40,7 +40,8 @@
 		"prototype:screening": "vite dev --open /prototype-screening-cards",
 		"prototype:screening-audio": "vite dev --open /prototype-screening-audio",
 		"prototype:screening-motion": "vite dev --open /prototype-screening-motion",
-		"prototype:screening-reactions": "vite dev --open /prototype-screening-reactions?variant=A"
+		"prototype:screening-reactions": "vite dev --open /prototype-screening-reactions?variant=A",
+		"prototype:instant-voting": "vite dev --open /prototype-instant-voting?variant=A"
 	},
 	"dependencies": {
 		"@azure/communication-email": "^1.1.0",
