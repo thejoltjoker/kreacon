@@ -119,3 +119,13 @@
 </div>
 
 <PrototypeSwitcher variants={Object.keys(variants)} {names} />
+
+<style>
+	/* Apple Color Emoji first: under iPhone emulation, Google Fonts' Noto Color Emoji paints nothing. */
+	:global(body) {
+		font-family: 'Figtree Variable', Figtree, 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+	}
+	:global(.font-emoji) {
+		font-family: 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+	}
+</style>
