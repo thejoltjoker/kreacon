@@ -1,4 +1,4 @@
-<!-- PROTOTYPE (#292): an emoji that can be tapped again and again, with a short cooldown ring. -->
+<!-- PROTOTYPE (#292): an emoji that can be tapped again and again. Taps inside the cooldown are ignored, with no ring. -->
 <script lang="ts">
 	import { sim } from '../sim.svelte';
 
@@ -36,12 +36,6 @@
 		: 'bg-shade-700'} {cls}"
 	style="width:{size}px;height:{size}px;font-size:{size * 0.5}px;touch-action:manipulation"
 >
-	{#if cooling}
-		<span
-			class="cool pointer-events-none absolute inset-0 rounded-full"
-			style="animation-duration:{sim.cooldown}ms"
-		></span>
-	{/if}
 	<span class={cooling ? 'pop' : ''}>{emoji}</span>
 	{#each bursts as b (b.id)}
 		<span class="burst pointer-events-none absolute" style="--dx:{b.dx}px">{emoji}</span>
@@ -49,24 +43,6 @@
 </button>
 
 <style>
-	.cool {
-		background: conic-gradient(rgb(255 255 255 / 0.35) var(--p), transparent 0);
-		animation: cool linear forwards;
-		mask: radial-gradient(circle, transparent 62%, black 64%);
-	}
-	@property --p {
-		syntax: '<percentage>';
-		inherits: false;
-		initial-value: 100%;
-	}
-	@keyframes cool {
-		from {
-			--p: 100%;
-		}
-		to {
-			--p: 0%;
-		}
-	}
 	.pop {
 		animation: pop 180ms ease-out;
 	}

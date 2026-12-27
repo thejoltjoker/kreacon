@@ -14,8 +14,8 @@
 </script>
 
 <div class="gap-xl flex flex-col">
-	<div class="flex items-center justify-between">
-		<p class="font-bold">Screening, Beacon 2026</p>
+	<div class="pt-md flex items-center justify-between">
+		<p class="font-bold">Beacon 2026</p>
 		<ConnPill />
 	</div>
 

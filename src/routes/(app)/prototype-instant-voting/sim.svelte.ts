@@ -38,7 +38,7 @@ class Sim {
 	auth = $state<Auth>('checked-in');
 	votingOpen = $state(true);
 	autorun = $state(false);
-	cooldown = $state(350);
+	cooldown = $state(200);
 	checkInDialog = $state(false);
 	votes = $state<Record<string, boolean>>({});
 	/** entryId → the viewer's latest Reaction (only the latest is stored). */

@@ -8,7 +8,7 @@
 	let checks = $derived([
 		{ label: 'Signed in', ok: sim.auth !== 'signed-out' },
 		{ label: 'Email verified', ok: sim.auth === 'checked-in' || sim.auth === 'no-ticket' },
-		{ label: 'Ticket (checked in on the venue network)', ok: sim.auth === 'checked-in' }
+		{ label: 'Ticket', ok: sim.auth === 'checked-in' }
 	]);
 </script>
 
