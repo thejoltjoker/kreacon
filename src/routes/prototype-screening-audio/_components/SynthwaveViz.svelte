@@ -160,16 +160,15 @@
 
 		const drawHorizon = () => {
 			const cx = W / 2;
-			const swell = 1 + bass * 0.35;
 			for (let k = 0; k < 6; k++) {
-				const half = Math.round((W / 2) * (1 - k * 0.16) * (k ? swell : 1));
+				const half = Math.round((W / 2) * (1 - k * 0.16));
 				ctx.fillStyle = k < 3 ? 'rgb(239,53,118)' : 'rgb(251,210,140)';
 				ctx.globalAlpha = Math.min(1, 0.35 + k * 0.13);
 				ctx.fillRect(cx - half, HORIZON, half * 2, 1);
 			}
 			ctx.fillStyle = 'rgb(247,111,162)';
 			for (let r = 1; r <= 4; r++) {
-				const half = Math.round(((W * 0.34) / r) * swell);
+				const half = Math.round((W * 0.34) / r);
 				ctx.globalAlpha = 0.5 - r * 0.1;
 				ctx.fillRect(cx - half, HORIZON - r, half * 2, 1);
 				ctx.fillRect(cx - half, HORIZON + r, half * 2, 1);
