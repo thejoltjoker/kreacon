@@ -1,5 +1,5 @@
 <!-- PROTOTYPE (#292) variant B, "Remote": no scrolling, a controller for the thumb. A slim
-     now-playing strip, a big emoji pad, Vote pinned at the bottom. Earlier Entries in a sheet. -->
+     now-playing strip, a big emoji pad, Vote pinned at the bottom. previous Entries in a sheet. -->
 <script lang="ts">
 	import { ChevronUpIcon, XIcon } from '@lucide/svelte';
 	import { fade, fly } from 'svelte/transition';
@@ -56,7 +56,7 @@
 			disabled={!sim.earlier.length}
 			onclick={() => (sheet = true)}
 		>
-			<ChevronUpIcon class="size-4" /> Earlier ({sim.earlier.length})
+			<ChevronUpIcon class="size-4" /> Previous Entries ({sim.earlier.length})
 		</button>
 	</div>
 </div>
@@ -73,7 +73,7 @@
 		transition:fly={{ y: 400, duration: 250 }}
 	>
 		<div class="flex items-center justify-between">
-			<h2 class="text-lg font-bold">Earlier tonight</h2>
+			<h2 class="text-lg font-bold">Previous Entries</h2>
 			<button onclick={() => (sheet = false)} aria-label="Close"><XIcon /></button>
 		</div>
 		<ul class="divide-shade-700 divide-y">

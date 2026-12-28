@@ -51,7 +51,7 @@
 	{#if sim.earlier.length}
 		<section>
 			<h2 class="text-lg font-bold">
-				{sim.phase === 'outro' || sim.phase === 'off' ? 'All Entries tonight' : 'Earlier tonight'}
+				{sim.phase === 'outro' || sim.phase === 'off' ? 'All Entries' : 'Previous Entries'}
 			</h2>
 			<ul class="divide-shade-700 divide-y">
 				{#each sim.earlier as entry (entry.id)}<EarlierRow {entry} />{/each}
