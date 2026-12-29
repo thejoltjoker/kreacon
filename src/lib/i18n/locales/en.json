@@ -283,5 +283,9 @@
 	"voting_needs_a_ticket_connect_to_the_beacon_network_and_reload_or_add_a_ticket_you_can_still_react": "Voting needs a Ticket. Connect to the Beacon network and reload, or add a Ticket. You can still react.",
 	"add_ticket": "Add ticket",
 	"you_can_still_react": "You can still react.",
-	"voting_is_closed": "Voting is closed."
+	"voting_is_closed": "Voting is closed.",
+	"export_for_resolve": "Export for Resolve",
+	"export_written": "Export written",
+	"export_failed": "Export failed",
+	"available_when_prepare_is_ready": "Available when Prepare is Ready"
 }

@@ -25,6 +25,7 @@
 	import type { PageProps } from './$types';
 	import CategoryCard from './_components/CategoryCard.svelte';
 	import EntryCard from './_components/EntryCard.svelte';
+	import ExportPanel from './_components/ExportPanel.svelte';
 	import EntryStage from './_components/EntryStage.svelte';
 	import HandOperatedEndCard from './_components/HandOperatedEndCard.svelte';
 	import OutroCard from './_components/OutroCard.svelte';
@@ -206,6 +207,11 @@
 			resume={resumeOffer}
 			onstart={() => leavePrepare()}
 			onresume={() => leavePrepare(resumeOffer?.index)}
+		/>
+		<ExportPanel
+			eventSlug={data.event.slug}
+			storage={prepare.storage}
+			isReady={prepare.summary.isReady}
 		/>
 	{:else}
 		<StageFrame>

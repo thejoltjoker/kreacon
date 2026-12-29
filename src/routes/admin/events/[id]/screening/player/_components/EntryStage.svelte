@@ -17,6 +17,7 @@
 		qr,
 		motion,
 		reactions,
+		bare = false,
 		children
 	}: {
 		entryId: string;
@@ -28,14 +29,17 @@
 		qr: string;
 		motion?: CardMotion;
 		reactions?: ReactionFeed;
-		children: Snippet;
+		bare?: boolean;
+		children?: Snippet;
 	} = $props();
 </script>
 
 <MotionFrame {motion}>
-	<div class="absolute inset-x-0 top-0 h-[984px] bg-black" class:mo-reveal={motion}>
-		{@render children()}
-	</div>
+	{#if !bare}
+		<div class="absolute inset-x-0 top-0 h-[984px] bg-black" class:mo-reveal={motion}>
+			{@render children?.()}
+		</div>
+	{/if}
 	<div
 		class="bg-shade-950 absolute inset-x-0 bottom-0 flex h-24 items-center gap-6 border-t border-white/10 px-6 text-white"
 		class:mo-bar={motion}
