@@ -1,6 +1,6 @@
-export type ItemStatus = 'pending' | 'downloading' | 'ready' | 'failed';
+type ItemStatus = 'pending' | 'downloading' | 'ready' | 'failed';
 
-export type FailureReason = 'size' | 'decode' | 'network';
+type FailureReason = 'size' | 'decode' | 'network';
 
 export type ItemState = { status: ItemStatus; loaded: number; reason?: FailureReason };
 

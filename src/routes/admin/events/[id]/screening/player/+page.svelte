@@ -78,7 +78,7 @@
 	});
 
 	$effect(() => {
-		if (supported) onAirReporter.update(onAirFromItem(item), rehearsal);
+		if (supported && !preparing) onAirReporter.update(onAirFromItem(item), rehearsal);
 	});
 
 	let music = $state<ReturnType<typeof createMusicController> | null>(null);
@@ -88,6 +88,7 @@
 	);
 
 	$effect(() => {
+		if (preparing) return;
 		void player.epoch;
 		const advance = itemAdvance(item);
 		clock.begin(

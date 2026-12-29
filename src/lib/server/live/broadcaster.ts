@@ -1,4 +1,4 @@
-export type Broadcaster<T> = {
+type Broadcaster<T> = {
 	subscribe: (channel: string, listener: (message: T) => void) => () => void;
 	publish: (channel: string, message: T) => void;
 	subscriberCount: (channel: string) => number;

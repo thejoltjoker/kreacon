@@ -2,7 +2,7 @@ import { AUDIO_STAND_IN_URL } from '#lib/entries/preview';
 import type { ScreeningItem } from '../buildScreeningPlan';
 import type { ScreeningTrack } from '../musicTracks';
 
-export type SnapshotFile = { url: string; size: number; type: string };
+type SnapshotFile = { url: string; size: number; type: string };
 
 export type EntryFiles = {
 	media: SnapshotFile | null;
