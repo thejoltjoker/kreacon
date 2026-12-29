@@ -108,7 +108,13 @@ type EntryDetailFixture = Pick<
 > & {
 	media: Pick<SelectFile, 'url' | 'type' | 'name'>;
 	category: Pick<Category, 'id' | 'name'>;
-	event: { id: number; name: string; votingOpenAt: Date; votingCloseAt: Date };
+	event: {
+		id: number;
+		name: string;
+		votingOpenAt: Date;
+		votingCloseAt: Date;
+		resultsPublishedAt: Date | null;
+	};
 	preview: Pick<SelectFile, 'url'>;
 	user: DetailUser;
 	reactions: (Pick<SelectReaction, 'userId' | 'value' | 'createdAt'> & { user: DetailUser })[];
@@ -131,7 +137,8 @@ export const entryDetailFixture: EntryDetailFixture = {
 		id: 1,
 		name: 'Kreacon 2025',
 		votingOpenAt: new Date(Date.now() - DAY),
-		votingCloseAt: new Date(Date.now() + 7 * DAY)
+		votingCloseAt: new Date(Date.now() + 7 * DAY),
+		resultsPublishedAt: null
 	},
 	preview: { url: entryPreviewFixture.url },
 	user: entryAuthorFixture,

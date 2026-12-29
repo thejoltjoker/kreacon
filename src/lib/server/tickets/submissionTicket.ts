@@ -1,6 +1,6 @@
 import type { TicketStatus } from '#lib/types/ticketStatus';
 
-export type SubmissionTicketDecision =
+type SubmissionTicketDecision =
 	| { kind: 'use_existing'; ticketId: string }
 	| { kind: 'issue' }
 	| { kind: 'reject_revoked' }

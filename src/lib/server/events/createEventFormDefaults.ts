@@ -7,7 +7,7 @@ type EventCategoryWithRules = {
 	rules: { text: string }[];
 };
 
-export type EventForDuplicateForm = {
+type EventForDuplicateForm = {
 	name: string;
 	tagline: string;
 	description: string;

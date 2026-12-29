@@ -61,7 +61,8 @@ export const seed = async (db: db) => {
 					submissionsOpenAt: new Date(event.submissionsOpenAt),
 					submissionsCloseAt: new Date(event.submissionsCloseAt),
 					votingOpenAt: new Date(event.votingOpenAt),
-					votingCloseAt: new Date(event.votingCloseAt)
+					votingCloseAt: new Date(event.votingCloseAt),
+					resultsPublishedAt: event.resultsPublishedAt ? new Date(event.resultsPublishedAt) : null
 				})
 				.returning();
 

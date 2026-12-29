@@ -13,6 +13,7 @@ export const events = pgTable(
 		id: serial('id').primaryKey(),
 		description: varchar({ length: 512 }).notNull(),
 		name: varchar({ length: 255 }).notNull(),
+		resultsPublishedAt: timestamp('results_published_at', { mode: 'date' }),
 		slug: varchar({ length: 255 }).notNull().unique(),
 		submissionsCloseAt: timestamp('submissions_close_at', { mode: 'date' }).notNull(),
 		submissionsOpenAt: timestamp('submissions_open_at', { mode: 'date' }).notNull(),

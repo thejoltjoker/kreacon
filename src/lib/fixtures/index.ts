@@ -11,3 +11,4 @@ export * from './forms';
 export * from './media';
 export * from './entryPages';
 export * from './eventPages';
+export * from './results';

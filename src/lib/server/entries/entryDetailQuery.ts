@@ -30,7 +30,8 @@ export const entryDetailWith = {
 			name: true,
 			id: true,
 			votingOpenAt: true,
-			votingCloseAt: true
+			votingCloseAt: true,
+			resultsPublishedAt: true
 		}
 	},
 	preview: {

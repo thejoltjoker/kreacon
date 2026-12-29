@@ -1,0 +1,1 @@
+ALTER TABLE "event" ADD COLUMN "results_published_at" timestamp;

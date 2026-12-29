@@ -102,6 +102,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [#265](https://github.com/thejoltjoker/kreacon/pull/265)
 - Events can turn off Ticket required, so any signed-in user can submit without a Ticket
   [#323](https://github.com/thejoltjoker/kreacon/pull/323)
+- Admin can publish audience Results: Ranking per Category, Audience Favorite, rank-1 and Audience Favorite marks on Entries, Vote counts and a Results section on the event page
+  [#267](https://github.com/thejoltjoker/kreacon/pull/267)
 
 ### Changed
 
@@ -217,6 +219,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [#325](https://github.com/thejoltjoker/kreacon/pull/325)
 - Fix dependabot esbuild issue
   [#324](https://github.com/thejoltjoker/kreacon/pull/324)
+- Votes can no longer be removed after voting has closed
+  [#267](https://github.com/thejoltjoker/kreacon/pull/267)
+- Tooltips show above Entry cards
+  [#267](https://github.com/thejoltjoker/kreacon/pull/267)
 
 ### Security
 
