@@ -5,6 +5,8 @@
 	import { createItemClock } from '#lib/screening/itemClock';
 	import { createMotionDriver } from '#lib/screening/motionDriver.svelte';
 	import { createMusicController } from '#lib/screening/musicController';
+	import { onAirFromItem } from '#lib/screening/onAir';
+	import { createBrowserOnAirReporter } from '#lib/screening/onAirReporter';
 	import { initialOperatorState, keyToCommand, reduceOperator } from '#lib/screening/operatorKeys';
 	import { itemAdvance, reducePlayer } from '#lib/screening/playerMachine';
 	import { musicShouldPlay } from '#lib/screening/screeningMusic';
@@ -14,6 +16,7 @@
 	import EntryStage from './_components/EntryStage.svelte';
 	import HandOperatedEndCard from './_components/HandOperatedEndCard.svelte';
 	import OutroCard from './_components/OutroCard.svelte';
+	import RehearsalSwitch from './_components/RehearsalSwitch.svelte';
 	import PreShowCard from './_components/PreShowCard.svelte';
 	import ScreeningMedia from './_components/ScreeningMedia.svelte';
 	import StageFrame from './_components/StageFrame.svelte';
@@ -38,6 +41,10 @@
 	});
 	const motion = $derived(driver.motion);
 
+	let rehearsal = $state(true);
+
+	const onAirReporter = createBrowserOnAirReporter(`/admin/events/${data.event.id}/screening/live`);
+
 	const item = $derived(data.plan[player.index]);
 	const eventName = $derived(data.event.name);
 
@@ -48,6 +55,11 @@
 
 	onMount(() => {
 		supported = /Chrome\//.test(navigator.userAgent);
+		return () => onAirReporter.leave();
+	});
+
+	$effect(() => {
+		if (supported) onAirReporter.update(onAirFromItem(item), rehearsal);
 	});
 
 	const music = createMusicController(data.music);
@@ -84,7 +96,7 @@
 	}
 </script>
 
-<svelte:window {onkeydown} />
+<svelte:window {onkeydown} onpagehide={() => onAirReporter.leave()} />
 
 <div
 	bind:this={stageEl}
@@ -108,6 +120,7 @@
 					>
 						{$t('Start')}
 					</button>
+					<RehearsalSwitch bind:rehearsal />
 				{:else if item.kind === 'title'}
 					<TitleCard {motion} {eventName} />
 				{:else if item.kind === 'category-card'}
