@@ -14,10 +14,12 @@ function detail(resultsPublishedAt: Date | null): Result {
 				name: 'Event',
 				votingOpenAt: new Date('2020-01-01'),
 				votingCloseAt: new Date('2020-02-01'),
-				resultsPublishedAt
+				resultsPublishedAt,
+				ticketRequired: true
 			}
 		},
 		ownerTicket: undefined,
+		viewerTicket: undefined,
 		voteCount: 7
 	} as unknown as Result;
 }
@@ -38,6 +40,7 @@ describe('presentEntryDetailPage', () => {
 			title: { text: 'Entries', href: '/entries' },
 			isOpenForVoting: false,
 			ticketRevoked: false,
+			voteTicket: 'allowed',
 			voteCount: null
 		});
 	});
@@ -62,5 +65,45 @@ describe('presentEntryDetailPage', () => {
 	it('does not reveal when Results were published', () => {
 		const page = presentEntryDetailPage(detail(new Date('2020-03-01')), other, visitor);
 		expect(page.entry?.event).not.toHaveProperty('resultsPublishedAt');
+	});
+
+	describe('voteTicket', () => {
+		const withViewerTicket = (
+			ticketRequired: boolean,
+			viewerTicket: { status: 'active' | 'revoked' } | undefined
+		) => {
+			const base = detail(null);
+			return {
+				...base,
+				entry: { ...base.entry, event: { ...base.entry.event, ticketRequired } },
+				viewerTicket
+			} as unknown as Result;
+		};
+
+		it('is missing for a viewer without a Ticket in a Ticket-required Event', () => {
+			expect(
+				presentEntryDetailPage(withViewerTicket(true, undefined), other, visitor).voteTicket
+			).toBe('missing');
+		});
+		it('is revoked for a viewer with a revoked Ticket', () => {
+			expect(
+				presentEntryDetailPage(withViewerTicket(false, { status: 'revoked' }), other, visitor)
+					.voteTicket
+			).toBe('revoked');
+		});
+		it('is allowed with an active Ticket, or when Ticket required is off', () => {
+			expect(
+				presentEntryDetailPage(withViewerTicket(true, { status: 'active' }), other, visitor)
+					.voteTicket
+			).toBe('allowed');
+			expect(
+				presentEntryDetailPage(withViewerTicket(false, undefined), other, visitor).voteTicket
+			).toBe('allowed');
+		});
+		it('is allowed for a signed-out viewer, who is sent to sign in instead', () => {
+			expect(
+				presentEntryDetailPage(withViewerTicket(true, undefined), null, visitor).voteTicket
+			).toBe('allowed');
+		});
 	});
 });
