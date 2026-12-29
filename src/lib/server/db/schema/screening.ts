@@ -1,5 +1,5 @@
 import { type InferInsertModel, type InferSelectModel, relations } from 'drizzle-orm';
-import { boolean, integer, pgTable, serial, varchar } from 'drizzle-orm/pg-core';
+import { boolean, integer, pgTable, serial, uuid, varchar } from 'drizzle-orm/pg-core';
 import events from './event';
 import { timestamps } from './shared';
 import {
@@ -18,6 +18,7 @@ export const screenings = pgTable('screening', {
 	seed: integer('seed').notNull(),
 	locked: boolean('locked').notNull().default(false),
 	frozenEntryOrder: varchar('frozen_entry_order', { length: 255 }).array().notNull().default([]),
+	musicFileIds: uuid('music_file_ids').array().notNull().default([]),
 	categoryCardMs: integer('category_card_ms').notNull().default(DEFAULT_CATEGORY_CARD_MS),
 	entryCardMs: integer('entry_card_ms').notNull().default(DEFAULT_ENTRY_CARD_MS),
 	stillMs: integer('still_ms').notNull().default(DEFAULT_STILL_MS),

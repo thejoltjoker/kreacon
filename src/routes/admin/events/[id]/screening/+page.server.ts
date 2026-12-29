@@ -3,6 +3,11 @@ import { StatusCodes } from 'http-status-codes';
 import { parseScreeningForm } from '#lib/schemas/screeningSchema';
 import db from '#lib/server/db';
 import { loadScreeningSetup } from '#lib/server/screening/loadScreeningSetup';
+import {
+	addScreeningTrack,
+	moveScreeningTrack,
+	removeScreeningTrack
+} from '#lib/server/screening/screeningMusic';
 import { saveScreening } from '#lib/server/screening/saveScreening';
 import { adminCheck } from '../../../utils';
 import type { Actions, PageServerLoad } from './$types';
@@ -45,5 +50,32 @@ export const actions = {
 			return error(StatusCodes.NOT_FOUND, { message: 'Event not found' });
 		}
 		return { saved: true };
+	},
+	uploadTrack: async ({ request, params, locals }) => {
+		adminCheck(locals);
+		const eventId = eventIdFrom(params);
+		const file = (await request.formData()).get('track');
+		if (!(file instanceof File) || file.size === 0) {
+			return fail(StatusCodes.BAD_REQUEST, { message: 'Choose a music track to upload' });
+		}
+		const result = await addScreeningTrack(db, eventId, file);
+		if (!result.ok) return fail(StatusCodes.BAD_REQUEST, { message: result.message });
+		return { uploaded: true };
+	},
+	moveTrack: async ({ request, params, locals }) => {
+		adminCheck(locals);
+		const eventId = eventIdFrom(params);
+		const form = await request.formData();
+		const fileId = String(form.get('fileId') ?? '');
+		const offset = form.get('direction') === 'up' ? -1 : 1;
+		await moveScreeningTrack(db, eventId, fileId, offset);
+		return { moved: true };
+	},
+	removeTrack: async ({ request, params, locals }) => {
+		adminCheck(locals);
+		const eventId = eventIdFrom(params);
+		const fileId = String((await request.formData()).get('fileId') ?? '');
+		await removeScreeningTrack(db, eventId, fileId);
+		return { removed: true };
 	}
 } satisfies Actions;

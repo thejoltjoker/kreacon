@@ -1,8 +1,22 @@
 import type { PlanEntry } from '#lib/screening/buildScreeningPlan';
+import type { ScreeningTrack } from '#lib/screening/musicTracks';
 import { resolveScreeningSettings } from '#lib/screening/screeningSettings';
 import type { db as Db } from '#lib/server/db';
 
 type Tx = Pick<typeof Db, 'query'>;
+
+async function loadScreeningMusic(tx: Tx, fileIds: string[]): Promise<ScreeningTrack[]> {
+	if (fileIds.length === 0) return [];
+	const found = await tx.query.files.findMany({
+		where: (table, { inArray }) => inArray(table.id, fileIds)
+	});
+	const byId = new Map(found.map((file) => [file.id, file]));
+	return fileIds.flatMap((id): ScreeningTrack[] => {
+		const file = byId.get(id);
+		if (file == null) return [];
+		return [{ fileId: file.id, name: file.name, url: file.url, type: file.type, size: file.size }];
+	});
+}
 
 export async function loadScreeningSetup(tx: Tx, eventId: number) {
 	const event = await tx.query.events.findFirst({
@@ -68,11 +82,13 @@ export async function loadScreeningSetup(tx: Tx, eventId: number) {
 		eventId: event.id,
 		eventCategoryIds: categories.map((category) => category.eventCategoryId)
 	});
+	const music = await loadScreeningMusic(tx, screening?.musicFileIds ?? []);
 	return {
 		event: { id: event.id, name: event.name },
 		categories,
 		entries,
 		settings,
+		music,
 		updatedAt: screening?.updatedAt ?? null
 	};
 }

@@ -6,6 +6,7 @@ export const azureStorageContainer = [
 	'avatars',
 	'thumbnails',
 	'previews',
-	'proofs'
+	'proofs',
+	'screening-music'
 ] as const;
 export type AzureStorageContainer = (typeof azureStorageContainer)[number];

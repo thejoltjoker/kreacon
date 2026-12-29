@@ -4,10 +4,11 @@
 	import Button from '#lib/components/Button.svelte';
 	import { t } from '#lib/i18n';
 	import { buildScreeningPlan } from '#lib/screening/buildScreeningPlan';
-	import type { PageData } from './$types';
+	import type { ActionData, PageData } from './$types';
+	import { ChevronDownIcon, ChevronUpIcon, TrashIcon } from '@lucide/svelte';
 	import CategoryOrderList from './_components/CategoryOrderList.svelte';
 
-	let { data }: { data: PageData } = $props();
+	let { data, form }: { data: PageData; form: ActionData } = $props();
 
 	let order = $state<number[]>([]);
 	let seed = $state(0);
@@ -159,6 +160,69 @@
 			</Button>
 		</div>
 	</form>
+
+	<section class="gap-sm flex flex-col" data-testid="music">
+		<h2 class="text-h3 font-bold">{$t('Music')}</h2>
+		<ol class="gap-xs flex flex-col" data-testid="music-tracks">
+			{#each data.music as track, index (track.fileId)}
+				<li
+					class="gap-sm rounded-form border-shade-700 p-xs flex items-center border"
+					data-testid="music-track"
+				>
+					<span class="grow font-bold">{track.name}</span>
+					<form method="POST" action="?/moveTrack" use:enhance class="contents">
+						<input type="hidden" name="fileId" value={track.fileId} />
+						<button
+							type="submit"
+							name="direction"
+							value="up"
+							class="disabled:opacity-30"
+							aria-label={`${$t('Move up')}: ${track.name}`}
+							disabled={index === 0}
+						>
+							<ChevronUpIcon class="size-5" />
+						</button>
+						<button
+							type="submit"
+							name="direction"
+							value="down"
+							class="disabled:opacity-30"
+							aria-label={`${$t('Move down')}: ${track.name}`}
+							disabled={index === data.music.length - 1}
+						>
+							<ChevronDownIcon class="size-5" />
+						</button>
+					</form>
+					<form method="POST" action="?/removeTrack" use:enhance class="contents">
+						<input type="hidden" name="fileId" value={track.fileId} />
+						<button type="submit" aria-label={`${$t('Remove')}: ${track.name}`}>
+							<TrashIcon class="size-5" />
+						</button>
+					</form>
+				</li>
+			{:else}
+				<li class="text-shade-300">{$t('No music tracks yet')}</li>
+			{/each}
+		</ol>
+		<form
+			method="POST"
+			action="?/uploadTrack"
+			enctype="multipart/form-data"
+			use:enhance
+			class="gap-sm flex flex-col"
+		>
+			<label class="gap-xs flex flex-col">
+				{$t('Music track (mp3 or wav)')}
+				<input type="file" name="track" accept=".mp3,.wav,audio/mpeg,audio/wav" required />
+			</label>
+			{#if form?.message}
+				<p class="text-red-500" role="alert" data-testid="music-error">{$t(form.message)}</p>
+			{/if}
+			<div>
+				<Button type="submit" variant="muted">{$t('Upload track')}</Button>
+			</div>
+		</form>
+	</section>
 
 	<section class="gap-sm flex flex-col" data-testid="plan-preview">
 		<h2 class="text-h3 font-bold">{$t('Resulting order')}</h2>
