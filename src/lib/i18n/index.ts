@@ -26,7 +26,7 @@ export const i18nReady = new Promise((resolve) => {
 // TODO Use runes
 export const t = derived(
 	_,
-	($_): ((str: string) => string) =>
-		(str: string) =>
-			$_?.(toSnakeCase(str), { default: str })
+	($_): ((str: string, values?: Record<string, string>) => string) =>
+		(str: string, values?: Record<string, string>) =>
+			$_?.(toSnakeCase(str), { default: str, values })
 );

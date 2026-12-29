@@ -39,7 +39,7 @@
 	</p>
 {:else if isSignedIn && isOpenForVoting && voteTicket === 'missing'}
 	<div class="vote-needs-ticket gap-sm flex flex-wrap items-center">
-		<p class="text-sm">{$t('Voting needs a Ticket for')} {eventName}</p>
+		<p class="text-sm">{$t('Voting needs a Ticket for {eventName}', { eventName })}</p>
 		<Button variant="outline" onclick={onAddTicket}>{$t('Add ticket')}</Button>
 	</div>
 {:else if isSignedIn && isOpenForVoting}
