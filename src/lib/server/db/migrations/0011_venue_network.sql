@@ -1,0 +1,1 @@
+ALTER TABLE "event" ADD COLUMN "venue_network" text[] DEFAULT '{}'::text[] NOT NULL;

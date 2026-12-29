@@ -316,6 +316,10 @@ AZURE_STORAGE_ACCOUNT_KEY=<azure-storage-account-key>
 PUBLIC_SENTRY_DSN=<your-sentry-dsn>
 ```
 
+#### Client IP (`ADDRESS_HEADER`)
+
+The Event's venue network is matched against `getClientAddress()`. In production (Azure) set `ADDRESS_HEADER=x-client-ip`: Azure's front end sets `X-Client-IP` and overwrites anything the client sends. Leave it unset locally, since the header does not exist there and adapter-node would fail. Never read `X-Forwarded-For` for this.
+
 ### .env.test.local
 
 Same as `.env` but can use local database.

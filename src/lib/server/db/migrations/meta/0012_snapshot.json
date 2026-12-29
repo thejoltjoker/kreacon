@@ -1,6 +1,6 @@
 {
-	"id": "6fca683d-7811-4c2d-a06b-678af77ed104",
-	"prevId": "ab5aa9a3-0fc7-47ec-80c5-30abdb6fa32e",
+	"id": "f7e7249c-650b-4feb-893f-025c4db923e3",
+	"prevId": "2d910ef2-2e39-49d4-93d1-3bb508c9a99d",
 	"version": "7",
 	"dialect": "postgresql",
 	"tables": {
@@ -383,6 +383,13 @@
 					"primaryKey": false,
 					"notNull": true,
 					"default": true
+				},
+				"venue_network": {
+					"name": "venue_network",
+					"type": "text[]",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'{}'::text[]"
 				},
 				"tagline": {
 					"name": "tagline",

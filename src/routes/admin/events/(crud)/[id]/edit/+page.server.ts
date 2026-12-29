@@ -20,7 +20,7 @@ import { categories, events } from '#lib/server/db/schema';
 import { adminCheck } from '../../../../utils';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load = (async ({ params, locals }) => {
+export const load = (async ({ params, locals, getClientAddress }) => {
 	adminCheck(locals);
 	const id = Number(params.id);
 	const data = await db.query.events.findFirst({
@@ -54,6 +54,7 @@ export const load = (async ({ params, locals }) => {
 	return {
 		form,
 		categories,
+		clientAddress: getClientAddress(),
 		categoryRemoval: eventCategoryRemovalStatuses({
 			submissionsOpenAt: data.submissionsOpenAt,
 			currentCategories,
