@@ -96,6 +96,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [#173](https://github.com/thejoltjoker/kreacon/pull/173)
 - Admin can issue and revoke tickets
   [#236](https://github.com/thejoltjoker/kreacon/pull/236)
+- Admin can remove a Category from an existing Event
+  [#250](https://github.com/thejoltjoker/kreacon/pull/250)
+- Storybook for developing and documenting components, with fixtures and stories
+  [#265](https://github.com/thejoltjoker/kreacon/pull/265)
+- Events can turn off Ticket required, so any signed-in user can submit without a Ticket
+  [#323](https://github.com/thejoltjoker/kreacon/pull/323)
 
 ### Changed
 
@@ -167,6 +173,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [#227](https://github.com/thejoltjoker/kreacon/pull/227)
 - Make AI agents update progress in GitHub project
   [#230](https://github.com/thejoltjoker/kreacon/pull/230)
+- Add coding standards, comment-diff gate, and CI-parity e2e workers for agents
+  [#241](https://github.com/thejoltjoker/kreacon/pull/241)
+- Define Slug and sharpen Results language in the glossary
+  [#268](https://github.com/thejoltjoker/kreacon/pull/268)
 
 ### Deprecated
 
@@ -176,6 +186,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Removed the abundance of seed data to shorten time for testing
   [#80](https://github.com/thejoltjoker/kreacon/pull/80)
+- Sign-up no longer issues a Beacon 2026 Ticket
+  [#323](https://github.com/thejoltjoker/kreacon/pull/323)
 
 ### Fixed
 
@@ -201,6 +213,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [#146](https://github.com/thejoltjoker/kreacon/pull/146)
 - Make media type validation case-insensitive and add more Sentry logging
   [#157](https://github.com/thejoltjoker/kreacon/pull/157)
+- `db:migrate:prod` runs `dotenv-cli` explicitly, since the `dotenv` package now shadows the `dotenv` binary
+  [#325](https://github.com/thejoltjoker/kreacon/pull/325)
+- Fix dependabot esbuild issue
+  [#324](https://github.com/thejoltjoker/kreacon/pull/324)
 
 ### Security
 

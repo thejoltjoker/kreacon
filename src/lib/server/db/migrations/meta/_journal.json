@@ -40,8 +40,15 @@
 		{
 			"idx": 5,
 			"version": "7",
-			"when": 1797609628856,
-			"tag": "0005_results_published_at",
+			"when": 1798502024656,
+			"tag": "0005_closed_talisman",
+			"breakpoints": true
+		},
+		{
+			"idx": 6,
+			"version": "7",
+			"when": 1798556138946,
+			"tag": "0006_results_published_at",
 			"breakpoints": true
 		}
 	]

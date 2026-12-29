@@ -103,6 +103,7 @@ table event {
   slug varchar(255) [not null, unique]
   submissions_close_at timestamp [not null]
   submissions_open_at timestamp [not null]
+  ticket_required boolean [not null, default: true]
   tagline varchar(255) [not null]
   voting_close_at timestamp [not null]
   voting_open_at timestamp [not null]

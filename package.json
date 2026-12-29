@@ -1,12 +1,14 @@
 {
 	"name": "kreacon",
-	"version": "1.1.4",
+	"version": "1.1.10",
 	"private": true,
 	"scripts": {
 		"postinstall": "node -e \"if (process.env.SKIP_PLAYWRIGHT_INSTALL !== '1') { require('child_process').execSync('npx playwright install --with-deps chromium', { stdio: 'inherit' }); }\"",
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
+		"storybook": "storybook dev -p 6006 --disable-telemetry",
+		"build-storybook": "storybook build --disable-telemetry",
 		"start": "node build",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
@@ -14,15 +16,16 @@
 		"db:dbml": "tsx src/lib/server/db/dbml.ts",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "cross-env DB_MIGRATING=true tsx src/lib/server/db/migrate.ts",
-		"db:migrate:prod": "dotenv -e .env.production -- cross-env DB_MIGRATING=true tsx src/lib/server/db/migrate.ts",
+		"db:migrate:prod": "dotenv-cli -e .env.production -- cross-env DB_MIGRATING=true tsx src/lib/server/db/migrate.ts",
 		"db:push": "drizzle-kit push",
 		"db:reset": "npm run db:migrate && npm run db:seed",
 		"db:seed": "cross-env DB_SEEDING=true tsx src/lib/server/db/seed.ts",
 		"db:start": "docker compose up",
 		"db:studio": "drizzle-kit studio",
 		"format": "prettier --write .",
-		"lint:fix": "eslint . --fix && prettier --write .",
-		"lint": "eslint . && prettier --check .",
+		"lint:fix": "eslint . --fix && prettier --write . && npm run check:comments",
+		"lint": "eslint . && prettier --check . && npm run check:comments",
+		"check:comments": "node scripts/check-added-comments.mjs",
 		"fallow": "fallow",
 		"fallow:audit": "fallow audit",
 		"logbook": "sh logbook.sh ../fsu23d-exjobb-loggbok-thejoltjoker/LOGBOOK.md",
@@ -31,6 +34,7 @@
 		"swa:deploy": "swa deploy",
 		"swa:start": "swa start",
 		"test:e2e": "cross-env NODE_ENV=test npm run db:reset && playwright test",
+		"test:e2e:ci": "cross-env NODE_ENV=test E2E_CI_WORKERS=1 npm run db:reset && playwright test",
 		"test:e2e:ui": "cross-env NODE_ENV=test npm run db:reset && playwright test --ui",
 		"test:unit": "cross-env NODE_ENV=test vitest",
 		"test": "cross-env NODE_ENV=test npm run db:reset && npm run test:unit -- --run && npm run test:e2e",
@@ -84,6 +88,9 @@
 		"@commitlint/cli": "^21.3.0",
 		"@commitlint/config-conventional": "^21.3.0",
 		"@eslint/js": "^10.0.1",
+		"@storybook/addon-a11y": "^11.0.7",
+		"@storybook/addon-docs": "^11.0.7",
+		"@storybook/sveltekit": "^11.0.7",
 		"@sveltejs/adapter-auto": "^8.0.0",
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@tailwindcss/vite": "^4.3.5",
@@ -111,6 +118,7 @@
 		"prettier": "^3.10.2",
 		"prettier-plugin-svelte": "^4.2.0",
 		"prettier-plugin-tailwindcss": "^0.8.1",
+		"storybook": "^11.0.7",
 		"svelte-check": "^4.8.0",
 		"tailwindcss": "^4.3.5",
 		"tailwindcss-animate": "^1.0.7",
@@ -132,11 +140,17 @@
 		"@tailwindcss/typography": {
 			"postcss-selector-parser": "6.1.6"
 		},
+		"@esbuild-kit/core-utils": {
+			"esbuild": "^0.25.12"
+		},
 		"cross-spawn": "^7.1.2",
 		"fast-uri": "^3.1.9",
 		"fast-xml-parser": "5.12.1",
 		"joi": "17.13.9",
 		"minimatch": "^11.0.8",
+		"svelte-i18n": {
+			"esbuild": "^0.25.12"
+		},
 		"yaml": "^2.9.1"
 	},
 	"allowScripts": {

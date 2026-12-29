@@ -6,3 +6,4 @@ yarn.lock
 # Agents
 .agents/
 .claude/
+storybook-static/

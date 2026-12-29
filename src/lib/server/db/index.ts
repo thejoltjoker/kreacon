@@ -14,5 +14,6 @@ export const db = drizzle(connection, {
 });
 
 export type db = typeof db;
+export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 export default db;

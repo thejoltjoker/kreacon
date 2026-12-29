@@ -1,5 +1,5 @@
 {
-	"id": "5d4c3fc2-e455-4cfe-a94f-84117ae9f789",
+	"id": "c4117ffc-93a2-4cc1-a746-b17c989930a3",
 	"prevId": "7b93abfe-938d-4e37-96e1-26ed6fae7df9",
 	"version": "7",
 	"dialect": "postgresql",
@@ -347,12 +347,6 @@
 					"primaryKey": false,
 					"notNull": true
 				},
-				"results_published_at": {
-					"name": "results_published_at",
-					"type": "timestamp",
-					"primaryKey": false,
-					"notNull": false
-				},
 				"slug": {
 					"name": "slug",
 					"type": "varchar(255)",
@@ -370,6 +364,13 @@
 					"type": "timestamp",
 					"primaryKey": false,
 					"notNull": true
+				},
+				"ticket_required": {
+					"name": "ticket_required",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": true
 				},
 				"tagline": {
 					"name": "tagline",

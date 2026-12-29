@@ -18,12 +18,12 @@ test('Admin should be able to manage users', async ({ page }) => {
 	await page.goto('/admin/users?sortBy=username_desc');
 	await expect(entityListLocator.locator('li').first()).toContainText('wilma_flintstone');
 
-	// Show tickets
-	const listItemLocator = entityListLocator.locator('li', { hasText: 'alice_smith' });
+	// Show tickets. Use barney: alice's Mesozoic Ticket is revoked by a parallel tickets test.
+	const listItemLocator = entityListLocator.locator('li', { hasText: 'barney_rubble' });
 	const listItemActionsLocator = listItemLocator.getByRole('button').nth(1);
 	await listItemActionsLocator.click();
 	await page.getByRole('menuitem', { name: 'Show tickets' }).click();
-	await page.waitForURL('/admin/tickets?username=alice_smith');
+	await page.waitForURL('/admin/tickets?username=barney_rubble');
 
 	// Issue ticket (pre-selects the row user; Events they hold are not offered)
 	await page.goto('/admin/users');
@@ -32,10 +32,9 @@ test('Admin should be able to manage users', async ({ page }) => {
 	const issueDialog = page.getByRole('dialog', { name: 'Issue ticket' });
 	await expect(issueDialog).toBeVisible();
 	const userCombobox = issueDialog.locator('.combobox input');
-	await expect(userCombobox).toHaveValue(/alice_smith/);
+	await expect(userCombobox).toHaveValue(/barney_rubble/);
 	await expect(userCombobox).toBeDisabled();
 	await issueDialog.getByLabel('Select an event').click();
-	await expectOptionAbsent(page, 'Debug Derby');
 	await expectOptionAbsent(page, 'Mesozoic Masterpieces');
 	await expectOptionVisible(page, 'Fossil Finds');
 	await page.keyboard.press('Escape');

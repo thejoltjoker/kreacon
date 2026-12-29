@@ -1,6 +1,6 @@
 import { createEntrySchema } from '#lib/schemas/entry';
 import db from '#lib/server/db';
-import { tickets, users } from '#lib/server/db/schema';
+import { events as eventsTable, tickets } from '#lib/server/db/schema';
 import entries from '#lib/server/db/schema/entry';
 import { error, redirect } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
@@ -9,10 +9,14 @@ import { fail, message, superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 import type { Actions, PageServerLoad } from './$types';
 import { createBackendLogger } from '#lib/server/logger';
-import { activeTicket } from '#lib/server/tickets';
+import { REVOKED_TICKET_READD_ERROR } from '#lib/server/tickets';
+import { decideSubmissionTicket } from '#lib/server/tickets/submissionTicket';
+import { isSubmissionOpen, submissionWindowOpen } from '#lib/server/events/submissionWindow';
 import { isAuthenticated, isEmailVerified } from '../../utils';
 
 const logger = createBackendLogger('entries/create');
+
+class RevokedTicketError extends Error {}
 
 export const load = (async ({ locals }) => {
 	if (!isAuthenticated(locals) || locals.user == null) {
@@ -30,56 +34,41 @@ export const load = (async ({ locals }) => {
 	const form = await superValidate(zod4(createEntrySchema));
 	const now = new Date();
 
-	const userData = await db.query.users.findFirst({
-		where: eq(users.id, locals.user.id),
-		with: {
-			tickets: {
-				where: activeTicket,
-				with: {
-					event: {
-						with: { eventCategories: { with: { category: true, rules: true } }, rules: true }
-					}
-				}
-			},
-			entries: true
-		}
+	const userId = locals.user.id;
+	const [openEvents, userTickets, userEntries] = await Promise.all([
+		db.query.events.findMany({
+			where: submissionWindowOpen(now),
+			with: { eventCategories: { with: { category: true, rules: true } }, rules: true }
+		}),
+		db.query.tickets.findMany({ where: eq(tickets.userId, userId) }),
+		db.query.entries.findMany({ where: eq(entries.userId, userId) })
+	]);
+
+	const submittableEvents = openEvents.filter((event) => {
+		const decision = decideSubmissionTicket({
+			ticketRequired: event.ticketRequired,
+			existingTicket: userTickets.find((t) => t.eventId === event.id)
+		});
+		return decision.kind === 'use_existing' || decision.kind === 'issue';
 	});
 
-	if (!userData) {
-		logger.error('User data not found for authenticated user', { userId: locals.user.id });
-		throw redirect(StatusCodes.TEMPORARY_REDIRECT, '/login?redirect=/entries/create');
-	}
-
-	const userTickets =
-		userData?.tickets.filter(
-			(ticket) =>
-				ticket.event &&
-				ticket.event.submissionsOpenAt <= now &&
-				ticket.event.submissionsCloseAt > now
-		) || [];
-
-	const events = userTickets.map((ticket) => {
-		const mappedCategories = ticket.event?.eventCategories.map((ce) => ({
+	const events = submittableEvents.map((event) => {
+		const mappedCategories = event.eventCategories.map((ce) => ({
 			...ce.category,
 			rules: ce.rules.map((r) => r.text),
-			isDisabled: userData?.entries.some((s) => {
-				const currentEvent = s.eventId === ticket.event?.id;
-				const currentCategory = s.categoryId === ce.category.id;
-				return currentEvent && currentCategory;
-			})
+			isDisabled: userEntries.some((s) => s.eventId === event.id && s.categoryId === ce.category.id)
 		}));
 
 		return {
 			categories: mappedCategories,
-			description: ticket.event?.description,
-			eventId: ticket.event?.id,
-			name: ticket.event?.name,
-			submissionsCloseAt: ticket.event?.submissionsCloseAt,
-			submissionsOpenAt: ticket.event?.submissionsOpenAt,
-			// ticketId: ticket.id,
-			votingCloseAt: ticket.event?.votingCloseAt,
-			votingOpenAt: ticket.event?.votingOpenAt,
-			rules: ticket.event?.rules.map((r) => r.text)
+			description: event.description,
+			eventId: event.id,
+			name: event.name,
+			submissionsCloseAt: event.submissionsCloseAt,
+			submissionsOpenAt: event.submissionsOpenAt,
+			votingCloseAt: event.votingCloseAt,
+			votingOpenAt: event.votingOpenAt,
+			rules: event.rules.map((r) => r.text)
 		};
 	});
 
@@ -117,31 +106,37 @@ export const actions = {
 			return fail(StatusCodes.BAD_REQUEST, { form });
 		}
 
-		const userData = await db.query.users.findFirst({
-			where: eq(users.id, user.id),
-			with: {
-				tickets: {
-					where: and(eq(tickets.eventId, form.data.eventId), activeTicket),
-					with: {
-						event: {
-							with: { eventCategories: { with: { category: true } } }
-						}
-					}
-				},
-				entries: {
-					where: and(
-						eq(entries.userId, user.id),
-						eq(entries.eventId, form.data.eventId),
-						eq(entries.categoryId, form.data.categoryId)
-					)
-				}
-			}
+		const event = await db.query.events.findFirst({
+			where: eq(eventsTable.id, form.data.eventId),
+			with: { eventCategories: { with: { category: true } } }
+		});
+		const existingTicket = await db.query.tickets.findFirst({
+			where: and(eq(tickets.userId, user.id), eq(tickets.eventId, form.data.eventId))
 		});
 
-		const [ticket] = userData?.tickets ?? [];
-		if (ticket == null) {
+		const now = new Date();
+		if (event == null || !isSubmissionOpen(event, now)) {
+			logger.warn('Submission attempt outside submission window', {
+				userId: user.id,
+				eventId: form.data.eventId
+			});
+			return error(StatusCodes.FORBIDDEN, { message: 'Submissions are not open for this event' });
+		}
+
+		const decision = decideSubmissionTicket({
+			ticketRequired: event.ticketRequired,
+			existingTicket
+		});
+		if (decision.kind === 'reject_revoked') {
+			logger.warn('Submission attempt with revoked ticket', {
+				userId: user.id,
+				eventId: form.data.eventId
+			});
+			return error(StatusCodes.FORBIDDEN, { message: REVOKED_TICKET_READD_ERROR });
+		}
+		if (decision.kind === 'reject_missing') {
 			logger.warn('Submission attempt without valid ticket', {
-				userId: locals.user.id,
+				userId: user.id,
 				eventId: form.data.eventId
 			});
 			return error(StatusCodes.FORBIDDEN, {
@@ -149,8 +144,14 @@ export const actions = {
 			});
 		}
 
-		const alreadySubmitted = userData?.entries != null && userData?.entries.length > 0;
-		if (alreadySubmitted) {
+		const existingEntry = await db.query.entries.findFirst({
+			where: and(
+				eq(entries.userId, user.id),
+				eq(entries.eventId, form.data.eventId),
+				eq(entries.categoryId, form.data.categoryId)
+			)
+		});
+		if (existingEntry != null) {
 			logger.warn('Duplicate submission attempt', {
 				userId: locals.user.id,
 				eventId: form.data.eventId,
@@ -159,7 +160,7 @@ export const actions = {
 			return error(StatusCodes.FORBIDDEN, { message: 'User already submitted to this category' });
 		}
 
-		const category = ticket.event?.eventCategories.find(
+		const category = event.eventCategories.find(
 			(ce) => ce.category.id === form.data.categoryId
 		)?.category;
 		if (category == null) {
@@ -170,20 +171,50 @@ export const actions = {
 
 		let id: string | undefined;
 		try {
-			const [result] = await db
-				.insert(entries)
-				.values({
-					...form.data,
-					userId: user.id,
-					ticketId: ticket.id,
-					status: 'pending',
-					mediaId: form.data.mediaId,
-					thumbnailId: form.data.thumbnailId,
-					previewId: form.data.previewId,
-					proofId: form.data.proofId,
-					license: form.data.license
-				})
-				.returning();
+			const result = await db.transaction(async (tx) => {
+				let ticketId: string;
+				if (decision.kind === 'issue') {
+					const [issued] = await tx
+						.insert(tickets)
+						.values({ userId: user.id, eventId: form.data.eventId })
+						.onConflictDoNothing({ target: [tickets.userId, tickets.eventId] })
+						.returning({ id: tickets.id });
+					if (issued != null) {
+						ticketId = issued.id;
+						logger.info('Issued ticket on first submission', {
+							userId: user.id,
+							eventId: form.data.eventId
+						});
+					} else {
+						const concurrentTicket = await tx.query.tickets.findFirst({
+							where: and(eq(tickets.userId, user.id), eq(tickets.eventId, form.data.eventId))
+						});
+						const retried = decideSubmissionTicket({
+							ticketRequired: event.ticketRequired,
+							existingTicket: concurrentTicket
+						});
+						if (retried.kind !== 'use_existing') throw new RevokedTicketError();
+						ticketId = retried.ticketId;
+					}
+				} else {
+					ticketId = decision.ticketId;
+				}
+				const [inserted] = await tx
+					.insert(entries)
+					.values({
+						...form.data,
+						userId: user.id,
+						ticketId,
+						status: 'pending',
+						mediaId: form.data.mediaId,
+						thumbnailId: form.data.thumbnailId,
+						previewId: form.data.previewId,
+						proofId: form.data.proofId,
+						license: form.data.license
+					})
+					.returning();
+				return inserted;
+			});
 			id = result?.id;
 			logger.info('Entry created successfully', {
 				userId: locals.user.id,
@@ -192,6 +223,9 @@ export const actions = {
 				categoryId: form.data.categoryId
 			});
 		} catch (err) {
+			if (err instanceof RevokedTicketError) {
+				return error(StatusCodes.FORBIDDEN, { message: REVOKED_TICKET_READD_ERROR });
+			}
 			logger.error('Failed to create entry', {
 				userId: locals.user.id,
 				error: err,

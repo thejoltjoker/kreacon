@@ -139,6 +139,15 @@
 	"you_must_be_logged_in_to_share_your_reaction": "You must be logged in to share your reaction.",
 	"ticket_revoked": "Ticket revoked",
 	"your_ticket_for_this_event_was_revoked": "Your Ticket for this Event was revoked",
+	"remove": "Remove",
+	"add_rule": "Add Rule",
+	"select_a_category": "Select a category",
+	"remove_category": "Remove Category",
+	"are_you_sure_you_want_to_remove_this_category_from_the_event": "Are you sure you want to remove this Category from the Event?",
+	"its_rules_and_any_prizes_will_also_be_removed": "Its Rules and any Prizes will also be removed.",
+	"its_rules_will_also_be_removed": "Its Rules will also be removed.",
+	"removal_is_blocked_because_this_event_has_started": "Removal is blocked because this Event has Started.",
+	"removal_is_blocked_because_this_category_has_entries": "Removal is blocked because this Category has Entries.",
 	"hero": {
 		"title": "Show off your creative skills",
 		"description": "Join our creative competition and showcase your talent. Let your imagination run wild and stand a chance to win exciting prizes."
@@ -152,5 +161,10 @@
 	"results_are_published": "Results are published",
 	"results_are_not_published": "Results are not published",
 	"back_to_events": "Back to events",
-	"no_votes_yet": "No Votes yet"
+	"no_votes_yet": "No Votes yet",
+	"no_ticket_needed": "No ticket needed",
+	"no_ticket_needed_for": "No ticket needed for",
+	"just_submit_an_entry": "Just submit an entry.",
+	"ticket_required": "Ticket required",
+	"when_off_any_signed_in_user_can_submit_entries_without_a_ticket": "When off, any signed-in user can submit Entries without a Ticket."
 }

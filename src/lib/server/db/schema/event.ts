@@ -1,5 +1,5 @@
 import { type InferInsertModel, type InferSelectModel, relations, sql } from 'drizzle-orm';
-import { pgTable, serial, timestamp, varchar, index } from 'drizzle-orm/pg-core';
+import { boolean, pgTable, serial, timestamp, varchar, index } from 'drizzle-orm/pg-core';
 import eventCategories from './eventCategory';
 import rules from './rule';
 import { timestamps } from './shared';
@@ -17,6 +17,7 @@ export const events = pgTable(
 		slug: varchar({ length: 255 }).notNull().unique(),
 		submissionsCloseAt: timestamp('submissions_close_at', { mode: 'date' }).notNull(),
 		submissionsOpenAt: timestamp('submissions_open_at', { mode: 'date' }).notNull(),
+		ticketRequired: boolean('ticket_required').notNull().default(true),
 		tagline: varchar({ length: 255 }).notNull(),
 		votingCloseAt: timestamp('voting_close_at', { mode: 'date' }).notNull(),
 		votingOpenAt: timestamp('voting_open_at', { mode: 'date' }).notNull(),

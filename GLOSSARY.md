@@ -10,8 +10,16 @@ Kreacon is the platform for running creative competitions as timed **Events**. A
 A dated creative contest with a window for submitting **Entries** and a window for **Votes**.
 _Avoid_: competition, party, showcase, LAN party, demoparty
 
+**Slug**:
+The stable public URL key for an **Event** or **Category**. Set when the thing is created; renaming does not change it.
+_Avoid_: path, URL segment, handle, permalink
+
+**Started**:
+An **Event** whose submissions window has opened (`submissionsOpenAt` has passed).
+_Avoid_: live, ongoing, in progress
+
 **Duplicate**:
-An **Admin** starting a new **Event** from an existing one. It carries over the name (with a `(copy)` suffix), tagline, description, **Rules** and **Categories** with their **Rules**. It does not carry over the dates, or anything a **User** produced (**Entries**, **Votes**, **Reactions**, **Tickets**) or **Prizes**.
+An **Admin** starting a new **Event** from an existing one. It carries over the name (with a `(copy)` suffix), tagline, description, **Ticket required**, **Rules** and **Categories** with their **Rules**. It does not carry over the dates, or anything a **User** produced (**Entries**, **Votes**, **Reactions**, **Tickets**) or **Prizes**.
 _Avoid_: clone, create from
 
 **Category**:
@@ -25,6 +33,10 @@ _Avoid_: submission, work, creation
 **Ticket**:
 Proof that a **User** may submit an **Entry** in an **Event**. An **Admin** can **Revoke** it, after which the **User** is treated as having no **Ticket** for that **Event** and cannot add one again, until an **Admin** restores it.
 _Avoid_: booking, purchase, attendee pass, booking number
+
+**Ticket required**:
+Whether a **User** must bring a **Ticket** before submitting an **Entry** in an **Event**. On by default. When off, Kreacon issues the **User** a **Ticket** itself when they submit their first **Entry** in that **Event**.
+_Avoid_: free event, open event, ticketless, free for all
 
 **Revoke**:
 An **Admin** withdrawing a **User**'s **Ticket** for an **Event**. The **Ticket** is kept, and an **Admin** can restore it. While revoked, the **User** cannot submit **Entries** in that **Event** and their existing **Entries** there are hidden from everyone but them.
@@ -73,8 +85,24 @@ _Avoid_: archive, source files
 ### Feedback
 
 **Vote**:
-A **User**'s ranking signal on one **Entry**. A **User** does not **Vote** on their own **Entry**.
+A **User**'s endorsement of one **Entry**. A **User** does not **Vote** on their own **Entry**. **Entries** are ranked by how many **Votes** they have.
 _Avoid_: rate, rating
+
+**Ranking**:
+The order of **Entries** by audience support: most **Votes** first, then most **Votes** plus **Reactions**. **Entries** still level after both share a rank. Made per **Category**, and once across the whole **Event** for the **Audience Favorite**.
+_Avoid_: leaderboard, score
+
+**Results**:
+The **Ranking** of an **Event**'s **Entries** by **Category**, plus its **Audience Favorite**, once an **Admin** has **Published** it. Audience-based only: a **Prize** awarded by a jury is separate.
+_Avoid_: winners, leaderboard, scoreboard
+
+**Publish**:
+An **Admin** making the **Results** of an **Event** visible to everyone. Possible only once voting has closed, and an **Admin** can undo it. Until then, **Vote** counts, ranks and winner marks are hidden from everyone but **Admins**.
+_Avoid_: release, reveal, announce
+
+**Audience Favorite**:
+The **Entry** with the top overall **Ranking** in an **Event**, across all **Categories**.
+_Avoid_: grand prize, overall winner
 
 **Reaction**:
 An emoji a **User** places on an **Entry**.

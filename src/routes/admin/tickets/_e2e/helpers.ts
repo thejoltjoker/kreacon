@@ -12,9 +12,32 @@ export async function openTicketRowMenu(page: Page, username: string) {
 	return row;
 }
 
+async function ticketRowsMatchEvent(page: Page, eventName: string) {
+	const rows = page.locator('.entity-list li');
+	const count = await rows.count();
+	if (count === 0) return false;
+	const texts = await rows.allInnerTexts();
+	return texts.every((text) => text.includes(eventName));
+}
+
 export async function filterByEvent(page: Page, eventName: string) {
+	if (
+		/[?&]event=\d+/.test(new URL(page.url()).search) &&
+		(await ticketRowsMatchEvent(page, eventName))
+	) {
+		return;
+	}
+
+	const clearFilter = page.getByRole('button', { name: 'Clear event filter' });
+	if (await clearFilter.isVisible()) {
+		await clearFilter.click();
+		await expect(page).not.toHaveURL(/[?&]event=/);
+	}
+
 	await page.getByLabel('Filter by event').click();
 	await optionLocator(page, eventName).click();
+	await expect(page).toHaveURL(/[?&]event=\d+/);
+	await expect.poll(() => ticketRowsMatchEvent(page, eventName)).toBe(true);
 }
 
 export async function filterByStatus(page: Page, statusLabel: string) {

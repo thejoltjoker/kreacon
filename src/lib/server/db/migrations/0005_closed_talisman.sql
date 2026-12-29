@@ -1,0 +1,1 @@
+ALTER TABLE "event" ADD COLUMN "ticket_required" boolean DEFAULT true NOT NULL;
