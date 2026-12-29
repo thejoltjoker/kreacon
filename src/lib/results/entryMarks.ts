@@ -3,8 +3,8 @@ import type { EventRanking } from './rankEntries';
 export type EventResults = { eventName: string; ranking: EventRanking };
 
 export type EntryMarks = {
-	rankOne?: { categoryName: string; eventName: string };
-	audienceFavorite?: { eventName: string };
+	rankOne?: { categoryName: string; eventName?: string };
+	audienceFavorite?: { eventName?: string };
 };
 
 export type MarkableEntry = {

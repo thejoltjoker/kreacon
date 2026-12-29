@@ -10,14 +10,16 @@
 
 	let { marks }: Props = $props();
 
+	const atEvent = (eventName?: string) => (eventName ? ` @ ${eventName}` : '');
+
 	let rankOneLabel = $derived(
 		marks.rankOne
-			? `${$t('#1 in')} ${marks.rankOne.categoryName} @ ${marks.rankOne.eventName}`
+			? `${$t('#1 in')} ${marks.rankOne.categoryName}${atEvent(marks.rankOne.eventName)}`
 			: undefined
 	);
 	let favoriteLabel = $derived(
 		marks.audienceFavorite
-			? `${$t('Audience Favorite')} @ ${marks.audienceFavorite.eventName}`
+			? `${$t('Audience Favorite')}${atEvent(marks.audienceFavorite.eventName)}`
 			: undefined
 	);
 

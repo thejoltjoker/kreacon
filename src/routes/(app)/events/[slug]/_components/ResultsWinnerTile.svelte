@@ -1,8 +1,6 @@
 <script lang="ts">
 	import type { ResultEntry } from '#lib/results/presentResults';
 	import EntryGridItemBody from '../../../_components/EntryGridItemBody.svelte';
-	import { StarIcon } from '@lucide/svelte';
-	import { t } from '#lib/i18n';
 
 	interface Props {
 		entry: ResultEntry;
@@ -29,16 +27,6 @@
 			user: { username: entry.user.username, avatar: { url: entry.user.avatarUrl } },
 			category: { name: entry.categoryName }
 		}}
-	>
-		{#snippet badge()}
-			{#if favorite}
-				<div
-					class="right-sm top-sm px-sm py-3xs gap-3xs absolute flex items-center rounded-full bg-black/75 text-sm font-bold backdrop-blur"
-				>
-					<StarIcon class="size-4 fill-current" aria-hidden="true" />
-					<span class="sr-only">{$t('Audience Favorite')}</span>
-				</div>
-			{/if}
-		{/snippet}
-	</EntryGridItemBody>
+		marks={favorite ? { audienceFavorite: {} } : { rankOne: { categoryName: entry.categoryName } }}
+	/>
 </div>
