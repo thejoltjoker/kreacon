@@ -58,6 +58,7 @@ const sunsetEntryFixture: Entry = {
 	thumbnailId: null,
 	previewId: entryPreviewFixture.id,
 	proofId: null,
+	recordingId: null,
 	...timestamps
 };
 
@@ -116,6 +117,7 @@ type EntryDetailFixture = Pick<
 		resultsPublishedAt: Date | null;
 	};
 	preview: Pick<SelectFile, 'url'>;
+	recording: Pick<SelectFile, 'url'> | null;
 	user: DetailUser;
 	reactions: (Pick<SelectReaction, 'userId' | 'value' | 'createdAt'> & { user: DetailUser })[];
 	votes: Vote[];
@@ -141,6 +143,7 @@ export const entryDetailFixture: EntryDetailFixture = {
 		resultsPublishedAt: null
 	},
 	preview: { url: entryPreviewFixture.url },
+	recording: null,
 	user: entryAuthorFixture,
 	reactions: entryReactionFixtures,
 	votes: []

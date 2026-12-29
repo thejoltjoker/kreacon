@@ -1,0 +1,1 @@
+ALTER TABLE "entry" ADD COLUMN "recording_id" uuid;

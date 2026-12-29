@@ -52,6 +52,7 @@
 		behavior?: 'standard' | 'managed' | 'auto';
 		debug?: boolean;
 		customUploadUrl?: string;
+		validate?: (file: File) => Promise<string | null>;
 		/**
 		 * Optional SuperForm instance. If not provided, will attempt to get from GenericForm context
 		 * Must be provided if used outside of GenericForm
@@ -85,6 +86,7 @@
 		maxFileSize = Number(PUBLIC_MAX_UPLOAD_SIZE) || 10 * 1024 * 1024,
 		debug = false,
 		customUploadUrl,
+		validate,
 		...props
 	}: FileFieldProps = $props();
 
@@ -189,6 +191,12 @@
 					}
 				});
 				validationError = error;
+				return false;
+			}
+
+			const customError = await validate?.(file);
+			if (customError != null) {
+				validationError = customError;
 				return false;
 			}
 

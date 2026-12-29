@@ -13,6 +13,7 @@ import { REVOKED_TICKET_READD_ERROR } from '#lib/server/tickets';
 import { decideSubmissionTicket } from '#lib/server/tickets/submissionTicket';
 import { isSubmissionOpen, submissionWindowOpen } from '#lib/server/events/submissionWindow';
 import { isAuthenticated, isEmailVerified } from '../../utils';
+import { assertValidRecording } from '#lib/server/entries/validateRecording';
 
 const logger = createBackendLogger('entries/create');
 
@@ -167,6 +168,8 @@ export const actions = {
 			return error(StatusCodes.BAD_REQUEST, { message: 'Category not available for this event' });
 		}
 
+		await assertValidRecording(form.data.recordingId, category.mediaType);
+
 		// TODO Get checksum from blob storage
 
 		let id: string | undefined;
@@ -210,6 +213,7 @@ export const actions = {
 						thumbnailId: form.data.thumbnailId,
 						previewId: form.data.previewId,
 						proofId: form.data.proofId,
+						recordingId: form.data.recordingId,
 						license: form.data.license
 					})
 					.returning();

@@ -1,5 +1,13 @@
 import { db } from '#lib/server/db';
-import { events, tickets, users } from '#lib/server/db/schema';
+import {
+	categories,
+	entries,
+	eventCategories,
+	events,
+	files,
+	tickets,
+	users
+} from '#lib/server/db/schema';
 import { hashPassword } from '#lib/server/utils';
 import { expect, test, type APIResponse, type Page } from '@playwright/test';
 import { eq } from 'drizzle-orm';
@@ -142,4 +150,130 @@ test('Event with Ticket required still blocks a User without a Ticket', async ({
 	});
 	expect(response.status()).toBe(StatusCodes.FORBIDDEN);
 	expect(await response.text()).toContain(NO_TICKET_MESSAGE);
+});
+
+test('User submits an archive Entry with a Recording and sees it on the Entry page', async ({
+	page
+}) => {
+	test.setTimeout(60_000);
+	const openFloorId = await eventIdByName('Open Floor');
+	const [category] = await db
+		.insert(categories)
+		.values({
+			name: 'E2E Recording Archive',
+			slug: 'e2e-recording-archive',
+			mediaType: 'archive',
+			description: 'Archive Category for the Recording e2e'
+		})
+		.returning();
+	const [imageCategory] = await db
+		.insert(categories)
+		.values({
+			name: 'E2E Recording Image',
+			slug: 'e2e-recording-image',
+			mediaType: 'image',
+			description: 'Image Category for the Recording e2e'
+		})
+		.returning();
+	await db.insert(eventCategories).values([
+		{ eventId: openFloorId, categoryId: category.id },
+		{ eventId: openFloorId, categoryId: imageCategory.id }
+	]);
+	const [recording] = await db
+		.insert(files)
+		.values({
+			type: 'video/mp4',
+			name: 'recording.mp4',
+			url: 'http://localhost/recording.mp4',
+			size: 1024
+		})
+		.returning();
+	const [media] = await db
+		.insert(files)
+		.values({
+			type: 'application/zip',
+			name: 'entry.zip',
+			url: 'http://localhost/entry.zip',
+			size: 1024
+		})
+		.returning();
+	const [preview] = await db
+		.insert(files)
+		.values({
+			type: 'image/png',
+			name: 'preview.png',
+			url: 'http://localhost/preview.png',
+			size: 1024
+		})
+		.returning();
+	const [badRecording] = await db
+		.insert(files)
+		.values({ type: 'video/mpeg', name: 'bad.mpg', url: 'http://localhost/bad.mpg', size: 1024 })
+		.returning();
+
+	try {
+		await loginAs(page, NEWCOMER_EMAIL);
+
+		const rejected = await page.request.post('/entries/create', {
+			headers: { origin: new URL(page.url()).origin, accept: 'application/json' },
+			form: {
+				eventId: String(openFloorId),
+				categoryId: String(category.id),
+				title: 'Bad recording',
+				mediaId: crypto.randomUUID(),
+				previewId: crypto.randomUUID(),
+				recordingId: badRecording.id,
+				license: 'cc0'
+			},
+			maxRedirects: 0
+		});
+		expect(rejected.status()).toBe(StatusCodes.BAD_REQUEST);
+
+		const wrongCategory = await page.request.post('/entries/create', {
+			headers: { origin: new URL(page.url()).origin, accept: 'application/json' },
+			form: {
+				eventId: String(openFloorId),
+				categoryId: String(imageCategory.id),
+				title: 'Recording in an image Category',
+				mediaId: crypto.randomUUID(),
+				previewId: crypto.randomUUID(),
+				recordingId: recording.id,
+				license: 'cc0'
+			},
+			maxRedirects: 0
+		});
+		expect(wrongCategory.status()).toBe(StatusCodes.BAD_REQUEST);
+
+		const response = await page.request.post('/entries/create', {
+			headers: { origin: new URL(page.url()).origin, accept: 'application/json' },
+			form: {
+				eventId: String(openFloorId),
+				categoryId: String(category.id),
+				title: 'Archive with a Recording',
+				mediaId: media.id,
+				previewId: preview.id,
+				recordingId: recording.id,
+				license: 'cc0'
+			},
+			maxRedirects: 0
+		});
+		await expectRedirectToEntry(response);
+		const { location } = (await response.json()) as { location: string };
+
+		await page.goto(location);
+		await expect(page.locator('#entry-recording video')).toHaveAttribute(
+			'src',
+			'http://localhost/recording.mp4'
+		);
+	} finally {
+		for (const { id } of [category, imageCategory]) {
+			await db.delete(entries).where(eq(entries.categoryId, id));
+			await db.delete(eventCategories).where(eq(eventCategories.categoryId, id));
+			await db.delete(categories).where(eq(categories.id, id));
+		}
+		for (const { id } of [recording, media, preview]) {
+			await db.delete(files).where(eq(files.id, id));
+		}
+		await db.delete(files).where(eq(files.id, badRecording.id));
+	}
 });

@@ -34,6 +34,7 @@ export const entries = pgTable(
 		thumbnailId: uuid('thumbnail_id'), // Stale for now
 		previewId: uuid('preview_id').notNull(),
 		proofId: uuid('proof_id'),
+		recordingId: uuid('recording_id'),
 		...timestamps
 	},
 	(table) => ({
@@ -77,6 +78,10 @@ export const entriesRelations = relations(entries, ({ one, many }) => ({
 	}),
 	proof: one(files, {
 		fields: [entries.proofId],
+		references: [files.id]
+	}),
+	recording: one(files, {
+		fields: [entries.recordingId],
 		references: [files.id]
 	})
 }));
