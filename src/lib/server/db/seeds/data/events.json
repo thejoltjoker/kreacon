@@ -158,8 +158,8 @@
 		"votingCloseAt": "2033-12-30T23:59:59Z",
 		"rules": [{ "text": "Be kind." }],
 		"categories": [
-			{ "name": "Archeological Photography", "rules": [] },
-			{ "name": "Prehistoric Sounds", "rules": [] }
+			{ "name": "Archeological Photography", "rules": [], "prizes": [] },
+			{ "name": "Prehistoric Sounds", "rules": [], "prizes": [] }
 		],
 		"tickets": [{ "username": "barney_rubble", "status": "revoked", "revokedBy": "john_doe" }]
 	},

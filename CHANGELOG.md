@@ -98,6 +98,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [#236](https://github.com/thejoltjoker/kreacon/pull/236)
 - Storybook for developing and documenting components, with fixtures and stories
   [#265](https://github.com/thejoltjoker/kreacon/pull/265)
+- Events can turn off Ticket required, so any signed-in user can submit without a Ticket
+  [#323](https://github.com/thejoltjoker/kreacon/pull/323)
 
 ### Changed
 
@@ -180,6 +182,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Removed the abundance of seed data to shorten time for testing
   [#80](https://github.com/thejoltjoker/kreacon/pull/80)
+- Sign-up no longer issues a Beacon 2026 Ticket
+  [#323](https://github.com/thejoltjoker/kreacon/pull/323)
 
 ### Fixed
 
