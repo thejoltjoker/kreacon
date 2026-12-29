@@ -17,28 +17,38 @@ function categoryJumpKey(categoryNumber: number) {
 	return `Shift+Right x${categoryNumber - 20} from Category 20`;
 }
 
+type EntryRole = Extract<SpineClip['role'], { type: 'entry' }>;
+type CategoryRole = Extract<SpineClip['role'], { type: 'category' }>;
+
+const FIXED_LABELS: Partial<Record<SpineClip['role']['type'], string>> = {
+	'pre-show': 'Pre-show (held until Start)',
+	title: 'Kreacon title',
+	'hand-end': 'Hand-operated end',
+	outro: 'Outro (held)'
+};
+
+function describeCategory(role: CategoryRole) {
+	return `Category: ${role.name}${role.repeat ? ' (repeat)' : ''}`;
+}
+
+function describeEntry(role: EntryRole, entryNumber: number) {
+	const live = role.live ? '  LIVE' : '';
+	return `${String(entryNumber).padStart(3)}. ${role.title} by ${role.author} (${role.categoryName} ${role.n}/${role.total}, ${role.entryId})${live}`;
+}
+
+function roleText(role: SpineClip['role'], entryNumber: number): string | null {
+	if (role.type === 'category') return describeCategory(role);
+	if (role.type !== 'entry') return FIXED_LABELS[role.type] ?? null;
+	if (role.part === 'card' && !role.live) return null;
+	return describeEntry(role, entryNumber);
+}
+
 function describeClip(clip: SpineClip, entryNumber: number): string | null {
+	const text = roleText(clip.role, entryNumber);
+	if (text == null) return null;
 	const when = formatTimecode(clip.startFrame);
 	const length = formatDuration(clip.durationFrames);
-	const { role } = clip;
-	const row = (text: string) => `${when}  ${length}  ${text}`;
-	switch (role.type) {
-		case 'pre-show':
-			return row('Pre-show (held until Start)');
-		case 'title':
-			return row('Kreacon title');
-		case 'category':
-			return row(`Category: ${role.name}${role.repeat ? ' (repeat)' : ''}`);
-		case 'hand-end':
-			return row('Hand-operated end');
-		case 'outro':
-			return row('Outro (held)');
-		case 'entry':
-			if (role.part === 'card' && !role.live) return null;
-			return row(
-				`${String(entryNumber).padStart(3)}. ${role.title} by ${role.author} (${role.categoryName} ${role.n}/${role.total}, ${role.entryId})${role.live ? '  LIVE' : ''}`
-			);
-	}
+	return `${when}  ${length}  ${text}`;
 }
 
 export function writeRunSheet(layout: ExportLayout): string {
