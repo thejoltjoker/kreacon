@@ -22,7 +22,7 @@
 	);
 </script>
 
-<div class="left-sm top-sm gap-xs pointer-events-auto absolute z-30 flex">
+<div class="right-sm top-sm gap-xs pointer-events-auto absolute z-30 flex flex-col">
 	{#if rankOneLabel}
 		<Tooltip triggerProps={{ 'aria-label': rankOneLabel, class: 'rounded-full' }}>
 			{#snippet trigger()}
