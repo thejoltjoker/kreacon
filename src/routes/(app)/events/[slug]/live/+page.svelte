@@ -84,7 +84,7 @@
 
 <svelte:head><title>{data.event.name}</title></svelte:head>
 
-<main class="px-sm w-full max-w-md">
+<main class="px-sm w-full max-w-[28rem]">
 	<CompanionView
 		eventName={data.event.name}
 		{status}
