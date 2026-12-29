@@ -12,6 +12,7 @@ type EventForDuplicateForm = {
 	tagline: string;
 	description: string;
 	ticketRequired: boolean;
+	venueNetwork: string[];
 	rules: { text: string }[];
 	eventCategories: EventCategoryWithRules[];
 };
@@ -31,6 +32,7 @@ export function getDefaultCreateEventInitialValues(): CreateEventSchema {
 		tagline: '',
 		description: '',
 		ticketRequired: true,
+		venueNetwork: [],
 		...getDefaultCreateEventDateValues(),
 		categories: [],
 		rules: []
@@ -46,6 +48,7 @@ export function mapEventToDuplicateCreateEventSchema(
 		tagline: event.tagline,
 		description: event.description,
 		ticketRequired: event.ticketRequired,
+		venueNetwork: [...event.venueNetwork],
 		...getDefaultCreateEventDateValues(),
 		rules: mapRulesToLockedFormRules(event.rules),
 		categories: event.eventCategories
