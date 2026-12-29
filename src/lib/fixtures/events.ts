@@ -19,6 +19,7 @@ export const eventFixture: SelectEvent = {
 	submissionsCloseAt: daysFromNow(10),
 	votingOpenAt: daysFromNow(11),
 	votingCloseAt: daysFromNow(20),
+	ticketRequired: true,
 	...timestamps
 };
 

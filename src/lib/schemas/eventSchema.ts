@@ -5,6 +5,7 @@ export const createEventSchema = z
 		description: z.string().min(1, { message: 'Description is required' }),
 		tagline: z.string().min(1, { message: 'Tagline is required' }),
 		name: z.string().min(1, { message: 'Name is required' }),
+		ticketRequired: z.boolean().default(true),
 		submissionsOpenAt: z.coerce.date(),
 		submissionsCloseAt: z.coerce.date(),
 		votingOpenAt: z.coerce.date(),

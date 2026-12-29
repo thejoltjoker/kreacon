@@ -13,6 +13,7 @@ export const load = (async ({ params }) => {
 			columns: {
 				id: true,
 				name: true,
+				ticketRequired: true,
 				tagline: true,
 				description: true,
 				votingOpenAt: true,
