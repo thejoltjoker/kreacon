@@ -2,7 +2,7 @@
 	import 'media-chrome';
 	interface VideoPlayerProps {
 		src: string;
-		poster: string;
+		poster?: string;
 	}
 	let { src, poster }: VideoPlayerProps = $props();
 </script>

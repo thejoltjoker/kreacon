@@ -55,6 +55,13 @@ export async function loadVisibleEntryDetail(opts: {
 			columns: { status: true }
 		});
 
+		const viewerTicket = opts.viewerId
+			? await tx.query.tickets.findFirst({
+					where: and(eq(tickets.userId, opts.viewerId), eq(tickets.eventId, entry.eventId)),
+					columns: { status: true }
+				})
+			: undefined;
+
 		const [{ voteCount }] = await tx
 			.select({ voteCount: count() })
 			.from(votes)
@@ -67,6 +74,6 @@ export async function loadVisibleEntryDetail(opts: {
 
 		opts.logger.info(`Incremented view count for entry ID: ${opts.id}`);
 
-		return { entry, ownerTicket, voteCount };
+		return { entry, ownerTicket, viewerTicket, voteCount };
 	});
 }

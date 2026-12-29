@@ -1,5 +1,5 @@
 {
-	"id": "269cbf9e-aa1a-47f7-93a3-e19b5096a756",
+	"id": "f31c2e8d-62f1-471c-aaa2-ab29b111993d",
 	"prevId": "a961cf4d-71a3-41cf-8c15-3ff5cded1726",
 	"version": "7",
 	"dialect": "postgresql",
@@ -212,7 +212,7 @@
 					"name": "preview_id",
 					"type": "uuid",
 					"primaryKey": false,
-					"notNull": true
+					"notNull": false
 				},
 				"proof_id": {
 					"name": "proof_id",
@@ -817,13 +817,6 @@
 					"primaryKey": false,
 					"notNull": true,
 					"default": "'active'"
-				},
-				"origin": {
-					"name": "origin",
-					"type": "ticket_origin",
-					"typeSchema": "public",
-					"primaryKey": false,
-					"notNull": true
 				},
 				"revoked_at": {
 					"name": "revoked_at",

@@ -4,6 +4,8 @@
 	import { createPublicUrl } from '#lib/utils';
 	import QRCode from 'qrcode';
 	import { cn } from '#lib/utils';
+	import { previewUrlOrStandIn } from '#lib/entries/preview';
+	import { getMediaTypeForMime } from '#lib/helpers/mediaTypes';
 
 	let { data }: PageProps = $props();
 	let entry = $derived(data.entry);
@@ -77,7 +79,11 @@
 					'h-full w-full object-cover opacity-25',
 					entry?.category?.name?.toLowerCase().includes('oldschool graphics') && 'render-pixelated'
 				)}
-				src={`${data.entry?.media?.url}`}
+				src={data.entry?.media && getMediaTypeForMime(data.entry.media.type) !== 'audio'
+					? data.entry.media.url
+					: data.entry
+						? previewUrlOrStandIn(data.entry)
+						: undefined}
 				alt={data.entry?.title}
 			/>
 		</div>

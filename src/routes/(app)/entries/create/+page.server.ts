@@ -1,3 +1,5 @@
+import type { MediaType } from '#lib/types/mediaTypes';
+import { isPreviewMissing } from '#lib/entries/preview';
 import { createEntrySchema } from '#lib/schemas/entry';
 import db from '#lib/server/db';
 import { events as eventsTable, tickets } from '#lib/server/db/schema';
@@ -17,6 +19,15 @@ import { isAuthenticated, isEmailVerified } from '../../utils';
 const logger = createBackendLogger('entries/create');
 
 class RevokedTicketError extends Error {}
+
+function categoryRejection(
+	category: { mediaType: MediaType } | undefined,
+	previewId: string | undefined
+): string | null {
+	if (category == null) return 'Category not available for this event';
+	if (isPreviewMissing(previewId, category.mediaType)) return 'A Preview is required';
+	return null;
+}
 
 export const load = (async ({ locals }) => {
 	if (!isAuthenticated(locals) || locals.user == null) {
@@ -163,8 +174,9 @@ export const actions = {
 		const category = event.eventCategories.find(
 			(ce) => ce.category.id === form.data.categoryId
 		)?.category;
-		if (category == null) {
-			return error(StatusCodes.BAD_REQUEST, { message: 'Category not available for this event' });
+		const categoryError = categoryRejection(category, form.data.previewId);
+		if (categoryError != null) {
+			return error(StatusCodes.BAD_REQUEST, { message: categoryError });
 		}
 
 		// TODO Get checksum from blob storage

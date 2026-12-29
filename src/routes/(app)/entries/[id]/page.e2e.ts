@@ -22,6 +22,7 @@
 // Vote should redirect to login
 // Should show confirm on delete
 import { test, expect } from '@playwright/test';
+import { loginAs } from '../../../_e2e/login';
 
 test('Single entry page not logged in', async ({ page }) => {
 	// Check that the entry is rendered correctly when not logged in
@@ -193,6 +194,46 @@ test('Own single entry page logged in', async ({ page }) => {
 	await expect(page.getByLabel('Delete entry')).toBeVisible();
 	await page.getByRole('button', { name: 'Cancel' }).click();
 	await expect(page.getByText('Delete entry Close')).not.toBeVisible();
+});
+
+test('Voting needs a Ticket for the Event', async ({ page, baseURL }) => {
+	test.setTimeout(60_000);
+	// betty_rubble is a disposable user with no Tickets.
+	await loginAs(page, 'betty.rubble@example.com');
+	await page.goto('/entries/StrongCuriousWolverine');
+
+	const header = page.locator('#entry-header-actions');
+	await expect(header.getByText('Voting needs a Ticket for Debug Derby')).toBeVisible();
+	await expect(header.getByRole('button', { name: 'Vote', exact: true })).toHaveCount(0);
+
+	// The server rejects a Vote without an active Ticket
+	const rejected = await page.request.post('/entries/StrongCuriousWolverine?/vote', {
+		headers: { origin: baseURL!, 'content-type': 'application/x-www-form-urlencoded' },
+		data: ''
+	});
+	expect(rejected.status()).toBe(403);
+
+	// Add ticket opens the dialog, and a Ticket unlocks the Vote button
+	await header.getByRole('button', { name: 'Add ticket' }).click();
+	const dialog = page.getByRole('dialog', { name: 'Add ticket' });
+	await dialog.getByPlaceholder('Ticket number').fill(crypto.randomUUID());
+	await dialog.getByRole('button', { name: 'Add ticket' }).click();
+	await expect(dialog.getByText('Ticket added successfully!')).toBeVisible({ timeout: 15_000 });
+	await dialog.locator('button[type="button"]', { hasText: 'Close' }).click();
+	await expect(header.getByRole('button', { name: 'Vote', exact: true })).toBeVisible();
+	await header.getByRole('button', { name: 'Vote', exact: true }).click();
+	await expect(header).toContainText('Voted');
+});
+
+test('A revoked Ticket blocks voting', async ({ page }) => {
+	// barney_rubble's Debug Derby Ticket is revoked.
+	await loginAs(page, 'barney.rubble@example.com');
+	await page.goto('/entries/StrongCuriousWolverine');
+
+	const header = page.locator('#entry-header-actions');
+	await expect(header.getByText('Your Ticket for this Event was revoked')).toBeVisible();
+	await expect(header.getByRole('button', { name: 'Vote', exact: true })).toHaveCount(0);
+	await expect(header.getByRole('button', { name: 'Add ticket' })).toHaveCount(0);
 });
 
 // TODO Add tests for email verification requirement
