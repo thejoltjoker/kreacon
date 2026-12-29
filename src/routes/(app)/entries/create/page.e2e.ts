@@ -10,7 +10,7 @@ import {
 } from '#lib/server/db/schema';
 import { hashPassword } from '#lib/server/utils';
 import { expect, test, type APIResponse, type Page } from '@playwright/test';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { StatusCodes } from 'http-status-codes';
 import { loginAs } from '../../../_e2e/login';
 
@@ -54,7 +54,13 @@ async function eventIdByName(name: string) {
 
 async function submitEntry(
 	page: Page,
-	opts: { eventId: number; categoryId: number; title: string; withPreview?: boolean }
+	opts: {
+		eventId: number;
+		categoryId: number;
+		title: string;
+		withPreview?: boolean;
+		mediaId?: string;
+	}
 ) {
 	return page.request.post('/entries/create', {
 		headers: { origin: new URL(page.url()).origin, accept: 'application/json' },
@@ -62,7 +68,7 @@ async function submitEntry(
 			eventId: String(opts.eventId),
 			categoryId: String(opts.categoryId),
 			title: opts.title,
-			mediaId: crypto.randomUUID(),
+			mediaId: opts.mediaId ?? crypto.randomUUID(),
 			...(opts.withPreview === false ? {} : { previewId: crypto.randomUUID() }),
 			license: 'cc0'
 		},
@@ -102,11 +108,21 @@ test('User submits without a Ticket when Ticket required is off, and reuses the 
 	await expectRedirectToEntry(first);
 
 	// A second Entry in the same Event reuses the Ticket. It is audio, so it needs no Preview.
+	const [audio] = await db
+		.insert(files)
+		.values({
+			type: 'audio/mpeg',
+			name: 'sound.mp3',
+			url: 'http://localhost/sound.mp3',
+			size: 1024
+		})
+		.returning();
 	const second = await submitEntry(page, {
 		eventId: openFloorId,
 		categoryId: PREHISTORIC_SOUNDS,
 		title: 'Second open entry',
-		withPreview: false
+		withPreview: false,
+		mediaId: audio.id
 	});
 	const secondLocation = await expectRedirectToEntry(second);
 	await page.goto(secondLocation);
@@ -288,6 +304,13 @@ test('User submits an archive Entry with a Recording and sees it on the Entry pa
 test('An image Entry must come with a Preview', async ({ page }) => {
 	test.setTimeout(60_000);
 	const openFloorId = await eventIdByName('Open Floor');
+
+	const newcomer = await db.query.users.findFirst({ where: eq(users.email, NEWCOMER_EMAIL) });
+	await db
+		.delete(entries)
+		.where(
+			and(eq(entries.userId, newcomer!.id), eq(entries.categoryId, ARCHEOLOGICAL_PHOTOGRAPHY))
+		);
 
 	await loginAs(page, NEWCOMER_EMAIL);
 	const response = await submitEntry(page, {

@@ -4,7 +4,11 @@ import { loginAs } from '../../../../../_e2e/login';
 
 const EVENT_NAME = 'Mesozoic Masterpieces';
 
-async function openPlayer(page: import('@playwright/test').Page) {
+type PlayerPage = import('@playwright/test').Page;
+
+const stage = (page: PlayerPage) => page.locator('div.fixed.inset-0.z-1000');
+
+async function openPlayer(page: PlayerPage, { prepare = false } = {}) {
 	await page.goto('/admin/events');
 	const row = page
 		.locator('.entity-list li')
@@ -16,6 +20,10 @@ async function openPlayer(page: import('@playwright/test').Page) {
 	await expect(url).toBeVisible();
 	await url.click();
 	await page.waitForURL(/\/screening\/player/);
+	if (prepare) {
+		await page.getByRole('button', { name: 'Prepare', exact: true }).click();
+		await expect(page.getByTestId('prepare-summary')).toHaveText('Ready', { timeout: 60_000 });
+	}
 	await page.getByRole('button', { name: 'Continue' }).click();
 }
 
@@ -29,7 +37,7 @@ test('Admin starts the player and the first Category card appears', async ({ pag
 	await expect(page.getByText('Kreacon', { exact: true }).first()).toBeVisible();
 
 	await page.keyboard.press('ArrowRight');
-	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+	await expect(stage(page).getByRole('heading', { level: 1 })).toBeVisible();
 });
 
 test('Prepare downloads and verifies every file before Ready', async ({ page }) => {
@@ -62,7 +70,7 @@ test('Operator keys move through the plan and nothing shows on screen', async ({
 	await openPlayer(page);
 	await page.getByRole('button', { name: 'Start' }).click();
 	await page.keyboard.press('ArrowRight');
-	const heading = page.getByRole('heading', { level: 1 });
+	const heading = stage(page).getByRole('heading', { level: 1 });
 	await expect(heading).toBeVisible();
 	const categoryName = await heading.innerText();
 
@@ -83,7 +91,7 @@ test('Operator keys move through the plan and nothing shows on screen', async ({
 
 test('A reload mid-show offers Resume at the Entry and Start over', async ({ page }) => {
 	await loginAs(page, 'john.doe@example.com');
-	await openPlayer(page);
+	await openPlayer(page, { prepare: true });
 	await page.getByRole('button', { name: 'Start' }).click();
 	await page.keyboard.press('ArrowRight');
 	await page.keyboard.press('ArrowRight');
