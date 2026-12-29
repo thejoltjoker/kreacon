@@ -1,4 +1,5 @@
 import { z } from 'zod/v4';
+import { isValidIpv4Cidr } from '#lib/events/venueNetwork';
 
 export const createEventSchema = z
 	.object({
@@ -6,6 +7,11 @@ export const createEventSchema = z
 		tagline: z.string().min(1, { message: 'Tagline is required' }),
 		name: z.string().min(1, { message: 'Name is required' }),
 		ticketRequired: z.boolean().default(true),
+		venueNetwork: z
+			.array(
+				z.string().refine(isValidIpv4Cidr, { message: 'Enter an IPv4 CIDR such as 203.0.113.0/24' })
+			)
+			.default([]),
 		submissionsOpenAt: z.coerce.date(),
 		submissionsCloseAt: z.coerce.date(),
 		votingOpenAt: z.coerce.date(),

@@ -40,6 +40,7 @@ const EnvSchema = z.object({
 	DB_PASSWORD: z.string().optional(),
 	DB_PORT: z.coerce.number().optional(),
 	DB_USER: z.string().optional(),
+	ADDRESS_HEADER: z.string().optional(),
 	LOG_LEVEL: LogLevelSchema.optional(),
 	NODE_ENV: z.string().default('development')
 });

@@ -11,10 +11,14 @@
 	import { superForm } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import CategoriesSection from './CategoriesSection.svelte';
+	import VenueNetworkSection from './VenueNetworkSection.svelte';
 	import EventRulesSection from './EventRulesSection.svelte';
 	import { page } from '$app/state';
 
-	let { data }: { data: SuperValidated<Infer<ZCreateEventSchema>> } = $props();
+	let {
+		data,
+		clientAddress
+	}: { data: SuperValidated<Infer<ZCreateEventSchema>>; clientAddress: string } = $props();
 	const superform = superForm(data, {
 		validators: zod4Client(createEventSchema),
 		dataType: 'json'
@@ -53,6 +57,8 @@
 	<EventRulesSection />
 	<Divider />
 	<CategoriesSection />
+	<Divider />
+	<VenueNetworkSection {clientAddress} />
 	<Divider />
 	<div class="flex justify-center">
 		<Button type="submit" class="submit-button">

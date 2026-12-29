@@ -15,7 +15,7 @@ import { eventCategories, rules } from '#lib/server/db/schema';
 import { createEventSchema } from '#lib/schemas/eventSchema';
 import { adminCheck } from '../../../utils';
 
-export const load = (async ({ locals, url }) => {
+export const load = (async ({ locals, url, getClientAddress }) => {
 	adminCheck(locals);
 	const categories = await db.query.categories.findMany({
 		columns: {
@@ -48,7 +48,7 @@ export const load = (async ({ locals, url }) => {
 	const form = await superValidate(initialValues, zod4(createEventSchema), {
 		id: 'create-event-form'
 	});
-	return { form, categories };
+	return { form, categories, clientAddress: getClientAddress() };
 }) satisfies PageServerLoad;
 
 export const actions = {
