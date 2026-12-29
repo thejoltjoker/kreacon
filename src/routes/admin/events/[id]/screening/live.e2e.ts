@@ -1,4 +1,7 @@
+import { db } from '#lib/server/db';
+import { entries } from '#lib/server/db/schema';
 import { expect, test } from '@playwright/test';
+import { and, eq } from 'drizzle-orm';
 import { StatusCodes } from 'http-status-codes';
 import { loginAs } from '../../../../_e2e/login';
 
@@ -54,6 +57,7 @@ test('Only Admins can post a state', async ({ page, browser }) => {
 test('The player reports only once Rehearsal is switched off', async ({ page }) => {
 	await loginAs(page, 'john.doe@example.com');
 	await page.goto(`/admin/events/${EVENT_ID}/screening/player`);
+	await page.getByRole('button', { name: 'Continue' }).click();
 	await expect(page.getByTestId('rehearsal-switch')).toHaveAttribute('aria-checked', 'true');
 	await page.waitForTimeout(500);
 	expect(await (await page.request.get(stateUrl)).json()).toEqual({ kind: 'off' });
@@ -72,37 +76,36 @@ test('A Reaction POST appears on the Admin stream only while its Entry is on air
 	browser
 }) => {
 	await loginAs(page, 'john.doe@example.com');
-	const entry = await page.request.get(`/events/${SLUG}`);
-	expect(entry.ok()).toBe(true);
-	const entryId = (await page.request.get('/entries').then((r) => r.text())).match(
-		/\/entries\/([\w-]+)/
-	)?.[1];
-	expect(entryId).toBeTruthy();
+	const entry = await db.query.entries.findFirst({
+		where: and(eq(entries.eventId, EVENT_ID), eq(entries.status, 'published'))
+	});
+	expect(entry, 'a published Entry in the Event').toBeDefined();
+	const entryId = entry!.id;
 
 	const reactUrl = `/events/${SLUG}/live/react`;
 	await page.request.post(postUrl, { data: { kind: 'entry', entryId } });
 	await page.goto('/');
-	const received = page.evaluate(async (url) => {
+	await page.evaluate(async (url) => {
+		const seen = { text: '' };
+		Object.assign(globalThis, { seen });
 		const response = await fetch(url);
 		const reader = response.body!.getReader();
 		const decoder = new TextDecoder();
-		let text = '';
-		for (;;) {
-			const { value } = await reader.read();
-			text += decoder.decode(value);
-			if (text.includes('"value"')) break;
-		}
-		await reader.cancel();
-		return text;
+		void (async () => {
+			for (;;) {
+				const { value, done } = await reader.read();
+				if (done) return;
+				seen.text += decoder.decode(value);
+			}
+		})();
 	}, `/admin/events/${EVENT_ID}/screening/reactions`);
 
 	await expect
 		.poll(async () => {
-			const response = await page.request.post(reactUrl, { data: { entryId, value: '🔥' } });
-			return (await response.json()).forwarded;
+			await page.request.post(reactUrl, { data: { entryId, value: '🔥' } });
+			return page.evaluate(() => (globalThis as unknown as { seen: { text: string } }).seen.text);
 		})
-		.toBe(true);
-	expect(await received).toContain('{"entryId":"' + entryId + '","value":"🔥"}');
+		.toContain('{"entryId":"' + entryId + '","value":"🔥"}');
 
 	await page.request.post(postUrl, { data: { kind: 'off' } });
 	const off = await page.request.post(reactUrl, { data: { entryId, value: '🔥' } });
