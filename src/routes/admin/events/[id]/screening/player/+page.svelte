@@ -87,6 +87,7 @@
 	const onAirReporter = createBrowserOnAirReporter(`/admin/events/${data.event.id}/screening/live`);
 
 	const reactionQueue = createReactionQueue();
+	const reactions = { queue: reactionQueue, elapsedMs: () => clock.elapsedMs() };
 
 	const item = $derived(show.plan[player.index]);
 	const eventName = $derived(show.event.name);
@@ -141,7 +142,7 @@
 			onStatus: () => {},
 			onState: (message) => {
 				const reaction = parseLiveReaction(message);
-				if (reaction != null) reactionQueue.push(reaction);
+				if (reaction != null && !untrack(() => player.paused)) reactionQueue.push(reaction);
 			}
 		});
 		feed.start();
@@ -231,6 +232,7 @@
 				{:else if item.kind === 'entry-card'}
 					<EntryCard
 						{motion}
+						{reactions}
 						{eventName}
 						entryId={item.entryId}
 						title={item.title}
@@ -244,6 +246,7 @@
 				{:else if item.kind === 'entry'}
 					<EntryStage
 						{motion}
+						{reactions}
 						entryId={item.entryId}
 						title={item.title}
 						author={item.author}

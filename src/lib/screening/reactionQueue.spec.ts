@@ -37,4 +37,21 @@ describe('reaction queue', () => {
 		queue.clear();
 		expect(queue.drain()).toEqual([]);
 	});
+
+	it('releases at most the asked number, oldest first, and keeps the rest waiting', () => {
+		const queue = createReactionQueue({ now: () => 0 });
+		for (const v of ['a', 'b', 'c']) queue.push(r(v));
+		expect(queue.drain(2).map((x) => x.value)).toEqual(['a', 'b']);
+		expect(queue.drain(2).map((x) => x.value)).toEqual(['c']);
+	});
+
+	it('still drops Reactions waiting longer than 3 s when releasing a few at a time', () => {
+		let t = 0;
+		const queue = createReactionQueue({ now: () => t });
+		queue.push(r('old'));
+		queue.push(r('older'));
+		t = 3500;
+		queue.push(r('new'));
+		expect(queue.drain(1).map((x) => x.value)).toEqual(['new']);
+	});
 });
