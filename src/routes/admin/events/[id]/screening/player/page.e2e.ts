@@ -54,6 +54,30 @@ test('Prepare downloads and verifies every file before Ready', async ({ page }) 
 	await expect(page.getByText('Get ready to vote')).toBeVisible();
 });
 
+test('Operator keys move through the plan and nothing shows on screen', async ({ page }) => {
+	await loginAs(page, 'john.doe@example.com');
+	await openPlayer(page);
+	await page.getByRole('button', { name: 'Start' }).click();
+	await page.keyboard.press('ArrowRight');
+	const heading = page.getByRole('heading', { level: 1 });
+	await expect(heading).toBeVisible();
+	const categoryName = await heading.innerText();
+
+	await page.keyboard.press('ArrowRight');
+	await expect(heading).not.toHaveText(categoryName);
+
+	await page.keyboard.press('ArrowLeft');
+	await expect(heading).toHaveText(categoryName);
+
+	await page.keyboard.press('Digit2');
+	await expect(heading).toBeVisible();
+
+	await page.keyboard.press('KeyB');
+	await expect(page.getByTestId('blackout')).toHaveAttribute('data-blackout', 'true');
+	await page.keyboard.press('Period');
+	await expect(page.getByTestId('blackout')).toHaveAttribute('data-blackout', 'false');
+});
+
 test('Non-Admins get 403 on the player', async ({ page }) => {
 	await loginAs(page, 'alice.smith@example.com');
 	const response = await page.goto('/admin/events/1/screening/player');

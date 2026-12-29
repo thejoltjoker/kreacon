@@ -238,5 +238,8 @@
 	"failed": "Failed",
 	"retry_failed": "Retry failed",
 	"continue": "Continue",
-	"continue_anyway": "Continue anyway"
+	"continue_anyway": "Continue anyway",
+	"rehearsal": "Rehearsal",
+	"on": "On",
+	"off_reporting_to_phones": "Off, reporting to phones"
 }

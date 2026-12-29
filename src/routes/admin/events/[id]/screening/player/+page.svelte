@@ -9,8 +9,14 @@
 		readSnapshotUrls,
 		type LocalUrls
 	} from '#lib/screening/snapshot/snapshotReader';
-	import { initialPlayerState, itemAdvance, reducePlayer } from '#lib/screening/playerMachine';
 	import { PrepareController } from './prepareController.svelte';
+	import { createItemClock } from '#lib/screening/itemClock';
+	import { createMusicController } from '#lib/screening/musicController';
+	import { onAirFromItem } from '#lib/screening/onAir';
+	import { createBrowserOnAirReporter } from '#lib/screening/onAirReporter';
+	import { initialOperatorState, keyToCommand, reduceOperator } from '#lib/screening/operatorKeys';
+	import { itemAdvance, reducePlayer } from '#lib/screening/playerMachine';
+	import { musicShouldPlay } from '#lib/screening/screeningMusic';
 	import type { PageProps } from './$types';
 	import CategoryCard from './_components/CategoryCard.svelte';
 	import EntryCard from './_components/EntryCard.svelte';
@@ -18,6 +24,7 @@
 	import HandOperatedEndCard from './_components/HandOperatedEndCard.svelte';
 	import OutroCard from './_components/OutroCard.svelte';
 	import PreparePanel from './_components/PreparePanel.svelte';
+	import RehearsalSwitch from './_components/RehearsalSwitch.svelte';
 	import PreShowCard from './_components/PreShowCard.svelte';
 	import ScreeningMedia from './_components/ScreeningMedia.svelte';
 	import StageFrame from './_components/StageFrame.svelte';
@@ -25,7 +32,8 @@
 
 	let { data }: PageProps = $props();
 
-	let player = $state(initialPlayerState);
+	let player = $state(initialOperatorState);
+	const clock = createItemClock();
 	let supported = $state(true);
 	let preparing = $state(true);
 	let localUrls = $state<LocalUrls>(new Map());
@@ -42,8 +50,14 @@
 	async function leavePrepare() {
 		revokeSnapshotUrls(localUrls);
 		localUrls = await readSnapshotUrls(prepare.storage, prepare.manifest.items);
+		music = createMusicController(
+			data.music.map((track) => ({ url: localizeUrl(localUrls, track.url) }))
+		);
 		preparing = false;
 	}
+	let rehearsal = $state(true);
+
+	const onAirReporter = createBrowserOnAirReporter(`/admin/events/${data.event.id}/screening/live`);
 
 	const item = $derived(data.plan[player.index]);
 	const eventName = $derived(data.event.name);
@@ -60,29 +74,49 @@
 	onMount(() => {
 		supported = /Chrome\//.test(navigator.userAgent);
 		prepare.refreshEstimate();
+		return () => onAirReporter.leave();
 	});
 
 	$effect(() => {
+		if (supported) onAirReporter.update(onAirFromItem(item), rehearsal);
+	});
+
+	let music = $state<ReturnType<typeof createMusicController> | null>(null);
+	$effect(() => () => music?.destroy());
+	$effect(() =>
+		music?.setWanted(musicShouldPlay(data.plan, player.index) && !player.paused && !player.blackout)
+	);
+
+	$effect(() => {
+		void player.epoch;
 		const advance = itemAdvance(item);
-		if (advance.by !== 'timer') return;
-		const timer = setTimeout(() => dispatch('item-elapsed'), advance.ms);
-		return () => clearTimeout(timer);
+		clock.begin(
+			advance.by === 'timer' ? advance.ms : null,
+			() => dispatch('item-elapsed'),
+			untrack(() => player.paused)
+		);
+		return () => clock.stop();
+	});
+
+	$effect(() => {
+		if (player.paused) clock.pause();
+		else clock.resume();
 	});
 
 	function dispatch(action: Parameters<typeof reducePlayer>[2]) {
-		player = reducePlayer(data.plan, player, action);
+		player = { ...player, ...reducePlayer(data.plan, player, action) };
 	}
 
 	function onkeydown(event: KeyboardEvent) {
 		if (preparing) return;
-		if (event.key === 'ArrowRight') dispatch('next');
-		else if (event.key === 'Enter' || event.key === ' ') dispatch('start');
-		else return;
+		const command = keyToCommand(event);
+		if (!command) return;
+		player = reduceOperator(data.plan, player, command, clock.elapsedMs());
 		event.preventDefault();
 	}
 </script>
 
-<svelte:window {onkeydown} />
+<svelte:window {onkeydown} onpagehide={() => onAirReporter.leave()} />
 
 <div class="fixed inset-0 z-[1000] cursor-none overflow-hidden bg-black select-none">
 	{#if !supported}
@@ -95,7 +129,7 @@
 		<PreparePanel eventName={data.event.name} controller={prepare} onstart={leavePrepare} />
 	{:else}
 		<StageFrame>
-			{#key player.index}
+			{#key `${player.index}:${player.epoch}`}
 				{#if item.kind === 'pre-show'}
 					<PreShowCard {eventName} tagline={data.event.tagline} qr={data.qr} />
 					<button
@@ -105,6 +139,7 @@
 					>
 						{$t('Start')}
 					</button>
+					<RehearsalSwitch bind:rehearsal />
 				{:else if item.kind === 'title'}
 					<TitleCard {eventName} />
 				{:else if item.kind === 'category-card'}
@@ -136,6 +171,9 @@
 							mediaUrl={fileUrl(item.entryId, 'mediaUrl')}
 							recordingUrl={fileUrl(item.entryId, 'recordingUrl')}
 							previewUrl={previewFor(item.entryId)}
+							hasPreview={item.previewId != null}
+							paused={player.paused}
+							muted={player.blackout}
 							onended={() => dispatch('media-ended')}
 							onfailed={() => dispatch('media-failed')}
 						/>
@@ -147,5 +185,11 @@
 				{/if}
 			{/key}
 		</StageFrame>
+		<div
+			class="pointer-events-none absolute inset-0 bg-black transition-opacity duration-700"
+			class:opacity-0={!player.blackout}
+			data-testid="blackout"
+			data-blackout={player.blackout}
+		></div>
 	{/if}
 </div>

@@ -50,3 +50,6 @@ export const screeningLongCategoryCardFixture = {
 	categoryName: LONG_CATEGORY,
 	entryCount: 27
 };
+
+export const screeningSquareFixture = svg(900, 900, '#4338ca', '#db2777', 'Cover');
+export const screeningChiptuneUrl = '/screening/chiptune.mp3';
