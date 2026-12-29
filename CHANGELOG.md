@@ -173,6 +173,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [#230](https://github.com/thejoltjoker/kreacon/pull/230)
 - Add coding standards, comment-diff gate, and CI-parity e2e workers for agents
   [#241](https://github.com/thejoltjoker/kreacon/pull/241)
+- Define Slug and sharpen Results language in the glossary
+  [#268](https://github.com/thejoltjoker/kreacon/pull/268)
 
 ### Deprecated
 
