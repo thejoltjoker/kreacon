@@ -54,7 +54,7 @@
 
 	let categoryName = $derived(
 		categories.find((cat: PageData['categories'][number]) => cat.id === category.categoryId)
-			?.name ?? 'Unknown'
+			?.name ?? $t('Unknown')
 	);
 
 	const handleAddRule = async (value: string, lockIndex?: number) => {
@@ -93,7 +93,7 @@
 
 <div class="gap-sm rounded-form border-divider p-xl flex w-full flex-col border">
 	<div class="gap-sm flex items-start justify-between">
-		<h4>Category: {categoryName}</h4>
+		<h4>{$t('Category')}: {categoryName}</h4>
 		{#if removalBlockedReason}
 			<Button
 				size="icon"
@@ -156,7 +156,7 @@
 		type="single"
 		items={categoriesItems}
 		bind:value={selectedCategory}
-		placeholder="Select a category"
+		placeholder={$t('Select a category')}
 		disabled={isSaved}
 	/>
 
@@ -168,7 +168,7 @@
 			class="text-shade-300-alt rounded-none border-b border-transparent hover:border-white hover:text-white"
 			onclick={() => handleAddRule('')}
 		>
-			Add Rule
+			{$t('Add Rule')}
 		</Button>
 	</div>
 	<ul class="gap-sm flex flex-col" bind:this={rulesContainerRef}>

@@ -1,7 +1,7 @@
 import type { CreateEventSchema } from '#lib/schemas/eventSchema';
 import { rules } from '#lib/server/db/schema';
 import { and, eq, isNull } from 'drizzle-orm';
-import type { Transaction } from './applyEventCategoryPlan';
+import type { Transaction } from '#lib/server/db';
 
 export async function replaceEventRules(
 	trx: Transaction,

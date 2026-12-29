@@ -1,7 +1,6 @@
-import type { db } from '#lib/server/db';
+import type { db, Transaction } from '#lib/server/db';
 import { entries } from '#lib/server/db/schema';
 import { count, eq } from 'drizzle-orm';
-import type { Transaction } from './applyEventCategoryPlan';
 
 export async function eventCategoriesWithEntryCounts(
 	executor: typeof db | Transaction,

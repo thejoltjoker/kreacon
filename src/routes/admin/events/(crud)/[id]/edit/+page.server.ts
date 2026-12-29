@@ -1,6 +1,6 @@
 import db from '#lib/server/db';
 import { error, fail, redirect } from '@sveltejs/kit';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { StatusCodes } from 'http-status-codes';
 import kebabCase from 'lodash/kebabCase';
 import { zod4 } from 'sveltekit-superforms/adapters';
@@ -16,7 +16,7 @@ import {
 	repeatedCategoryIds,
 	type CategoryRemovalBlockedReason
 } from '#lib/events/planEventCategoryChange';
-import { events } from '#lib/server/db/schema';
+import { categories, events } from '#lib/server/db/schema';
 import { adminCheck } from '../../../../utils';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -95,7 +95,10 @@ const blockedRemovalMessages: Record<CategoryRemovalBlockedReason, string> = {
 
 const REPEATED_CATEGORY_MESSAGE = 'Each Category can only be added to an Event once';
 
-const categoryNames = (categoryIds: number[], knownCategories: { id: number; name: string }[]) =>
+const formatCategoryNames = (
+	categoryIds: number[],
+	knownCategories: { id: number; name: string }[]
+) =>
 	categoryIds
 		.map(
 			(categoryId) =>
@@ -118,13 +121,14 @@ export const actions = {
 		const repeated = repeatedCategoryIds(requestedCategoryIds);
 		if (repeated.length > 0) {
 			const knownCategories = await db.query.categories.findMany({
-				columns: { id: true, name: true }
+				columns: { id: true, name: true },
+				where: inArray(categories.id, repeated)
 			});
 			return message(
 				form,
 				{
 					status: 'error',
-					text: `${REPEATED_CATEGORY_MESSAGE}: ${categoryNames(repeated, knownCategories)}`
+					text: `${REPEATED_CATEGORY_MESSAGE}: ${formatCategoryNames(repeated, knownCategories)}`
 				},
 				{ status: StatusCodes.BAD_REQUEST }
 			);
@@ -158,11 +162,11 @@ export const actions = {
 			});
 
 			if (!plan.allowed) {
-				const names = categoryNames(
+				const categoryNamesText = formatCategoryNames(
 					plan.categories.map((blockedCategory) => blockedCategory.categoryId),
 					event.eventCategories.map((eventCategory) => eventCategory.category)
 				);
-				return { kind: 'blocked' as const, reason: plan.reason, names };
+				return { kind: 'blocked' as const, reason: plan.reason, categoryNamesText };
 			}
 
 			await trx
@@ -188,7 +192,10 @@ export const actions = {
 		if (result.kind === 'blocked') {
 			return message(
 				form,
-				{ status: 'error', text: `${blockedRemovalMessages[result.reason]}: ${result.names}` },
+				{
+					status: 'error',
+					text: `${blockedRemovalMessages[result.reason]}: ${result.categoryNamesText}`
+				},
 				{ status: StatusCodes.BAD_REQUEST }
 			);
 		}

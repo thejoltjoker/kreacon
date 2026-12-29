@@ -139,6 +139,8 @@
 	"ticket_revoked": "Ticket revoked",
 	"your_ticket_for_this_event_was_revoked": "Your Ticket for this Event was revoked",
 	"remove": "Remove",
+	"add_rule": "Add Rule",
+	"select_a_category": "Select a category",
 	"remove_category": "Remove Category",
 	"are_you_sure_you_want_to_remove_this_category_from_the_event": "Are you sure you want to remove this Category from the Event?",
 	"its_rules_and_any_prizes_will_also_be_removed": "Its Rules and any Prizes will also be removed.",

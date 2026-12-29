@@ -1,10 +1,8 @@
 import type { CreateEventSchema } from '#lib/schemas/eventSchema';
-import type { db } from '#lib/server/db';
+import type { Transaction } from '#lib/server/db';
 import { eventCategories, prizes, rules } from '#lib/server/db/schema';
 import { eq, inArray } from 'drizzle-orm';
 import type { PlanEventCategoryChangeResult } from '#lib/events/planEventCategoryChange';
-
-export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 type StoredEventCategory = {
 	id: number;
