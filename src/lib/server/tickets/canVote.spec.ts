@@ -40,4 +40,8 @@ describe('voteRejectionMessage', () => {
 	it('says a missing Ticket is needed', () => {
 		expect(voteRejectionMessage('reject_missing')).toBe('Voting needs a Ticket');
 	});
+
+	it('says a Ticket is needed when the Entry is gone', () => {
+		expect(voteRejectionMessage(null)).toBe('Voting needs a Ticket');
+	});
 });

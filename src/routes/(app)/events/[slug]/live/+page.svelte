@@ -104,7 +104,7 @@
 
 <TicketDialog bind:isOpen={ticketOpen} form={data.ticketForm} action="/profile?/addTicket" />
 
-{#if data.companionCheckIn?.slug === slug}
+{#if data.companionCheckIn && data.companionCheckIn.slug === slug}
 	<CheckInDialog eventName={data.companionCheckIn.name} bind:open={checkInOpen} />
 {/if}
 
