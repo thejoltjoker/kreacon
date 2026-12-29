@@ -359,6 +359,12 @@ OAUTH_DISCORD_REDIRECT_URI=https://your-production-domain.com/auth/discord/callb
 OAUTH_GITHUB_REDIRECT_URI=https://your-production-domain.com/auth/github/callback
 ```
 
+## Deployment
+
+### Run a single instance
+
+The Screening's live channel keeps the on-air state and the Server-Sent Events subscribers in memory (`src/lib/server/screening/onAirStore.ts`). Run the app on **one instance** (no scale-out, no multiple workers), or phones on another instance will never see what is on screen. Disable response buffering and compression for `/events/<slug>/live/stream` on any proxy in front of the app.
+
 ## TODO
 
 ### Profile

@@ -2,6 +2,8 @@
 	import { onMount } from 'svelte';
 	import { previewUrlOrStandIn } from '#lib/entries/preview';
 	import { t } from '#lib/i18n';
+	import { onAirFromItem } from '#lib/screening/onAir';
+	import { createBrowserOnAirReporter } from '#lib/screening/onAirReporter';
 	import { initialPlayerState, itemAdvance, reducePlayer } from '#lib/screening/playerMachine';
 	import type { PageProps } from './$types';
 	import CategoryCard from './_components/CategoryCard.svelte';
@@ -9,6 +11,7 @@
 	import EntryStage from './_components/EntryStage.svelte';
 	import HandOperatedEndCard from './_components/HandOperatedEndCard.svelte';
 	import OutroCard from './_components/OutroCard.svelte';
+	import RehearsalSwitch from './_components/RehearsalSwitch.svelte';
 	import PreShowCard from './_components/PreShowCard.svelte';
 	import ScreeningMedia from './_components/ScreeningMedia.svelte';
 	import StageFrame from './_components/StageFrame.svelte';
@@ -18,6 +21,9 @@
 
 	let player = $state(initialPlayerState);
 	let supported = $state(true);
+	let rehearsal = $state(true);
+
+	const onAirReporter = createBrowserOnAirReporter(`/admin/events/${data.event.id}/screening/live`);
 
 	const item = $derived(data.plan[player.index]);
 	const eventName = $derived(data.event.name);
@@ -29,6 +35,11 @@
 
 	onMount(() => {
 		supported = /Chrome\//.test(navigator.userAgent);
+		return () => onAirReporter.leave();
+	});
+
+	$effect(() => {
+		if (supported) onAirReporter.update(onAirFromItem(item), rehearsal);
 	});
 
 	$effect(() => {
@@ -50,7 +61,7 @@
 	}
 </script>
 
-<svelte:window {onkeydown} />
+<svelte:window {onkeydown} onpagehide={() => onAirReporter.leave()} />
 
 <div class="fixed inset-0 z-[1000] cursor-none overflow-hidden bg-black select-none">
 	{#if !supported}
@@ -71,6 +82,7 @@
 					>
 						{$t('Start')}
 					</button>
+					<RehearsalSwitch bind:rehearsal />
 				{:else if item.kind === 'title'}
 					<TitleCard {eventName} />
 				{:else if item.kind === 'category-card'}
