@@ -2,6 +2,9 @@
 	import { t } from '#lib/i18n';
 	import { formatBytes } from '#lib/screening/snapshot/formatBytes';
 	import type { ItemState } from '#lib/screening/snapshot/itemStatus';
+	import PrepareRow from './PrepareRow.svelte';
+	import OutOfDateBanner from './OutOfDateBanner.svelte';
+	import ResumeButtons from './ResumeButtons.svelte';
 	import type { SnapshotItemKind } from '#lib/screening/snapshot/snapshotManifest';
 
 	type Row = { key: string; kind: SnapshotItemKind; label: string; state: ItemState };
@@ -18,8 +21,12 @@
 		usage,
 		quota,
 		persisted,
+		outOfDate = false,
+		resume = null,
 		onprepare,
 		onretry,
+		onreprepare,
+		onresume,
 		onstart
 	}: {
 		eventName: string;
@@ -33,30 +40,14 @@
 		usage: number;
 		quota: number;
 		persisted: boolean;
+		outOfDate?: boolean;
+		resume?: { title: string | null } | null;
 		onprepare: () => void;
 		onretry: () => void;
+		onreprepare: () => void;
+		onresume: () => void;
 		onstart: () => void;
 	} = $props();
-
-	const kindLabels: Record<SnapshotItemKind, string> = {
-		music: 'Music',
-		'stand-in': 'Stand-in',
-		preview: 'Preview',
-		media: 'Media',
-		recording: 'Recording'
-	};
-	const statusLabels = {
-		pending: 'Pending',
-		downloading: 'Downloading',
-		ready: 'Ready',
-		failed: 'Failed'
-	} as const;
-	const statusClass = {
-		pending: 'bg-neutral-600',
-		downloading: 'bg-yellow-400',
-		ready: 'bg-green-500',
-		failed: 'bg-red-500'
-	} as const;
 </script>
 
 <div class="absolute inset-0 flex flex-col gap-4 overflow-hidden bg-neutral-950 p-8 text-white">
@@ -86,6 +77,10 @@
 		{/if}
 	</p>
 
+	{#if outOfDate}
+		<OutOfDateBanner {running} {onreprepare} />
+	{/if}
+
 	{#if storageError}
 		<p class="rounded bg-red-900 p-3" role="alert">{$t('Browser storage is unavailable')}</p>
 	{/if}
@@ -97,17 +92,7 @@
 
 	<ul class="min-h-0 flex-1 divide-y divide-neutral-800 overflow-y-auto" data-testid="prepare-list">
 		{#each rows as row (row.key)}
-			<li class="flex items-center gap-3 py-1.5 text-sm" data-status={row.state.status}>
-				<span class="size-3 shrink-0 rounded-full {statusClass[row.state.status]}"></span>
-				<span class="w-24 shrink-0 text-neutral-400">{$t(kindLabels[row.kind])}</span>
-				<span class="min-w-0 flex-1 truncate">{row.label}</span>
-				<span class="shrink-0">
-					{$t(statusLabels[row.state.status])}
-					{#if row.state.status === 'failed' && row.state.reason}
-						({row.state.reason})
-					{/if}
-				</span>
-			</li>
+			<PrepareRow {row} />
 		{/each}
 	</ul>
 
@@ -130,13 +115,17 @@
 				{$t('Retry failed')}
 			</button>
 		{/if}
-		<button
-			type="button"
-			class="ml-auto rounded bg-neutral-700 px-4 py-2 font-semibold disabled:opacity-50"
-			disabled={running}
-			onclick={onstart}
-		>
-			{isReady ? $t('Continue') : $t('Continue anyway')}
-		</button>
+		{#if resume}
+			<ResumeButtons title={resume.title} {running} {onresume} {onstart} />
+		{:else}
+			<button
+				type="button"
+				class="ml-auto rounded bg-neutral-700 px-4 py-2 font-semibold disabled:opacity-50"
+				disabled={running}
+				onclick={onstart}
+			>
+				{isReady ? $t('Continue') : $t('Continue anyway')}
+			</button>
+		{/if}
 	</footer>
 </div>
