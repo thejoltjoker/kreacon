@@ -68,7 +68,7 @@
 >
 	<button
 		type="button"
-		class="rounded bg-neutral-700 px-4 py-2 font-semibold disabled:opacity-50"
+		class="bg-shade-600 rounded px-4 py-2 font-semibold disabled:opacity-50"
 		disabled={!isReady || !supported || busy}
 		onclick={run}
 	>
@@ -79,8 +79,8 @@
 	{:else if outcome === 'done'}
 		<span class="text-sm" role="status">{$t('Export written')}</span>
 	{:else if outcome === 'failed'}
-		<span class="text-sm text-red-300" role="alert">{$t('Export failed')}</span>
+		<span class="text-pomodoro-300 text-sm" role="alert">{$t('Export failed')}</span>
 	{:else if !isReady}
-		<span class="text-sm text-neutral-400">{$t('Available when Prepare is Ready')}</span>
+		<span class="text-shade-200 text-sm">{$t('Available when Prepare is Ready')}</span>
 	{/if}
 </div>

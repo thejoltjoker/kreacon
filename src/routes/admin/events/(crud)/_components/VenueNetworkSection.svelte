@@ -55,7 +55,7 @@
 		oninput={sync}
 	/>
 	{#each invalid as cidr (cidr)}
-		<p class="text-sm text-red-500">
+		<p class="text-destructive text-sm">
 			{$t('Enter an IPv4 CIDR such as 203.0.113.0/24')}: {cidr}
 		</p>
 	{/each}

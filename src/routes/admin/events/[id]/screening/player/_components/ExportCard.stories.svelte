@@ -15,7 +15,7 @@
 
 <Story name="Entry overlay">
 	<CardStage>
-		<div class="absolute inset-0 bg-neutral-700">
+		<div class="bg-shade-600 absolute inset-0">
 			<ExportCard card={{ kind: 'overlay', ...entry }} {eventName} tagline="" {qr} {previewUrl} />
 		</div>
 	</CardStage>
