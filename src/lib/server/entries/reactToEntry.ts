@@ -6,10 +6,6 @@ import { getReactionRelay } from '#lib/server/live/reactionRelay';
 
 type ReactToEntryResult = { found: false } | { found: true; saved: boolean; forwarded: boolean };
 
-/**
- * Stores the User's latest Reaction (only when the emoji changed) and forwards the tap to the
- * Admin stream when that Entry is on screen.
- */
 export async function reactToEntry(input: {
 	userId: string;
 	entryId: string;

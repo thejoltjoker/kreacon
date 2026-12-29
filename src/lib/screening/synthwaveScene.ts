@@ -21,12 +21,9 @@ export const STARS: Star[] = Array.from({ length: 22 }, (_, i) => ({
 }));
 
 type Scene = {
-	/** One height per band, index 0 is bass. */
 	heights: number[];
 	bass: number;
-	/** Grid scroll position, 0 to 1. */
 	phase: number;
-	/** Last clock reading in ms, null before the first frame. */
 	clockMs: number | null;
 };
 
@@ -34,7 +31,6 @@ export function createScene(): Scene {
 	return { heights: [...BASE], bass: 0, phase: 0, clockMs: null };
 }
 
-/** Average level 0 to 1 per band from the analyser's byte frequency bins. */
 export function bandLevels(bins: Uint8Array): number[] {
 	return BANDS.map(([lo, hi]) => {
 		let sum = 0;
@@ -43,10 +39,6 @@ export function bandLevels(bins: Uint8Array): number[] {
 	});
 }
 
-/**
- * Steps the scene to `clockMs`, the player clock. The scene only moves when the
- * clock does, so a paused player freezes it.
- */
 export function advanceScene(scene: Scene, bins: Uint8Array, clockMs: number): void {
 	const dt = scene.clockMs == null ? 0 : clockMs - scene.clockMs;
 	if (scene.clockMs != null && dt <= 0) return;
@@ -60,7 +52,6 @@ export function advanceScene(scene: Scene, bins: Uint8Array, clockMs: number): v
 	scene.phase = (scene.phase + dt * 0.0005 * (1 + scene.bass * 3)) % 1;
 }
 
-/** Ridge height in px above the horizon at canvas column x, mirrored around the centre. */
 export function ridgeHeightAt(scene: Scene, x: number): number {
 	const t = (1 - Math.abs(x - SCENE_W / 2) / (SCENE_W / 2)) * (scene.heights.length - 1);
 	const i = Math.floor(t);

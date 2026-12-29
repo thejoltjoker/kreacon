@@ -15,7 +15,6 @@ type AddTicketDecision =
 	| { kind: 'reject_already_added' }
 	| { kind: 'reject_revoked' };
 
-/** Decide what adding a booking code does given the User's existing Ticket for the Event. */
 export function decideAddTicketAction(
 	existing: { id: string; status: TicketStatus; origin: TicketOrigin } | null | undefined
 ): AddTicketDecision {
@@ -25,7 +24,6 @@ export function decideAddTicketAction(
 	return { kind: 'upgrade', ticketId: existing.id };
 }
 
-/** Error message for a rejecting decision; null when the booking code is accepted. */
 export function getAddTicketRejectionMessage(decision: AddTicketDecision): string | null {
 	if (decision.kind === 'reject_revoked') return REVOKED_TICKET_READD_ERROR;
 	if (decision.kind === 'reject_already_added') return ALREADY_ADDED_TICKET_ERROR;

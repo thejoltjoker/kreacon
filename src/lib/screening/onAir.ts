@@ -18,7 +18,7 @@ export function onAirFromItem(item: ScreeningItem): OnAirState {
 			return {
 				kind: 'category',
 				name: item.categoryName,
-				n: item.categoryIndex + 1,
+				n: item.categoryIndex,
 				total: item.categoryCount
 			};
 		case 'entry-card':

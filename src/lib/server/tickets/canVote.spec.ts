@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canVote } from './canVote';
+import { canVote, voteRejectionMessage } from './canVote';
 
 describe('canVote', () => {
 	describe('Ticket required', () => {
@@ -29,5 +29,15 @@ describe('canVote', () => {
 				'reject_revoked'
 			);
 		});
+	});
+});
+
+describe('voteRejectionMessage', () => {
+	it('names a revoked Ticket', () => {
+		expect(voteRejectionMessage('reject_revoked')).toBe('Your Ticket was revoked');
+	});
+
+	it('says a missing Ticket is needed', () => {
+		expect(voteRejectionMessage('reject_missing')).toBe('Voting needs a Ticket');
 	});
 });

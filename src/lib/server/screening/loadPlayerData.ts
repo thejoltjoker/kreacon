@@ -4,7 +4,6 @@ import db from '#lib/server/db';
 import { loadScreeningSetup } from '#lib/server/screening/loadScreeningSetup';
 import { createPublicUrl } from '#lib/utils';
 
-/** The Screening as the server has it now: what the player prepares, and compares against. */
 export async function loadPlayerData(eventId: number) {
 	const setup = Number.isInteger(eventId) ? await loadScreeningSetup(db, eventId) : null;
 	if (setup == null) return null;

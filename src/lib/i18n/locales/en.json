@@ -287,5 +287,7 @@
 	"export_for_resolve": "Export for Resolve",
 	"export_written": "Export written",
 	"export_failed": "Export failed",
-	"available_when_prepare_is_ready": "Available when Prepare is Ready"
+	"available_when_prepare_is_ready": "Available when Prepare is Ready",
+	"video_h_264_mp4_or_mov_recommended": "Video: H.264 mp4 or mov recommended.",
+	"voting_needs_a_ticket_for_event_name": "Voting needs a Ticket for {eventName}"
 }

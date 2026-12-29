@@ -6,7 +6,6 @@ export const PREVIOUS_RESTART_MS = 3000;
 export type OperatorState = PlayerState & {
 	paused: boolean;
 	blackout: boolean;
-	/** Bumped when the current item restarts, so the stage can remount it. */
 	epoch: number;
 };
 

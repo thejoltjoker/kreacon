@@ -12,6 +12,7 @@ import { isAuthenticated, isEmailVerified } from '../../utils';
 import { createBackendLogger } from '#lib/server/logger';
 import { loadVisibleEntryDetail } from '#lib/server/entries/loadEntryDetail';
 import { loadVoteDecisionForEntry } from '#lib/server/tickets/loadVoteDecision';
+import { voteRejectionMessage } from '#lib/server/tickets/canVote';
 import { isVotingClosed } from '#lib/server/votes/isVotingClosed';
 import { superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
@@ -65,7 +66,7 @@ export const actions = {
 			if (decision !== 'allowed') {
 				logger.warn(`User ${userId} may not vote on entry ID: ${entryId}: ${decision}`);
 				return fail(StatusCodes.FORBIDDEN, {
-					error: decision === 'reject_revoked' ? 'Your Ticket was revoked' : 'Voting needs a Ticket'
+					error: voteRejectionMessage(decision)
 				});
 			}
 

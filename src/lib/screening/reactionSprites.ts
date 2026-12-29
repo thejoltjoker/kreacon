@@ -11,7 +11,6 @@ const STEP_MS = 83;
 const STEP_PX = 8;
 const GOLDEN = 0.618034;
 
-/** Where the big screen takes its Reactions from, and the clock the sprites move on. */
 export type ReactionFeed = {
 	queue: { drain(limit: number): LiveReaction[] };
 	elapsedMs: () => number;
@@ -20,7 +19,6 @@ export type ReactionFeed = {
 export type Sprite = { id: number; emoji: string; at: number };
 
 type SpriteFieldOptions = {
-	/** The item clock: it stands still while the Screening is paused, and so does the field. */
 	now: () => number;
 	lifeMs: number;
 };

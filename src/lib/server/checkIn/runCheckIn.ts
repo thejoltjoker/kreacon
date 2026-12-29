@@ -9,6 +9,7 @@ import {
 	encodeCheckInFlash
 } from './checkInFlash';
 import { decideCheckIn, type CheckInEvent } from './decideCheckIn';
+import { mayForgeClientIp } from './forgedClientIp';
 import { createRunningEventsCache } from './runningEventsCache';
 
 const DEFAULT_TTL_MS = 60_000;
@@ -31,16 +32,20 @@ const runningEvents = createRunningEventsCache({
 			.then((rows) => rows.filter((row) => row.venueNetwork.length > 0))
 });
 
-/** Call after an Event is created or saved so Check-in sees its new window and venue network. */
 export function invalidateRunningEvents() {
 	runningEvents.invalidate();
 }
 
 const checkedIn = new Set<string>();
 
-/** The client IP for Check-in: `getClientAddress()` only, never X-Forwarded-For. */
 function clientIp(event: RequestEvent): string | null {
-	if (env.E2E_FORGE_CLIENT_IP && env.NODE_ENV !== 'production') {
+	if (
+		mayForgeClientIp({
+			forgeFlag: env.E2E_FORGE_CLIENT_IP,
+			nodeEnv: env.NODE_ENV,
+			addressHeader: env.ADDRESS_HEADER
+		})
+	) {
 		const forged = event.request.headers.get('x-client-ip');
 		if (forged) return forged;
 	}

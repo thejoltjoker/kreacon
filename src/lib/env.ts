@@ -9,7 +9,7 @@ const stringBoolean = z.coerce
 		return val === 'true';
 	});
 
-const EnvSchema = z.object({
+const EnvObjectSchema = z.object({
 	DATABASE_URL: z.string(),
 	OAUTH_DISCORD_CLIENT_SECRET: z.string(),
 	OAUTH_DISCORD_REDIRECT_URI: z.string(),
@@ -46,6 +46,14 @@ const EnvSchema = z.object({
 	LOG_LEVEL: LogLevelSchema.optional(),
 	NODE_ENV: z.string().default('development')
 });
+
+const EnvSchema = EnvObjectSchema.refine(
+	(env) => !env.E2E_FORGE_CLIENT_IP || (env.NODE_ENV !== 'production' && !env.ADDRESS_HEADER),
+	{
+		path: ['E2E_FORGE_CLIENT_IP'],
+		message: 'must not be set in production or behind ADDRESS_HEADER'
+	}
+);
 
 export type EnvSchema = z.infer<typeof EnvSchema>;
 

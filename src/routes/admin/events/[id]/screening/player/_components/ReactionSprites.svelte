@@ -16,7 +16,6 @@
 		entryId,
 		feed
 	}: {
-		/** `card` rises up the right-edge lane of the Entry card, `bar` inside the bar's slot. */
 		place: 'card' | 'bar';
 		entryId: string;
 		feed: ReactionFeed;

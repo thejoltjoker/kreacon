@@ -2,7 +2,6 @@ import type { ScreeningItem } from './buildScreeningPlan';
 
 type SavedPosition = { index: number; id: string };
 
-/** Identifies an item across plans, so a re-prepared plan can still find the saved one. */
 function itemId(item: ScreeningItem) {
 	switch (item.kind) {
 		case 'entry':
@@ -39,7 +38,6 @@ function titleOf(item: ScreeningItem) {
 	return null;
 }
 
-/** The position to offer after a reload, or null when the show had not started. */
 export function decideResume(plan: ScreeningItem[], saved: SavedPosition | null) {
 	if (saved == null) return null;
 	const atSaved = plan[saved.index];
