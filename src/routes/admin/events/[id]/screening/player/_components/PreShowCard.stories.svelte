@@ -13,22 +13,26 @@
 </script>
 
 <Story name="Default (motion off)">
-	<CardStage>
-		<PreShowCard
-			eventName="Beacon 2026"
-			tagline="A weekend of creative work"
-			qr={screeningQrFixture}
-		/>
-	</CardStage>
+	{#snippet template()}
+		<CardStage>
+			<PreShowCard
+				eventName="Beacon 2026"
+				tagline="A weekend of creative work"
+				qr={screeningQrFixture}
+			/>
+		</CardStage>
+	{/snippet}
 </Story>
 
 <Story name="Motion">
-	<CardStage>
-		<PreShowCard
-			eventName="Beacon 2026"
-			tagline="A weekend of creative work"
-			qr={screeningQrFixture}
-			motion={motionAt(2500, null)}
-		/>
-	</CardStage>
+	{#snippet template()}
+		<CardStage>
+			<PreShowCard
+				eventName="Beacon 2026"
+				tagline="A weekend of creative work"
+				qr={screeningQrFixture}
+				motion={motionAt(2500, null)}
+			/>
+		</CardStage>
+	{/snippet}
 </Story>

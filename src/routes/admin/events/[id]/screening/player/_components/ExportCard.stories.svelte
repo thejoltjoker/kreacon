@@ -14,9 +14,11 @@
 </script>
 
 <Story name="Entry overlay">
-	<CardStage>
-		<div class="absolute inset-0 bg-neutral-700">
-			<ExportCard card={{ kind: 'overlay', ...entry }} {eventName} tagline="" {qr} {previewUrl} />
-		</div>
-	</CardStage>
+	{#snippet template()}
+		<CardStage>
+			<div class="absolute inset-0 bg-neutral-700">
+				<ExportCard card={{ kind: 'overlay', ...entry }} {eventName} tagline="" {qr} {previewUrl} />
+			</div>
+		</CardStage>
+	{/snippet}
 </Story>

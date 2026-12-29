@@ -54,53 +54,63 @@
 {/snippet}
 
 <Story name="Entry card, steady feed">
-	<CardStage>
-		<EntryCard
-			{eventName}
-			{previewUrl}
-			{entryId}
-			{...base}
-			reactions={fakeFeed({ perSecond: 6, seconds: 600 })}
-		/>
-	</CardStage>
+	{#snippet template()}
+		<CardStage>
+			<EntryCard
+				{eventName}
+				{previewUrl}
+				{entryId}
+				{...base}
+				reactions={fakeFeed({ perSecond: 6, seconds: 600 })}
+			/>
+		</CardStage>
+	{/snippet}
 </Story>
 
 <Story name="Entry card, 300 Reactions in 1 s">
-	<CardStage>
-		<EntryCard
-			{eventName}
-			{previewUrl}
-			{entryId}
-			{...base}
-			reactions={fakeFeed({ perSecond: 300, seconds: 1 })}
-		/>
-	</CardStage>
+	{#snippet template()}
+		<CardStage>
+			<EntryCard
+				{eventName}
+				{previewUrl}
+				{entryId}
+				{...base}
+				reactions={fakeFeed({ perSecond: 300, seconds: 1 })}
+			/>
+		</CardStage>
+	{/snippet}
 </Story>
 
 <Story name="Bar slot, steady feed">
-	<CardStage>
-		<EntryStage {entryId} {...base} reactions={fakeFeed({ perSecond: 6, seconds: 600 })}>
-			{@render still()}
-		</EntryStage>
-	</CardStage>
+	{#snippet template()}
+		<CardStage>
+			<EntryStage {entryId} {...base} reactions={fakeFeed({ perSecond: 6, seconds: 600 })}>
+				{@render still()}
+			</EntryStage>
+		</CardStage>
+	{/snippet}
 </Story>
 
 <Story name="Bar slot, 300 Reactions in 1 s">
-	<CardStage>
-		<EntryStage {entryId} {...base} reactions={fakeFeed({ perSecond: 300, seconds: 1 })}>
-			{@render still()}
-		</EntryStage>
-	</CardStage>
+	{#snippet template()}
+		<CardStage>
+			<EntryStage {entryId} {...base} reactions={fakeFeed({ perSecond: 300, seconds: 1 })}>
+				{@render still()}
+			</EntryStage>
+		</CardStage>
+	{/snippet}
 </Story>
 
 <Story name="Paused, sprites frozen">
-	<CardStage>
-		<EntryCard
-			{eventName}
-			{previewUrl}
-			{entryId}
-			{...base}
-			reactions={fakeFeed({ perSecond: 8, seconds: 600, frozen: true })}
-		/>
-	</CardStage>
+	{#snippet template()}
+		<CardStage>
+			<EntryCard
+				{eventName}
+				{previewUrl}
+				{entryId}
+				{...base}
+				reactions={fakeFeed({ perSecond: 8, seconds: 600, frozen: true })}
+			/>
+		</CardStage>
+	{/snippet}
 </Story>

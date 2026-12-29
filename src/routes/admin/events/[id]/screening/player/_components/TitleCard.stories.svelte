@@ -16,13 +16,19 @@
 </script>
 
 <Story name="Default (motion off)">
-	<CardStage><TitleCard eventName="Beacon 2026" /></CardStage>
+	{#snippet template()}
+		<CardStage><TitleCard eventName="Beacon 2026" /></CardStage>
+	{/snippet}
 </Story>
 
 <Story name="Motion">
-	<CardStage><TitleCard eventName="Beacon 2026" {motion} /></CardStage>
+	{#snippet template()}
+		<CardStage><TitleCard eventName="Beacon 2026" {motion} /></CardStage>
+	{/snippet}
 </Story>
 
 <Story name="Motion, leaving">
-	<CardStage><TitleCard eventName="Beacon 2026" motion={leaving} /></CardStage>
+	{#snippet template()}
+		<CardStage><TitleCard eventName="Beacon 2026" motion={leaving} /></CardStage>
+	{/snippet}
 </Story>
