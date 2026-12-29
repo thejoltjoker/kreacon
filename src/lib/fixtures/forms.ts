@@ -47,3 +47,19 @@ export const successEntryFormFixture: SuperValidated<EntryFormData> = {
 	...filledEntryFormFixture,
 	message: { status: 'success', text: 'Entry saved.' }
 };
+
+const ticketRequiredFormSchema = z.object({
+	ticketRequired: z.boolean()
+});
+
+type TicketRequiredFormData = z.infer<typeof ticketRequiredFormSchema>;
+
+export const ticketRequiredFormFixture: SuperValidated<TicketRequiredFormData> = defaults(
+	{ ticketRequired: true },
+	zod4(ticketRequiredFormSchema)
+);
+
+export const ticketNotRequiredFormFixture: SuperValidated<TicketRequiredFormData> = {
+	...ticketRequiredFormFixture,
+	data: { ticketRequired: false }
+};
