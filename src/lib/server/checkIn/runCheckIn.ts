@@ -9,6 +9,7 @@ import {
 	encodeCheckInFlash
 } from './checkInFlash';
 import { decideCheckIn, type CheckInEvent } from './decideCheckIn';
+import { mayForgeClientIp } from './forgedClientIp';
 import { createRunningEventsCache } from './runningEventsCache';
 
 const DEFAULT_TTL_MS = 60_000;
@@ -38,7 +39,13 @@ export function invalidateRunningEvents() {
 const checkedIn = new Set<string>();
 
 function clientIp(event: RequestEvent): string | null {
-	if (env.E2E_FORGE_CLIENT_IP && env.NODE_ENV !== 'production') {
+	if (
+		mayForgeClientIp({
+			forgeFlag: env.E2E_FORGE_CLIENT_IP,
+			nodeEnv: env.NODE_ENV,
+			addressHeader: env.ADDRESS_HEADER
+		})
+	) {
 		const forged = event.request.headers.get('x-client-ip');
 		if (forged) return forged;
 	}
