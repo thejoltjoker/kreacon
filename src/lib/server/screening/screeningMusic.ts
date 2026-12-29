@@ -6,7 +6,7 @@ import type { db as Db } from '#lib/server/db';
 import { files, screenings } from '#lib/server/db/schema';
 import { loadScreeningSetup } from './loadScreeningSetup';
 
-const MAX_TRACK_SIZE = Number(PUBLIC_MAX_UPLOAD_SIZE) || 10 * 1024 * 1024;
+export const MAX_TRACK_SIZE = Number(PUBLIC_MAX_UPLOAD_SIZE) || 10 * 1024 * 1024;
 
 async function currentTrackIds(tx: typeof Db, eventId: number) {
 	const screening = await tx.query.screenings.findFirst({

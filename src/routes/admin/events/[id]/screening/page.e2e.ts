@@ -126,7 +126,7 @@ test('Screening music rejects wrong formats and oversize files', async ({ page }
 	await removeAllTracks(page);
 
 	await uploadTrack(page, silentWav('track.ogg', 'audio/ogg'));
-	await expect(page.getByTestId('music-error')).toContainText('mp3 or wav');
+	await expect(page.getByTestId('music')).toContainText('must be an mp3 or wav file');
 	await expect(page.getByTestId('music-track')).toHaveCount(0);
 
 	const maxSize = Number(process.env.PUBLIC_MAX_UPLOAD_SIZE) || 10 * 1024 * 1024;
@@ -135,7 +135,7 @@ test('Screening music rejects wrong formats and oversize files', async ({ page }
 		mimeType: 'audio/wav',
 		buffer: Buffer.alloc(maxSize + 1)
 	});
-	await expect(page.getByTestId('music-error')).toContainText('maximum file size');
+	await expect(page.getByTestId('music')).toContainText('maximum file size');
 	await expect(page.getByTestId('music-track')).toHaveCount(0);
 });
 

@@ -1,16 +1,21 @@
 import { error, fail } from '@sveltejs/kit';
 import { StatusCodes } from 'http-status-codes';
-import { parseScreeningForm } from '#lib/schemas/screeningSchema';
+import { createMusicTrackSchema, parseScreeningForm } from '#lib/schemas/screeningSchema';
 import db from '#lib/server/db';
 import { loadScreeningSetup } from '#lib/server/screening/loadScreeningSetup';
 import {
+	MAX_TRACK_SIZE,
 	addScreeningTrack,
 	moveScreeningTrack,
 	removeScreeningTrack
 } from '#lib/server/screening/screeningMusic';
 import { saveScreening } from '#lib/server/screening/saveScreening';
+import { setError, superValidate } from 'sveltekit-superforms';
+import { zod4 } from 'sveltekit-superforms/adapters';
 import { adminCheck } from '../../../utils';
 import type { Actions, PageServerLoad } from './$types';
+
+const musicTrackSchema = createMusicTrackSchema(MAX_TRACK_SIZE);
 
 const toMs = (seconds: number) => Math.round(seconds * 1000);
 
@@ -28,7 +33,8 @@ export const load = (async ({ params, locals }) => {
 	if (setup == null) {
 		return error(StatusCodes.NOT_FOUND, { message: 'Event not found' });
 	}
-	return { ...setup, title: { text: 'Events', href: '/admin/events' } };
+	const trackForm = await superValidate(zod4(musicTrackSchema));
+	return { ...setup, trackForm, title: { text: 'Events', href: '/admin/events' } };
 }) satisfies PageServerLoad;
 
 export const actions = {
@@ -54,13 +60,13 @@ export const actions = {
 	uploadTrack: async ({ request, params, locals }) => {
 		adminCheck(locals);
 		const eventId = eventIdFrom(params);
-		const file = (await request.formData()).get('track');
-		if (!(file instanceof File) || file.size === 0) {
-			return fail(StatusCodes.BAD_REQUEST, { message: 'Choose a music track to upload' });
+		const trackForm = await superValidate(request, zod4(musicTrackSchema));
+		if (!trackForm.valid) return fail(StatusCodes.BAD_REQUEST, { trackForm });
+		const result = await addScreeningTrack(db, eventId, trackForm.data.track);
+		if (!result.ok) {
+			return setError(trackForm, 'track', result.message, { status: StatusCodes.BAD_REQUEST });
 		}
-		const result = await addScreeningTrack(db, eventId, file);
-		if (!result.ok) return fail(StatusCodes.BAD_REQUEST, { message: result.message });
-		return { uploaded: true };
+		return { trackForm, uploaded: true };
 	},
 	moveTrack: async ({ request, params, locals }) => {
 		adminCheck(locals);
