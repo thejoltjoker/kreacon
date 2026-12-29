@@ -4,10 +4,11 @@ const RECORDING_MIME_TYPES = ['video/mp4', 'video/quicktime'] as const;
 export const RECORDING_NUDGE =
 	"Add a Recording so your Entry plays in the Screening. Without one it's shown live at the end, if time allows.";
 
-export const categoryAcceptsRecording = (mediaType: MediaType) => mediaType === 'archive';
+export const categoryAcceptsRecording = (mediaType: MediaType | undefined) =>
+	mediaType === 'archive';
 
 export function checkRecording(opts: {
-	mediaType: MediaType;
+	mediaType: MediaType | undefined;
 	file: { type: string; size: number } | null;
 	maxSize: number;
 }): string | null {

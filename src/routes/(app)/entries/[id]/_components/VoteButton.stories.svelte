@@ -16,3 +16,7 @@
 <Story name="Voting closed" args={{ isOpenForVoting: false }} />
 
 <Story name="Signed out" args={{ isSignedIn: false }} />
+
+<Story name="Needs a Ticket" args={{ voteTicket: 'missing', eventName: 'Beacon 2026' }} />
+
+<Story name="Ticket revoked" args={{ voteTicket: 'revoked', eventName: 'Beacon 2026' }} />

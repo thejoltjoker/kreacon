@@ -31,7 +31,8 @@ export const entryDetailWith = {
 			id: true,
 			votingOpenAt: true,
 			votingCloseAt: true,
-			resultsPublishedAt: true
+			resultsPublishedAt: true,
+			ticketRequired: true
 		}
 	},
 	preview: {

@@ -54,7 +54,7 @@ async function eventIdByName(name: string) {
 
 async function submitEntry(
 	page: Page,
-	opts: { eventId: number; categoryId: number; title: string }
+	opts: { eventId: number; categoryId: number; title: string; withPreview?: boolean }
 ) {
 	return page.request.post('/entries/create', {
 		headers: { origin: new URL(page.url()).origin, accept: 'application/json' },
@@ -63,7 +63,7 @@ async function submitEntry(
 			categoryId: String(opts.categoryId),
 			title: opts.title,
 			mediaId: crypto.randomUUID(),
-			previewId: crypto.randomUUID(),
+			...(opts.withPreview === false ? {} : { previewId: crypto.randomUUID() }),
 			license: 'cc0'
 		},
 		maxRedirects: 0
@@ -76,6 +76,7 @@ async function expectRedirectToEntry(response: APIResponse) {
 	const body = (await response.json()) as { type: string; status: number; location: string };
 	expect(body).toMatchObject({ type: 'redirect', status: StatusCodes.SEE_OTHER });
 	expect(body.location).toMatch(/^\/entries\/\w+$/);
+	return body.location;
 }
 
 test('User submits without a Ticket when Ticket required is off, and reuses the issued Ticket', async ({
@@ -100,13 +101,19 @@ test('User submits without a Ticket when Ticket required is off, and reuses the 
 	});
 	await expectRedirectToEntry(first);
 
-	// A second Entry in the same Event reuses the Ticket.
+	// A second Entry in the same Event reuses the Ticket. It is audio, so it needs no Preview.
 	const second = await submitEntry(page, {
 		eventId: openFloorId,
 		categoryId: PREHISTORIC_SOUNDS,
-		title: 'Second open entry'
+		title: 'Second open entry',
+		withPreview: false
 	});
-	await expectRedirectToEntry(second);
+	const secondLocation = await expectRedirectToEntry(second);
+	await page.goto(secondLocation);
+	await expect(page.locator('media-poster-image')).toHaveAttribute(
+		'src',
+		'/images/audio-stand-in.png'
+	);
 
 	await page.goto('/profile');
 	await expect(page.getByText('Open Floor')).toHaveCount(1);
@@ -276,4 +283,18 @@ test('User submits an archive Entry with a Recording and sees it on the Entry pa
 		}
 		await db.delete(files).where(eq(files.id, badRecording.id));
 	}
+});
+
+test('An image Entry must come with a Preview', async ({ page }) => {
+	test.setTimeout(60_000);
+	const openFloorId = await eventIdByName('Open Floor');
+
+	await loginAs(page, NEWCOMER_EMAIL);
+	const response = await submitEntry(page, {
+		eventId: openFloorId,
+		categoryId: ARCHEOLOGICAL_PHOTOGRAPHY,
+		title: 'Image without Preview',
+		withPreview: false
+	});
+	expect(response.status()).toBe(StatusCodes.BAD_REQUEST);
 });

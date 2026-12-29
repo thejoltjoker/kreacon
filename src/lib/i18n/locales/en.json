@@ -4,6 +4,8 @@
 	"closed": "Closed",
 	"participants": "Participants",
 	"submitting_to": "Submitting to",
+	"preview_optional": "Preview (optional)",
+	"your_cover_art_if_the_track_has_some": "Your cover art, if the track has some.",
 	"entries": "Entries",
 	"sign_out": "Sign out",
 	"you_already_reacted_to_this_entry": "You already reacted to this entry.",
@@ -166,5 +168,11 @@
 	"no_ticket_needed_for": "No ticket needed for",
 	"just_submit_an_entry": "Just submit an entry.",
 	"ticket_required": "Ticket required",
-	"when_off_any_signed_in_user_can_submit_entries_without_a_ticket": "When off, any signed-in user can submit Entries without a Ticket."
+	"when_off_any_signed_in_user_can_submit_entries_without_a_ticket": "When off, any signed-in user can submit Entries without a Ticket.",
+	"origin": "Origin",
+	"all": "All",
+	"booking": "Booking",
+	"issued": "Issued",
+	"check_in": "Check-in",
+	"filter_by_origin": "Filter by origin"
 }

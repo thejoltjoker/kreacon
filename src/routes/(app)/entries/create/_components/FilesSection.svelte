@@ -7,25 +7,24 @@
 	import type { SuperForm } from 'sveltekit-superforms';
 	import SubmittingTo from './SubmittingTo.svelte';
 	import { page } from '$app/state';
-	import { PUBLIC_MAX_UPLOAD_SIZE } from '$app/env/public';
 	import { t } from '#lib/i18n';
+	import { isPreviewRequired } from '#lib/entries/preview';
+	import { PUBLIC_MAX_UPLOAD_SIZE } from '$app/env/public';
 	import { RECORDING_NUDGE, categoryAcceptsRecording } from '#lib/entries/recording';
 	import { checkRecordingFile } from '#lib/entries/recordingDimensions';
 	import { fileTypeFromBlob } from 'file-type';
-	import type { MediaType } from '#lib/types/mediaTypes';
 	import type { PageData } from '../$types';
 	let { form } = getContext<SuperForm<CreateEntrySchema>>('superform');
 	let { isValid = $bindable() }: { isValid: boolean } = $props();
-	const maxUploadSize = Number(PUBLIC_MAX_UPLOAD_SIZE) || 10 * 1024 * 1024;
-	const data = page.data as PageData;
-	const categoryMediaType: MediaType | undefined = $derived(
-		data.events
+	let events = $derived((page.data as PageData).events);
+	let category = $derived(
+		events
 			?.find((e) => e.eventId?.toString() === $form.eventId.toString())
-			?.categories.find((c) => String(c.id) === String($form.categoryId))?.mediaType
+			?.categories.find((c) => String(c.id) === String($form.categoryId))
 	);
-	const showRecording = $derived(
-		categoryMediaType != null && categoryAcceptsRecording(categoryMediaType)
-	);
+	let previewRequired = $derived(category == null || isPreviewRequired(category.mediaType));
+	const maxUploadSize = Number(PUBLIC_MAX_UPLOAD_SIZE) || 10 * 1024 * 1024;
+	let showRecording = $derived(category != null && categoryAcceptsRecording(category.mediaType));
 	$effect(() => {
 		if (!showRecording && $form.recordingId != null) $form.recordingId = undefined;
 	});
@@ -36,15 +35,17 @@
 		return message && $t(message);
 	}
 	$effect(() => {
-		isValid = createEntrySchema
-			.pick({
-				mediaId: true,
-				thumbnailId: true,
-				previewId: true,
-				proofId: true,
-				recordingId: true
-			})
-			.safeParse($form).success;
+		isValid =
+			createEntrySchema
+				.pick({
+					mediaId: true,
+					thumbnailId: true,
+					previewId: true,
+					proofId: true,
+					recordingId: true
+				})
+				.safeParse($form).success &&
+			(!previewRequired || $form.previewId != null);
 	});
 </script>
 
@@ -58,9 +59,12 @@
 			mediaType="image"
 			maxFileSize={1024 * 1024 * 10}
 			field="previewId"
-			label="Preview"
+			label={previewRequired ? 'Preview' : $t('Preview (optional)')}
 			labelProps={{ class: 'text-2xl font-bold' }}
 		/>
+		{#if !previewRequired}
+			<p class="text-shade-300">{$t('Your cover art, if the track has some.')}</p>
+		{/if}
 	</div>
 	<div class="mt-sm w-full">
 		<FileField

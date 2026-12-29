@@ -32,7 +32,7 @@ export const entries = pgTable(
 		// Files
 		mediaId: uuid('media_id').notNull(),
 		thumbnailId: uuid('thumbnail_id'), // Stale for now
-		previewId: uuid('preview_id').notNull(),
+		previewId: uuid('preview_id'),
 		proofId: uuid('proof_id'),
 		recordingId: uuid('recording_id'),
 		...timestamps

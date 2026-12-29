@@ -10,7 +10,10 @@ import { eq } from 'drizzle-orm';
 const MAX_RECORDING_SIZE = Number(PUBLIC_MAX_UPLOAD_SIZE) || 10 * 1024 * 1024;
 const MISSING_FILE = { type: '', size: 0 };
 
-export async function assertValidRecording(recordingId: string | undefined, mediaType: MediaType) {
+export async function assertValidRecording(
+	recordingId: string | undefined,
+	mediaType: MediaType | undefined
+) {
 	if (recordingId == null) return;
 	const file = await db.query.files.findFirst({
 		where: eq(files.id, recordingId),

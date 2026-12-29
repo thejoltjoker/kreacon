@@ -11,8 +11,9 @@
 	interface Props {
 		isOpen: boolean;
 		form: PageData['ticketForm'];
+		action?: string;
 	}
-	let { isOpen = $bindable(), form }: Props = $props();
+	let { isOpen = $bindable(), form, action = '?/addTicket' }: Props = $props();
 
 	const {
 		form: ticketForm,
@@ -38,7 +39,7 @@
 		<Dialog.Content
 			class="card border-muted-foreground bg-bg fixed top-1/2 left-1/2 z-50 w-full max-w-[94%] -translate-x-1/2 -translate-y-1/2 overflow-hidden border p-0 shadow-lg outline-none sm:max-w-(--breakpoint-sm) md:w-full"
 		>
-			<form method="POST" action="?/addTicket" use:ticketEnhance>
+			<form method="POST" {action} use:ticketEnhance>
 				<Dialog.Title
 					class="h-form bg-muted-background flex w-full flex-col items-center justify-center font-bold"
 				>
