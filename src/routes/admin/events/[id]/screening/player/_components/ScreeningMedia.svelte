@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { MediaType } from '#lib/types/mediaTypes';
+	import AudioStage from './AudioStage.svelte';
 	import Backdrop from './Backdrop.svelte';
 
 	let {
@@ -7,6 +8,7 @@
 		mediaUrl,
 		recordingUrl,
 		previewUrl,
+		hasPreview = true,
 		onended,
 		onfailed
 	}: {
@@ -14,6 +16,8 @@
 		mediaUrl: string | null;
 		recordingUrl: string | null;
 		previewUrl: string;
+		/** False for an audio Entry without a Preview: the scene plays with no artwork. */
+		hasPreview?: boolean;
 		onended: () => void;
 		onfailed: () => void;
 	} = $props();
@@ -36,10 +40,7 @@
 	{:else if mediaType === 'image' && mediaUrl}
 		<img src={mediaUrl} alt="" class="h-full w-full object-contain" />
 	{:else if mediaType === 'audio'}
-		<img src={previewUrl} alt="" class="h-full w-full object-contain" />
-		{#if mediaUrl}
-			<audio src={mediaUrl} autoplay {onended} onerror={onfailed}></audio>
-		{/if}
+		<AudioStage src={mediaUrl} artworkUrl={hasPreview ? previewUrl : null} {onended} {onfailed} />
 	{:else}
 		<Backdrop src={previewUrl} blur={0} opacity={0.9} />
 	{/if}
