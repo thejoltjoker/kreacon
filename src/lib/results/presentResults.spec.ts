@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { presentResults, type ResultEntryInfo } from './presentResults';
+import type { RankedEntry } from './rankEntries';
 
 function info(id: string, categoryId: number): ResultEntryInfo {
 	return {
@@ -9,6 +10,10 @@ function info(id: string, categoryId: number): ResultEntryInfo {
 		previewUrl: `/p/${id}.png`,
 		user: { username: `user-${id}`, avatarUrl: null }
 	};
+}
+
+function ranked(entryId: string, rank: number | null): RankedEntry {
+	return { entryId, rank, votes: rank === null ? 0 : 1, reactions: 0 };
 }
 
 const categories = [
@@ -30,7 +35,7 @@ describe('presentResults', () => {
 	it('lists the Audience Favorite with its Category name', () => {
 		const result = presentResults(
 			{
-				categories: [{ categoryId: 2, entries: [{ entryId: 'a', rank: 1 }] }],
+				categories: [{ categoryId: 2, entries: [ranked('a', 1)] }],
 				winners: ['a'],
 				audienceFavorite: ['a']
 			},
@@ -52,14 +57,10 @@ describe('presentResults', () => {
 		const result = presentResults(
 			{
 				categories: [
-					{ categoryId: 2, entries: [{ entryId: 'c', rank: 1 }] },
+					{ categoryId: 2, entries: [ranked('c', 1)] },
 					{
 						categoryId: 1,
-						entries: [
-							{ entryId: 'a', rank: 1 },
-							{ entryId: 'b', rank: 1 },
-							{ entryId: 'd', rank: 3 }
-						]
+						entries: [ranked('a', 1), ranked('b', 1), ranked('d', 3)]
 					}
 				],
 				winners: ['c', 'a', 'b'],
@@ -81,10 +82,10 @@ describe('presentResults', () => {
 		]);
 	});
 
-	it('shows no winner for a Category whose rank-1 Entries have no Votes', () => {
+	it('shows no winner and no rank in a Category where no Entry has Votes', () => {
 		const result = presentResults(
 			{
-				categories: [{ categoryId: 2, entries: [{ entryId: 'c', rank: 1 }] }],
+				categories: [{ categoryId: 2, entries: [ranked('c', null)] }],
 				winners: [],
 				audienceFavorite: []
 			},
@@ -92,13 +93,13 @@ describe('presentResults', () => {
 			categories
 		);
 		expect(result.winners).toEqual([]);
-		expect(result.categories[0].entries[0].rank).toBe(1);
+		expect(result.categories[0].entries[0].rank).toBeNull();
 	});
 
 	it('gives each Category a stable anchor id', () => {
 		const result = presentResults(
 			{
-				categories: [{ categoryId: 2, entries: [{ entryId: 'c', rank: 1 }] }],
+				categories: [{ categoryId: 2, entries: [ranked('c', 1)] }],
 				winners: ['c'],
 				audienceFavorite: []
 			},
@@ -112,7 +113,7 @@ describe('presentResults', () => {
 	it('skips ranked Entries it has no details for', () => {
 		const result = presentResults(
 			{
-				categories: [{ categoryId: 1, entries: [{ entryId: 'x', rank: 1 }] }],
+				categories: [{ categoryId: 1, entries: [ranked('x', 1)] }],
 				winners: ['x'],
 				audienceFavorite: ['x']
 			},

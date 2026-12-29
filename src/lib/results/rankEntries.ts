@@ -11,9 +11,16 @@ export type RankableEntry = {
 	reactions: { userId: string }[];
 };
 
-export type RankedEntry = { entryId: string; rank: number };
+export type NamedCategory = { id: number; name: string };
 
-export type CategoryRanking = { categoryId: number; entries: RankedEntry[] };
+export type RankedEntry = {
+	entryId: string;
+	rank: number | null;
+	votes: number;
+	reactions: number;
+};
+
+type CategoryRanking = { categoryId: number; entries: RankedEntry[] };
 
 export type EventRanking = {
 	categories: CategoryRanking[];
@@ -21,54 +28,56 @@ export type EventRanking = {
 	audienceFavorite: string[];
 };
 
-type Scored = { id: string; categoryId: number; votes: number; total: number };
+type Tally = { id: string; categoryId: number; votes: number; reactions: number };
 
-function byVotesThenTotal(a: Scored, b: Scored) {
-	return b.votes - a.votes || b.total - a.total;
+const votesPlusReactions = (item: Tally) => item.votes + item.reactions;
+
+function byVotesThenVotesPlusReactions(a: Tally, b: Tally) {
+	return b.votes - a.votes || votesPlusReactions(b) - votesPlusReactions(a);
 }
 
-function isLevel(a: Scored, b: Scored) {
-	return a.votes === b.votes && a.total === b.total;
+function isLevel(a: Tally, b: Tally) {
+	return a.votes === b.votes && votesPlusReactions(a) === votesPlusReactions(b);
 }
 
 export function rankEntries(entries: RankableEntry[]): EventRanking {
-	const scored: Scored[] = entries.filter(canPublicViewerSeeEntry).map((entry) => {
-		const reactions = entry.reactions.filter((r) => r.userId !== entry.userId).length;
-		return {
-			id: entry.id,
-			categoryId: entry.categoryId,
-			votes: entry.votes,
-			total: entry.votes + reactions
-		};
-	});
+	const tallies: Tally[] = entries.filter(canPublicViewerSeeEntry).map((entry) => ({
+		id: entry.id,
+		categoryId: entry.categoryId,
+		votes: entry.votes,
+		reactions: entry.reactions.filter((r) => r.userId !== entry.userId).length
+	}));
 
-	const byCategory = new Map<number, Scored[]>();
-	for (const item of scored) {
+	const byCategory = new Map<number, Tally[]>();
+	for (const item of tallies) {
 		const list = byCategory.get(item.categoryId) ?? [];
 		list.push(item);
 		byCategory.set(item.categoryId, list);
 	}
 
 	const categories: CategoryRanking[] = [...byCategory].map(([categoryId, items]) => {
-		const sorted = [...items].sort(byVotesThenTotal);
+		const sorted = [...items].sort(byVotesThenVotesPlusReactions);
+		const hasVotes = sorted[0].votes > 0;
 		let rank = 1;
 		return {
 			categoryId,
 			entries: sorted.map((item, index) => {
 				if (index > 0 && !isLevel(sorted[index - 1], item)) rank = index + 1;
-				return { entryId: item.id, rank };
+				return {
+					entryId: item.id,
+					rank: hasVotes ? rank : null,
+					votes: item.votes,
+					reactions: item.reactions
+				};
 			})
 		};
 	});
 
-	const votesById = new Map(scored.map((item) => [item.id, item.votes]));
 	const winners = categories.flatMap(({ entries: ranked }) =>
-		ranked
-			.filter((item) => item.rank === 1 && (votesById.get(item.entryId) ?? 0) > 0)
-			.map((item) => item.entryId)
+		ranked.filter((item) => item.rank === 1).map((item) => item.entryId)
 	);
 
-	const overall = [...scored].sort(byVotesThenTotal);
+	const overall = [...tallies].sort(byVotesThenVotesPlusReactions);
 	const top = overall[0];
 	const audienceFavorite =
 		top && top.votes > 0 ? overall.filter((item) => isLevel(top, item)).map((item) => item.id) : [];

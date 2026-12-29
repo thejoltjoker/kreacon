@@ -92,7 +92,7 @@ export const load = (async ({ locals, url }) => {
 				.map((event) => [event.id, event])
 		).values()
 	).sort((a, b) => (a.name > b.name ? 1 : -1));
-	const marks = await loadEntryMarks(queryResult.entries, isAdmin(locals));
+	const marks = await loadEntryMarks(queryResult.entries, { isAdmin: isAdmin(locals) });
 	return {
 		entries: queryResult.entries,
 		marks,

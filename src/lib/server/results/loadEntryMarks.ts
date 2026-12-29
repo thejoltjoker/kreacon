@@ -5,11 +5,11 @@ import {
 	type EventResults,
 	type MarkableEntry
 } from '#lib/results/entryMarks';
-import { resultsVisible } from '#lib/results/resultsPublication';
+import { resultsVisible, type ResultsViewer } from '#lib/results/resultsPublication';
 import { inArray } from 'drizzle-orm';
 import { loadRankedEvents } from './loadRankedEvents';
 
-async function loadVisibleEventResults(eventIds: number[], viewerIsAdmin: boolean) {
+async function loadVisibleRankings(eventIds: number[], viewer: ResultsViewer) {
 	const resultsByEvent = new Map<number, EventResults>();
 	if (eventIds.length === 0) return resultsByEvent;
 
@@ -17,7 +17,7 @@ async function loadVisibleEventResults(eventIds: number[], viewerIsAdmin: boolea
 		where: (table) => inArray(table.id, eventIds),
 		columns: { id: true, name: true, resultsPublishedAt: true }
 	});
-	const visibleEvents = events.filter((event) => resultsVisible(event, { isAdmin: viewerIsAdmin }));
+	const visibleEvents = events.filter((event) => resultsVisible(event, viewer));
 	if (visibleEvents.length === 0) return resultsByEvent;
 
 	const ranked = await loadRankedEvents(
@@ -33,10 +33,10 @@ async function loadVisibleEventResults(eventIds: number[], viewerIsAdmin: boolea
 
 export async function loadEntryMarks(
 	entries: MarkableEntry[],
-	viewerIsAdmin: boolean
+	viewer: ResultsViewer
 ): Promise<Record<string, EntryMarks>> {
 	const eventIds = [...new Set(entries.map((entry) => entry.eventId))];
-	const resultsByEvent = await loadVisibleEventResults(eventIds, viewerIsAdmin);
+	const resultsByEvent = await loadVisibleRankings(eventIds, viewer);
 
 	const marks: Record<string, EntryMarks> = {};
 	for (const entry of entries) {

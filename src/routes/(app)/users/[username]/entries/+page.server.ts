@@ -27,7 +27,7 @@ export const load = (async ({ params, url, locals }) => {
 		})
 	);
 
-	const marks = await loadEntryMarks(result.entries, isAdmin(locals));
+	const marks = await loadEntryMarks(result.entries, { isAdmin: isAdmin(locals) });
 
 	return {
 		entries: result.entries,

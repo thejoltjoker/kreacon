@@ -28,10 +28,8 @@
 						<a class="underline" href={`/entries/${entry.entryId}`}>
 							{entry.title}
 						</a>
-						<span class="text-shade-300">
-							{entry.username} · {entry.votes}
-							{$t('Votes')}
-						</span>
+						<span class="text-shade-300">{entry.username}</span>
+						<span class="text-shade-300">{entry.votes} {$t('Votes')}</span>
 					</li>
 				{/each}
 			</ul>
@@ -44,15 +42,13 @@
 			<ol class="gap-xs flex flex-col">
 				{#each category.entries as entry (entry.entryId)}
 					<li class="gap-sm flex items-baseline">
-						<span class="w-8 font-bold">#{entry.rank}</span>
+						<span class="w-8 font-bold">{entry.rank == null ? '' : `#${entry.rank}`}</span>
 						<a class="underline" href={`/entries/${entry.entryId}`}>
 							{entry.title}
 						</a>
-						<span class="text-shade-300">
-							{entry.username} · {entry.votes}
-							{$t('Votes')} · {entry.reactions}
-							{$t('Reactions')}
-						</span>
+						<span class="text-shade-300">{entry.username}</span>
+						<span class="text-shade-300">{entry.votes} {$t('Votes')}</span>
+						<span class="text-shade-300">{entry.reactions} {$t('Reactions')}</span>
 					</li>
 				{/each}
 			</ol>

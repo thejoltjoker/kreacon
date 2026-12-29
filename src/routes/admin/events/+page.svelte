@@ -11,6 +11,7 @@
 		TicketIcon
 	} from '@lucide/svelte';
 	import { invalidateAll } from '$app/navigation';
+	import { canPublishResults } from '#lib/results/resultsPublication';
 	import EntityFilterBar from '../_components/EntityFilterBar.svelte';
 	import EntityList from '../_components/EntityList.svelte';
 	import type { PageData } from './$types';
@@ -62,7 +63,8 @@
 			label: $t('Publish results'),
 			icon: EyeIcon,
 			isHidden: (item) =>
-				item.resultsPublishedAt != null || new Date(item.votingCloseAt) > new Date(),
+				item.resultsPublishedAt != null ||
+				!canPublishResults({ votingCloseAt: new Date(item.votingCloseAt) }, new Date()),
 			onClick: (item) => postResultsAction('publishResults', item.id)
 		},
 		{

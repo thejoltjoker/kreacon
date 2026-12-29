@@ -4,7 +4,7 @@
 
 	interface Props {
 		entry: ResultEntry;
-		rank: number;
+		rank: number | null;
 	}
 
 	let { entry, rank }: Props = $props();
@@ -20,11 +20,13 @@
 			alt={entry.title}
 			class="col-1 row-1 h-full w-full object-cover text-transparent"
 		/>
-		<span
-			class="px-sm py-3xs absolute top-2 left-2 rounded-full bg-black/75 text-sm font-bold backdrop-blur"
-		>
-			#{rank}
-		</span>
+		{#if rank != null}
+			<span
+				class="px-sm py-3xs absolute top-2 left-2 rounded-full bg-black/75 text-sm font-bold backdrop-blur"
+			>
+				#{rank}
+			</span>
+		{/if}
 		<div
 			class="gap-xs col-1 row-1 flex h-full w-full flex-col items-center justify-center bg-transparent opacity-0 backdrop-blur-none transition-all group-hover:bg-black/60 group-hover:opacity-100 group-hover:backdrop-blur-sm"
 		>

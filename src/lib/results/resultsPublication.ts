@@ -1,6 +1,8 @@
+export type ResultsViewer = { isAdmin: boolean };
+
 export function resultsVisible(
 	event: { resultsPublishedAt: Date | null },
-	viewer: { isAdmin: boolean }
+	viewer: ResultsViewer
 ): boolean {
 	return viewer.isAdmin || event.resultsPublishedAt != null;
 }

@@ -1,6 +1,6 @@
 import { isEntryTicketHidden } from '#lib/entryVisibility';
 import { isBetweenDates } from '#lib/helpers/isBetweenDates';
-import { resultsVisible } from '#lib/results/resultsPublication';
+import { resultsVisible, type ResultsViewer } from '#lib/results/resultsPublication';
 import type { loadVisibleEntryDetail } from './loadEntryDetail';
 
 type EntryDetailResult = Awaited<ReturnType<typeof loadVisibleEntryDetail>>;
@@ -17,7 +17,7 @@ function isEntryOpenForVoting(entry: NonNullable<NonNullable<EntryDetailResult>[
 export function presentEntryDetailPage(
 	result: EntryDetailResult,
 	user: App.Locals['user'],
-	viewerIsAdmin: boolean
+	viewer: ResultsViewer
 ) {
 	if (result == null) {
 		return {
@@ -32,13 +32,14 @@ export function presentEntryDetailPage(
 	}
 
 	const { entry, ownerTicket, voteCount } = result;
+	const { resultsPublishedAt, ...event } = entry.event;
 	return {
-		entry,
+		entry: { ...entry, event },
 		user,
 		isVoted: (entry.votes?.length ?? 0) > 0,
 		title: entryTitle(entry),
 		isOpenForVoting: isEntryOpenForVoting(entry),
 		ticketRevoked: isEntryTicketHidden(ownerTicket),
-		voteCount: resultsVisible(entry.event, { isAdmin: viewerIsAdmin }) ? voteCount : null
+		voteCount: resultsVisible({ resultsPublishedAt }, viewer) ? voteCount : null
 	};
 }

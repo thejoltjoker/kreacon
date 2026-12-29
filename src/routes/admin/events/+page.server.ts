@@ -94,6 +94,11 @@ export const actions = {
 	unpublishResults: async ({ request, locals }) => {
 		const eventId = await parseResultsRequest(request, locals);
 		if (eventId == null) return fail(StatusCodes.BAD_REQUEST, { message: 'Invalid event' });
-		await db.update(events).set({ resultsPublishedAt: null }).where(eq(events.id, eventId));
+		const [unpublished] = await db
+			.update(events)
+			.set({ resultsPublishedAt: null })
+			.where(eq(events.id, eventId))
+			.returning({ id: events.id });
+		if (!unpublished) return fail(StatusCodes.NOT_FOUND, { message: 'Event not found' });
 	}
 } satisfies Actions;

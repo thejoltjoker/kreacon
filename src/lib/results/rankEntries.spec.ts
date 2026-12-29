@@ -15,6 +15,13 @@ function entry(overrides: Partial<RankableEntry> & { id: string }): RankableEntr
 	};
 }
 
+function ranks(result: ReturnType<typeof rankEntries>) {
+	return result.categories.map(({ categoryId, entries }) => ({
+		categoryId,
+		entries: entries.map(({ entryId, rank }) => ({ entryId, rank }))
+	}));
+}
+
 function reactions(n: number) {
 	return Array.from({ length: n }, (_, i) => ({ userId: `fan-${i}` }));
 }
@@ -30,7 +37,7 @@ describe('rankEntries', () => {
 			entry({ id: 'b', votes: 3 }),
 			entry({ id: 'c', votes: 2 })
 		]);
-		expect(result.categories).toEqual([
+		expect(ranks(result)).toEqual([
 			{
 				categoryId: 1,
 				entries: [
@@ -47,7 +54,7 @@ describe('rankEntries', () => {
 			entry({ id: 'a', votes: 2, reactions: reactions(1) }),
 			entry({ id: 'b', votes: 2, reactions: reactions(3) })
 		]);
-		expect(result.categories[0].entries).toEqual([
+		expect(ranks(result)[0].entries).toEqual([
 			{ entryId: 'b', rank: 1 },
 			{ entryId: 'a', rank: 2 }
 		]);
@@ -67,7 +74,7 @@ describe('rankEntries', () => {
 			entry({ id: 'b', votes: 5 }),
 			entry({ id: 'c', votes: 2 })
 		]);
-		expect(result.categories[0].entries).toEqual([
+		expect(ranks(result)[0].entries).toEqual([
 			{ entryId: 'a', rank: 1 },
 			{ entryId: 'b', rank: 1 },
 			{ entryId: 'c', rank: 3 }
@@ -79,7 +86,7 @@ describe('rankEntries', () => {
 			entry({ id: 'a', userId: 'u1', votes: 1, reactions: [{ userId: 'u1' }, { userId: 'u1' }] }),
 			entry({ id: 'b', votes: 1, reactions: reactions(1) })
 		]);
-		expect(result.categories[0].entries).toEqual([
+		expect(ranks(result)[0].entries).toEqual([
 			{ entryId: 'b', rank: 1 },
 			{ entryId: 'a', rank: 2 }
 		]);
@@ -90,7 +97,7 @@ describe('rankEntries', () => {
 			entry({ id: 'a', votes: 9, status: 'rejected' }),
 			entry({ id: 'b', votes: 1 })
 		]);
-		expect(result.categories[0].entries).toEqual([{ entryId: 'b', rank: 1 }]);
+		expect(ranks(result)[0].entries).toEqual([{ entryId: 'b', rank: 1 }]);
 	});
 
 	it('excludes Entries whose owner has a revoked or missing Ticket', () => {
@@ -99,7 +106,7 @@ describe('rankEntries', () => {
 			entry({ id: 'b', votes: 1 }),
 			entry({ id: 'c', votes: 4, ticket: null })
 		]);
-		expect(result.categories[0].entries).toEqual([{ entryId: 'b', rank: 1 }]);
+		expect(ranks(result)[0].entries).toEqual([{ entryId: 'b', rank: 1 }]);
 	});
 
 	it('ranks each Category on its own', () => {
@@ -108,7 +115,7 @@ describe('rankEntries', () => {
 			entry({ id: 'b', categoryId: 2, votes: 7 }),
 			entry({ id: 'c', categoryId: 2, votes: 3 })
 		]);
-		expect(result.categories).toEqual([
+		expect(ranks(result)).toEqual([
 			{ categoryId: 1, entries: [{ entryId: 'a', rank: 1 }] },
 			{
 				categoryId: 2,
@@ -136,18 +143,39 @@ describe('rankEntries', () => {
 			expect(result.winners).toEqual(['a', 'b', 'd']);
 		});
 
-		it('are empty for a Category whose top Entries have no Votes, ranks kept', () => {
+		it('are empty for a Category where no Entry has Votes', () => {
 			const result = rankEntries([
 				entry({ id: 'a', categoryId: 1, votes: 0, reactions: reactions(1) }),
 				entry({ id: 'b', categoryId: 1, votes: 0 }),
 				entry({ id: 'c', categoryId: 2, votes: 3 })
 			]);
 			expect(result.winners).toEqual(['c']);
-			expect(result.categories[0].entries).toEqual([
-				{ entryId: 'a', rank: 1 },
-				{ entryId: 'b', rank: 2 }
-			]);
 		});
+	});
+
+	it('leaves Entries unranked in a Category where no Entry has Votes', () => {
+		const result = rankEntries([
+			entry({ id: 'a', categoryId: 1, votes: 0, reactions: reactions(1) }),
+			entry({ id: 'b', categoryId: 1, votes: 0 })
+		]);
+		expect(ranks(result)[0].entries).toEqual([
+			{ entryId: 'a', rank: null },
+			{ entryId: 'b', rank: null }
+		]);
+	});
+
+	it('reports each ranked Entry with its Votes and Reactions from others', () => {
+		const result = rankEntries([
+			entry({
+				id: 'a',
+				userId: 'u1',
+				votes: 2,
+				reactions: [{ userId: 'u1' }, { userId: 'fan-0' }, { userId: 'fan-1' }]
+			})
+		]);
+		expect(result.categories[0].entries).toEqual([
+			{ entryId: 'a', rank: 1, votes: 2, reactions: 2 }
+		]);
 	});
 
 	describe('Audience Favorite', () => {

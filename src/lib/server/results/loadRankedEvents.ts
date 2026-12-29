@@ -2,7 +2,7 @@ import type { db as Db } from '#lib/server/db';
 import { rankEntries } from '#lib/results/rankEntries';
 import { inArray } from 'drizzle-orm';
 
-type Tx = Pick<typeof Db, 'query'>;
+export type Tx = Pick<typeof Db, 'query'>;
 
 export async function loadRankedEvents(tx: Tx, eventIds: number[]) {
 	const rows = eventIds.length === 0 ? [] : await loadRows(tx, eventIds);
@@ -15,6 +15,12 @@ export async function loadRankedEvents(tx: Tx, eventIds: number[]) {
 			return [eventId, { entries, ranking }] as const;
 		})
 	);
+}
+
+export async function loadRankedEvent(tx: Tx, eventId: number) {
+	const ranked = (await loadRankedEvents(tx, [eventId])).get(eventId);
+	if (!ranked) throw new Error(`No Ranking loaded for Event ${eventId}`);
+	return ranked;
 }
 
 function loadRows(tx: Tx, eventIds: number[]) {

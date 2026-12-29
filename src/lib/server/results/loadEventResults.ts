@@ -1,15 +1,13 @@
-import type { db as Db } from '#lib/server/db';
 import { presentResults, type ResultsView } from '#lib/results/presentResults';
-import { loadRankedEvents } from './loadRankedEvents';
-
-type Tx = Pick<typeof Db, 'query'>;
+import type { NamedCategory } from '#lib/results/rankEntries';
+import { loadRankedEvent, type Tx } from './loadRankedEvents';
 
 export async function loadEventResults(
 	tx: Tx,
 	eventId: number,
-	categories: { id: number; name: string }[]
+	categories: NamedCategory[]
 ): Promise<ResultsView> {
-	const { entries: rows, ranking } = (await loadRankedEvents(tx, [eventId])).get(eventId)!;
+	const { entries: rows, ranking } = await loadRankedEvent(tx, eventId);
 
 	return presentResults(
 		ranking,

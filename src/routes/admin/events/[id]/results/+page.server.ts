@@ -2,7 +2,7 @@ import { error } from '@sveltejs/kit';
 import { StatusCodes } from 'http-status-codes';
 import { buildResultsPreview } from '#lib/results/resultsPreview';
 import db from '#lib/server/db';
-import { loadRankedEvents } from '#lib/server/results/loadRankedEvents';
+import { loadRankedEvent } from '#lib/server/results/loadRankedEvents';
 import { adminCheck } from '../../../utils';
 import type { PageServerLoad } from './$types';
 
@@ -24,16 +24,14 @@ export const load = (async ({ params, locals }) => {
 		return error(StatusCodes.NOT_FOUND, { message: 'Event not found' });
 	}
 
-	const { entries, ranking } = (await loadRankedEvents(db, [eventId])).get(eventId)!;
+	const { entries, ranking } = await loadRankedEvent(db, eventId);
 
 	const preview = buildResultsPreview(
 		ranking,
 		entries.map((entry) => ({
 			id: entry.id,
 			title: entry.title,
-			username: entry.user.username,
-			votes: entry.votes.length,
-			reactions: entry.reactions.filter((r) => r.userId !== entry.userId).length
+			username: entry.user.username
 		})),
 		event.eventCategories.map((eventCategory) => eventCategory.category)
 	);

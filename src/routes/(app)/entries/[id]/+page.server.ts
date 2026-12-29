@@ -27,7 +27,7 @@ export const load = (async ({ params, locals }) => {
 		logger.warn(`Entry with ID: ${id} not found or not visible`);
 	}
 
-	return presentEntryDetailPage(result, locals.user, isAdmin(locals));
+	return presentEntryDetailPage(result, locals.user, { isAdmin: isAdmin(locals) });
 }) satisfies PageServerLoad;
 
 export const actions = {

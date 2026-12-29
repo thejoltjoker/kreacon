@@ -1,4 +1,4 @@
-import type { EventRanking } from './rankEntries';
+import type { EventRanking, NamedCategory } from './rankEntries';
 
 export type ResultEntryInfo = {
 	id: string;
@@ -17,7 +17,7 @@ export type ResultsView = {
 		id: number;
 		name: string;
 		anchor: string;
-		entries: (ResultEntry & { rank: number })[];
+		entries: (ResultEntry & { rank: number | null })[];
 	}[];
 };
 
@@ -26,7 +26,7 @@ const anchorFor = (categoryId: number) => `ranking-${categoryId}`;
 export function presentResults(
 	ranking: EventRanking,
 	entries: ResultEntryInfo[],
-	categories: { id: number; name: string }[]
+	categories: NamedCategory[]
 ): ResultsView {
 	const infoById = new Map(entries.map((entry) => [entry.id, entry]));
 	const nameById = new Map(categories.map((category) => [category.id, category.name]));

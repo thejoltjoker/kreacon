@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/sveltekit';
 	import EntryGrid from './EntryGrid.svelte';
-	import { entryFixture, entryFixtures } from '#lib/fixtures';
+	import { entryFixture, entryFixtures, entryMarksFixtures } from '#lib/fixtures';
 
 	const { Story } = defineMeta({
 		title: 'Routes/App/EntryGrid',
@@ -39,3 +39,13 @@
 />
 
 <Story name="Empty" args={{ entries: [] }} />
+
+<Story
+	name="With Results marks"
+	args={{
+		marks: {
+			[entryFixtures[0].id]: entryMarksFixtures.both,
+			[entryFixtures[1].id]: entryMarksFixtures.rankOne
+		}
+	}}
+/>

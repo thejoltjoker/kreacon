@@ -11,9 +11,9 @@ const results = new Map<number, EventResults>([
 					{
 						categoryId: 10,
 						entries: [
-							{ entryId: 'a', rank: 1 },
-							{ entryId: 'b', rank: 1 },
-							{ entryId: 'c', rank: 3 }
+							{ entryId: 'a', rank: 1, votes: 1, reactions: 0 },
+							{ entryId: 'b', rank: 1, votes: 1, reactions: 0 },
+							{ entryId: 'c', rank: 3, votes: 1, reactions: 0 }
 						]
 					}
 				],
@@ -50,14 +50,16 @@ describe('entryMarks', () => {
 		});
 	});
 
-	it('does not mark a rank-1 Entry that is not a winner', () => {
+	it('does not mark an Entry in a Category without Votes', () => {
 		const noVotes = new Map<number, EventResults>([
 			[
 				1,
 				{
 					eventName: 'Kreacon 2025',
 					ranking: {
-						categories: [{ categoryId: 10, entries: [{ entryId: 'a', rank: 1 }] }],
+						categories: [
+							{ categoryId: 10, entries: [{ entryId: 'a', rank: null, votes: 0, reactions: 0 }] }
+						],
 						winners: [],
 						audienceFavorite: []
 					}
