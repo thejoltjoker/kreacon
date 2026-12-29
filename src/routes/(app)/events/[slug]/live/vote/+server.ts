@@ -8,22 +8,17 @@ import { error, json } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
 import { StatusCodes } from 'http-status-codes';
 import { z } from 'zod/v4';
-import { isAuthenticated, isEmailVerified } from '../../../../utils';
+import { requireVerifiedUser } from '../../../../utils';
 import type { RequestHandler } from './$types';
 
 const bodySchema = z.object({ entryId: z.string().min(1), voted: z.boolean() });
 
 export const POST: RequestHandler = async ({ params, locals, request }) => {
-	if (!isAuthenticated(locals) || !locals.user) {
-		throw error(StatusCodes.UNAUTHORIZED, 'Not signed in');
-	}
-	if (!isEmailVerified(locals)) {
-		throw error(StatusCodes.FORBIDDEN, 'Email verification required');
-	}
+	const user = requireVerifiedUser(locals);
 	const body = bodySchema.safeParse(await request.json().catch(() => null));
 	if (!body.success) throw error(StatusCodes.BAD_REQUEST, 'Invalid request');
 	const { entryId, voted } = body.data;
-	const userId = locals.user.id;
+	const userId = user.id;
 
 	const entry = await db.query.entries.findFirst({
 		where: eq(entries.id, entryId),

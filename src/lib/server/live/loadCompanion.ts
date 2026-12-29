@@ -17,6 +17,35 @@ const voteTicketOf = (
 ): VoteTicket =>
 	decision === 'reject_missing' ? 'missing' : decision === 'reject_revoked' ? 'revoked' : 'allowed';
 
+async function loadViewerRows(user: Viewer, entryIds: string[]) {
+	if (!user || entryIds.length === 0) return { votedRows: [], reactionRows: [] };
+	const [votedRows, reactionRows] = await Promise.all([
+		db
+			.select({ entryId: votes.entryId })
+			.from(votes)
+			.where(and(eq(votes.userId, user.id), inArray(votes.entryId, entryIds))),
+		db
+			.select({ entryId: reactions.entryId, value: reactions.value })
+			.from(reactions)
+			.where(and(eq(reactions.userId, user.id), inArray(reactions.entryId, entryIds)))
+	]);
+	return { votedRows, reactionRows };
+}
+
+async function loadVoteTicket(
+	user: Viewer,
+	event: { id: number; ticketRequired: boolean }
+): Promise<VoteTicket> {
+	if (!user) return 'allowed';
+	return voteTicketOf(
+		await loadVoteDecisionForEvent({
+			eventId: event.id,
+			ticketRequired: event.ticketRequired,
+			userId: user.id
+		})
+	);
+}
+
 export async function loadCompanion(slug: string, user: Viewer) {
 	const event = await db.query.events.findFirst({
 		where: eq(events.slug, slug),
@@ -35,28 +64,8 @@ export async function loadCompanion(slug: string, user: Viewer) {
 	).size;
 	const entryIds = entries.map((entry) => entry.id);
 
-	const [votedRows, reactionRows] =
-		user && entryIds.length > 0
-			? await Promise.all([
-					db
-						.select({ entryId: votes.entryId })
-						.from(votes)
-						.where(and(eq(votes.userId, user.id), inArray(votes.entryId, entryIds))),
-					db
-						.select({ entryId: reactions.entryId, value: reactions.value })
-						.from(reactions)
-						.where(and(eq(reactions.userId, user.id), inArray(reactions.entryId, entryIds)))
-				])
-			: [[], []];
-	const voteTicket = user
-		? voteTicketOf(
-				await loadVoteDecisionForEvent({
-					eventId: event.id,
-					ticketRequired: event.ticketRequired,
-					userId: user.id
-				})
-			)
-		: ('allowed' as const);
+	const { votedRows, reactionRows } = await loadViewerRows(user, entryIds);
+	const voteTicket = await loadVoteTicket(user, event);
 
 	return {
 		event: { name: event.name, votingCloseAt: event.votingCloseAt.toISOString() },

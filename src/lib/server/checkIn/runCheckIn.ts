@@ -73,11 +73,27 @@ export async function runCheckIn(event: RequestEvent): Promise<void> {
 	const fresh = decision.events.filter((e) => !checkedIn.has(`${user.id}:${e.id}`));
 	if (fresh.length === 0) return;
 
-	const inserted = await db
+	const inserted = await insertCheckIns(user.id, fresh);
+
+	if (checkedIn.size > MAX_REMEMBERED) checkedIn.clear();
+	for (const e of fresh) checkedIn.add(`${user.id}:${e.id}`);
+
+	const first = pickFirst(fresh, inserted);
+	if (first) setFlashCookie(event, first);
+}
+
+function pickFirst(candidates: CheckInEvent[], inserted: { eventId: number }[]) {
+	const ids = new Set(inserted.map((row) => row.eventId));
+	const match = candidates.find((candidate) => ids.has(candidate.id));
+	return match ? { slug: match.slug, name: match.name } : null;
+}
+
+function insertCheckIns(userId: string, fresh: CheckInEvent[]) {
+	return db
 		.insert(tickets)
 		.values(
 			fresh.map((e) => ({
-				userId: user.id,
+				userId,
 				eventId: e.id,
 				origin: 'check_in' as const,
 				code: crypto.randomUUID()
@@ -85,24 +101,14 @@ export async function runCheckIn(event: RequestEvent): Promise<void> {
 		)
 		.onConflictDoNothing({ target: [tickets.userId, tickets.eventId] })
 		.returning({ eventId: tickets.eventId });
-
-	if (checkedIn.size > MAX_REMEMBERED) checkedIn.clear();
-	for (const e of fresh) checkedIn.add(`${user.id}:${e.id}`);
-
-	const first = pickFirst(fresh, inserted);
-	if (first) {
-		event.cookies.set(CHECK_IN_FLASH_COOKIE, encodeCheckInFlash(first), {
-			path: '/',
-			httpOnly: true,
-			sameSite: 'lax',
-			secure: event.url.protocol === 'https:',
-			maxAge: CHECK_IN_FLASH_MAX_AGE_SECONDS
-		});
-	}
 }
 
-function pickFirst(candidates: CheckInEvent[], inserted: { eventId: number }[]) {
-	const ids = new Set(inserted.map((row) => row.eventId));
-	const match = candidates.find((candidate) => ids.has(candidate.id));
-	return match ? { slug: match.slug, name: match.name } : null;
+function setFlashCookie(event: RequestEvent, first: { slug: string; name: string }) {
+	event.cookies.set(CHECK_IN_FLASH_COOKIE, encodeCheckInFlash(first), {
+		path: '/',
+		httpOnly: true,
+		sameSite: 'lax',
+		secure: event.url.protocol === 'https:',
+		maxAge: CHECK_IN_FLASH_MAX_AGE_SECONDS
+	});
 }

@@ -8,7 +8,7 @@ import {
 	DEFAULT_STILL_MS
 } from '#lib/screening/buildScreeningPlan';
 
-export const screenings = pgTable('screening', {
+const screenings = pgTable('screening', {
 	id: serial('id').primaryKey(),
 	eventId: integer('event_id')
 		.notNull()

@@ -18,8 +18,62 @@ async function loadScreeningMusic(tx: Tx, fileIds: string[]): Promise<ScreeningT
 	});
 }
 
-export async function loadScreeningSetup(tx: Tx, eventId: number) {
-	const event = await tx.query.events.findFirst({
+type SetupEvent = NonNullable<Awaited<ReturnType<typeof findSetupEvent>>>;
+
+function toPlanEntries(event: SetupEvent): PlanEntry[] {
+	const eventCategoryByCategoryId = new Map(
+		event.eventCategories.map((eventCategory) => [eventCategory.categoryId, eventCategory])
+	);
+	return event.entries.flatMap((entry): PlanEntry[] => {
+		const eventCategory = eventCategoryByCategoryId.get(entry.categoryId);
+		if (eventCategory == null) return [];
+		return [
+			{
+				id: entry.id,
+				title: entry.title,
+				author: entry.user.username,
+				eventCategoryId: eventCategory.id,
+				categoryName: eventCategory.category.name,
+				mediaType: eventCategory.category.mediaType,
+				mediaId: entry.mediaId,
+				previewId: entry.previewId,
+				recordingId: entry.recordingId,
+				status: entry.status,
+				ticketStatus: entry.ticket.status
+			}
+		];
+	});
+}
+
+type FileRef = { url: string; size: number; type: string };
+
+function fileFields(file: FileRef | null | undefined) {
+	return { url: file?.url ?? null, file: file ?? null };
+}
+
+function toFilesByEntry(event: SetupEvent) {
+	return Object.fromEntries(
+		event.entries.map((entry) => {
+			const media = fileFields(entry.media);
+			const preview = fileFields(entry.preview);
+			const recording = fileFields(entry.recording);
+			return [
+				entry.id,
+				{
+					mediaUrl: media.url,
+					previewUrl: preview.url,
+					recordingUrl: recording.url,
+					media: media.file,
+					preview: preview.file,
+					recording: recording.file
+				}
+			];
+		})
+	);
+}
+
+function findSetupEvent(tx: Tx, eventId: number) {
+	return tx.query.events.findFirst({
 		columns: { id: true, name: true, slug: true, tagline: true },
 		where: (table, { eq }) => eq(table.id, eventId),
 		with: {
@@ -49,47 +103,18 @@ export async function loadScreeningSetup(tx: Tx, eventId: number) {
 			}
 		}
 	});
+}
+
+export async function loadScreeningSetup(tx: Tx, eventId: number) {
+	const event = await findSetupEvent(tx, eventId);
 	if (event == null) return null;
 	const screening =
 		(await tx.query.screenings.findFirst({
 			where: (table, { eq }) => eq(table.eventId, eventId)
 		})) ?? null;
 
-	const eventCategoryByCategoryId = new Map(
-		event.eventCategories.map((eventCategory) => [eventCategory.categoryId, eventCategory])
-	);
-	const entries = event.entries.flatMap((entry): PlanEntry[] => {
-		const eventCategory = eventCategoryByCategoryId.get(entry.categoryId);
-		if (eventCategory == null) return [];
-		return [
-			{
-				id: entry.id,
-				title: entry.title,
-				author: entry.user.username,
-				eventCategoryId: eventCategory.id,
-				categoryName: eventCategory.category.name,
-				mediaType: eventCategory.category.mediaType,
-				mediaId: entry.mediaId,
-				previewId: entry.previewId,
-				recordingId: entry.recordingId,
-				status: entry.status,
-				ticketStatus: entry.ticket.status
-			}
-		];
-	});
-	const files = Object.fromEntries(
-		event.entries.map((entry) => [
-			entry.id,
-			{
-				mediaUrl: entry.media?.url ?? null,
-				previewUrl: entry.preview?.url ?? null,
-				recordingUrl: entry.recording?.url ?? null,
-				media: entry.media ?? null,
-				preview: entry.preview ?? null,
-				recording: entry.recording ?? null
-			}
-		])
-	);
+	const entries = toPlanEntries(event);
+	const files = toFilesByEntry(event);
 	const categories = event.eventCategories.map((eventCategory) => ({
 		eventCategoryId: eventCategory.id,
 		name: eventCategory.category.name
