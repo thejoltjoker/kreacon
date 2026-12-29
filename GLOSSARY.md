@@ -14,6 +14,10 @@ _Avoid_: competition, party, showcase, LAN party, demoparty
 The stable public URL key for an **Event** or **Category**. Set when the thing is created; renaming does not change it.
 _Avoid_: path, URL segment, handle, permalink
 
+**Started**:
+An **Event** whose submissions window has opened (`submissionsOpenAt` has passed).
+_Avoid_: live, ongoing, in progress
+
 **Duplicate**:
 An **Admin** starting a new **Event** from an existing one. It carries over the name (with a `(copy)` suffix), tagline, description, **Ticket required**, **Rules** and **Categories** with their **Rules**. It does not carry over the dates, or anything a **User** produced (**Entries**, **Votes**, **Reactions**, **Tickets**) or **Prizes**.
 _Avoid_: clone, create from

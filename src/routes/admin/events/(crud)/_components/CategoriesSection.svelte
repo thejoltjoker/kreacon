@@ -4,7 +4,9 @@
 	import { PlusIcon } from '@lucide/svelte';
 	import { getContext } from 'svelte';
 	import { type Infer, type SuperForm } from 'sveltekit-superforms/client';
+	import type { CategoryRemovalStatus } from '#lib/events/planEventCategoryChange';
 	import CategoryInput from './CategoryInput.svelte';
+	import { page } from '$app/state';
 
 	interface CategoriesSectionProps {
 		/**
@@ -25,6 +27,11 @@
 	}
 
 	const { form } = superform;
+	const categoryRemoval = $derived(
+		(page.data as { categoryRemoval?: CategoryRemovalStatus[] }).categoryRemoval
+	);
+	let nextCategoryKey = $form.categories.length;
+	let categoryKeys = $state($form.categories.map((_, index) => index));
 </script>
 
 <div class="flex items-center justify-between">
@@ -32,16 +39,25 @@
 	<Button
 		icon={PlusIcon}
 		variant="outline"
-		onclick={() => ($form.categories = [...$form.categories, { categoryId: 0, rules: [] }])}
+		onclick={() => {
+			categoryKeys = [...categoryKeys, nextCategoryKey];
+			nextCategoryKey += 1;
+			$form.categories = [...$form.categories, { categoryId: 0, rules: [] }];
+		}}
 	>
 		Add Category
 	</Button>
 </div>
-{#each $form.categories as _, index (index)}
+{#each $form.categories as _, index (categoryKeys[index])}
 	<CategoryInput
 		category={$form.categories[index]}
 		setCategory={(data) => {
 			$form.categories = $form.categories.map((c, i) => (i === index ? data : c));
+		}}
+		{categoryRemoval}
+		onRemove={() => {
+			categoryKeys = categoryKeys.filter((_, i) => i !== index);
+			$form.categories = $form.categories.filter((_, i) => i !== index);
 		}}
 	/>
 {/each}

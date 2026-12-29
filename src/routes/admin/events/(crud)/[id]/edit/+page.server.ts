@@ -1,13 +1,22 @@
 import db from '#lib/server/db';
 import { error, fail, redirect } from '@sveltejs/kit';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { StatusCodes } from 'http-status-codes';
 import kebabCase from 'lodash/kebabCase';
 import { zod4 } from 'sveltekit-superforms/adapters';
-import { superValidate } from 'sveltekit-superforms/server';
+import { message, superValidate } from 'sveltekit-superforms/server';
 import { createEventSchema, type CreateEventSchema } from '#lib/schemas/eventSchema';
+import { applyEventCategoryPlan } from '#lib/server/events/applyEventCategoryPlan';
+import { eventCategoriesWithEntryCounts } from '#lib/server/events/eventCategoriesWithEntryCounts';
+import { replaceEventRules } from '#lib/server/events/replaceEventRules';
 import { mapRulesToLockedFormRules } from '#lib/server/events/mapEventRulesToForm';
-import { eventCategories, events, rules } from '#lib/server/db/schema';
+import {
+	eventCategoryRemovalStatuses,
+	planEventCategoryChange,
+	repeatedCategoryIds,
+	type CategoryRemovalBlockedReason
+} from '#lib/events/planEventCategoryChange';
+import { categories, events } from '#lib/server/db/schema';
 import { adminCheck } from '../../../../utils';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -31,6 +40,7 @@ export const load = (async ({ params, locals }) => {
 	if (data == null) {
 		return error(StatusCodes.NOT_FOUND, { message: 'Event not found' });
 	}
+	const currentCategories = await eventCategoriesWithEntryCounts(db, id, data.eventCategories);
 	const formData: CreateEventSchema = {
 		...data,
 		rules: mapRulesToLockedFormRules(data.rules),
@@ -41,7 +51,15 @@ export const load = (async ({ params, locals }) => {
 	};
 
 	const form = await superValidate(formData, zod4(createEventSchema), { id: 'edit-event-form' });
-	return { form, categories };
+	return {
+		form,
+		categories,
+		categoryRemoval: eventCategoryRemovalStatuses({
+			submissionsOpenAt: data.submissionsOpenAt,
+			currentCategories,
+			now: new Date()
+		})
+	};
 }) satisfies PageServerLoad;
 
 const generateUniqueSlug = async (
@@ -70,6 +88,24 @@ const generateUniqueSlug = async (
 	return `${slug}-${Date.now()}`;
 };
 
+const blockedRemovalMessages: Record<CategoryRemovalBlockedReason, string> = {
+	started: 'Cannot remove Categories from an Event that has Started',
+	entries: 'Cannot remove Categories that have Entries'
+};
+
+const REPEATED_CATEGORY_MESSAGE = 'Each Category can only be added to an Event once';
+
+const formatCategoryNames = (
+	categoryIds: number[],
+	knownCategories: { id: number; name: string }[]
+) =>
+	categoryIds
+		.map(
+			(categoryId) =>
+				knownCategories.find((category) => category.id === categoryId)?.name ?? String(categoryId)
+		)
+		.join(', ');
+
 export const actions = {
 	default: async ({ request, params }) => {
 		const eventId = Number(params.id);
@@ -81,57 +117,88 @@ export const actions = {
 			return fail(StatusCodes.BAD_REQUEST, { form });
 		}
 
+		const requestedCategoryIds = form.data.categories.map((category) => category.categoryId);
+		const repeated = repeatedCategoryIds(requestedCategoryIds);
+		if (repeated.length > 0) {
+			const knownCategories = await db.query.categories.findMany({
+				columns: { id: true, name: true },
+				where: inArray(categories.id, repeated)
+			});
+			return message(
+				form,
+				{
+					status: 'error',
+					text: `${REPEATED_CATEGORY_MESSAGE}: ${formatCategoryNames(repeated, knownCategories)}`
+				},
+				{ status: StatusCodes.BAD_REQUEST }
+			);
+		}
+
 		const slug = await generateUniqueSlug(form.data.name, eventId);
 
-		await db.transaction(async (trx) => {
-			// Update the event
+		const result = await db.transaction(async (trx) => {
+			const event = await trx.query.events.findFirst({
+				where: eq(events.id, eventId),
+				with: {
+					eventCategories: { with: { category: true } }
+				}
+			});
+
+			if (event == null) {
+				return { kind: 'missing' as const };
+			}
+
+			const currentCategories = await eventCategoriesWithEntryCounts(
+				trx,
+				eventId,
+				event.eventCategories
+			);
+
+			const plan = planEventCategoryChange({
+				submissionsOpenAt: event.submissionsOpenAt,
+				currentCategories,
+				requestedCategoryIds,
+				now: new Date()
+			});
+
+			if (!plan.allowed) {
+				const categoryNamesText = formatCategoryNames(
+					plan.categories.map((blockedCategory) => blockedCategory.categoryId),
+					event.eventCategories.map((eventCategory) => eventCategory.category)
+				);
+				return { kind: 'blocked' as const, reason: plan.reason, categoryNamesText };
+			}
+
 			await trx
 				.update(events)
 				.set({ ...form.data, slug })
 				.where(eq(events.id, eventId));
 
-			// Delete existing relationships and rules
-			await trx.delete(rules).where(eq(rules.eventId, eventId));
-			await trx.delete(eventCategories).where(eq(eventCategories.eventId, eventId));
+			await replaceEventRules(trx, eventId, form.data.rules);
+			await applyEventCategoryPlan(trx, {
+				eventId,
+				plan,
+				storedEventCategories: event.eventCategories,
+				formCategories: form.data.categories
+			});
 
-			// Insert new categories
-			const eventCategoriesData = form.data.categories
-				.map((category) => ({
-					eventId,
-					categoryId: category.categoryId
-				}))
-				.filter((category) => category.categoryId > 0);
-
-			const insertedEventCategories =
-				eventCategoriesData.length > 0
-					? await trx.insert(eventCategories).values(eventCategoriesData).returning()
-					: [];
-
-			// Insert new rules
-			const allRules = [
-				// General event rules
-				...(form.data.rules ?? [])
-					.filter((rule) => rule.text.length > 0)
-					.map((rule) => ({
-						text: rule.text,
-						eventId
-					})),
-				// Category-specific rules
-				...(form.data.categories ?? []).flatMap((category) =>
-					(category.rules ?? [])
-						.filter((rule) => rule.text.length > 0)
-						.map((rule) => ({
-							text: rule.text,
-							categoryId: insertedEventCategories.find((e) => e.categoryId === category.categoryId)
-								?.id
-						}))
-				)
-			];
-
-			if (allRules.length > 0) {
-				await trx.insert(rules).values(allRules);
-			}
+			return { kind: 'saved' as const };
 		});
+
+		if (result.kind === 'missing') {
+			return error(StatusCodes.NOT_FOUND, { message: 'Event not found' });
+		}
+
+		if (result.kind === 'blocked') {
+			return message(
+				form,
+				{
+					status: 'error',
+					text: `${blockedRemovalMessages[result.reason]}: ${result.categoryNamesText}`
+				},
+				{ status: StatusCodes.BAD_REQUEST }
+			);
+		}
 
 		redirect(StatusCodes.TEMPORARY_REDIRECT, `/admin/events`);
 	}
