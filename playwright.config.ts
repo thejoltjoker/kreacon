@@ -2,7 +2,8 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
 	webServer: {
-		command: 'cross-env NODE_ENV=production npm run build && npm run preview',
+		command:
+			'cross-env NODE_ENV=production npm run build && cross-env E2E_FORGE_CLIENT_IP=true CHECK_IN_CACHE_TTL_MS=0 npm run preview',
 		port: 4173,
 		reuseExistingServer: !process.env.CI
 	},

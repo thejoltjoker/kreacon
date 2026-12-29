@@ -320,6 +320,8 @@ PUBLIC_SENTRY_DSN=<your-sentry-dsn>
 
 The Event's venue network is matched against `getClientAddress()`. In production (Azure) set `ADDRESS_HEADER=x-client-ip`: Azure's front end sets `X-Client-IP` and overwrites anything the client sends. Leave it unset locally, since the header does not exist there and adapter-node would fail. Never read `X-Forwarded-For` for this.
 
+Check-in (`hooks.server.ts`) caches running Events and their venue networks in memory for `CHECK_IN_CACHE_TTL_MS` (default 60000) and refreshes the cache whenever an Event is created, saved or deleted. `vite preview` ignores `ADDRESS_HEADER`, so the e2e server sets `E2E_FORGE_CLIENT_IP=true` and `CHECK_IN_CACHE_TTL_MS=0` (see `playwright.config.ts`). With the flag on, and `NODE_ENV` not `production`, Check-in reads the client IP from the `x-client-ip` request header, which Playwright forges. Never set `E2E_FORGE_CLIENT_IP` in a deployed environment.
+
 ### .env.test.local
 
 Same as `.env` but can use local database.

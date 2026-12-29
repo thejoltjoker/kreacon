@@ -1,3 +1,4 @@
+import { invalidateRunningEvents } from '#lib/server/checkIn/runCheckIn';
 import db from '#lib/server/db';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { eq, inArray } from 'drizzle-orm';
@@ -201,6 +202,7 @@ export const actions = {
 			);
 		}
 
+		invalidateRunningEvents();
 		redirect(StatusCodes.TEMPORARY_REDIRECT, `/admin/events`);
 	}
 } satisfies Actions;

@@ -1,4 +1,5 @@
 import db from '#lib/server/db';
+import { invalidateRunningEvents } from '#lib/server/checkIn/runCheckIn';
 import events from '#lib/server/db/schema/event';
 import {
 	getDefaultCreateEventInitialValues,
@@ -135,6 +136,7 @@ export const actions = {
 			return { event, insertedEventCategories };
 		});
 
+		invalidateRunningEvents();
 		redirect(StatusCodes.TEMPORARY_REDIRECT, `/admin/events`);
 	}
 };
