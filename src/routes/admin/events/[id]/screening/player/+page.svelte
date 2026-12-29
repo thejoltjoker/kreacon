@@ -12,6 +12,7 @@
 	import { PrepareController } from './prepareController.svelte';
 	import { createItemClock } from '#lib/screening/itemClock';
 	import { createLiveClient } from '#lib/live/liveClient';
+	import { createMotionDriver } from '#lib/screening/motionDriver.svelte';
 	import { createMusicController } from '#lib/screening/musicController';
 	import { onAirFromItem } from '#lib/screening/onAir';
 	import { createBrowserOnAirReporter } from '#lib/screening/onAirReporter';
@@ -57,6 +58,20 @@
 		);
 		preparing = false;
 	}
+	let stageEl = $state<HTMLDivElement>();
+
+	const driver = createMotionDriver({
+		clock,
+		root: () => stageEl,
+		paused: () => player.paused,
+		durationMs: () => {
+			const advance = itemAdvance(item);
+			return advance.by === 'timer' ? advance.ms : null;
+		},
+		itemKey: () => `${player.index}:${player.epoch}`
+	});
+	const motion = $derived(driver.motion);
+
 	let rehearsal = $state(true);
 
 	const onAirReporter = createBrowserOnAirReporter(`/admin/events/${data.event.id}/screening/live`);
@@ -145,7 +160,10 @@
 
 <svelte:window {onkeydown} onpagehide={() => onAirReporter.leave()} />
 
-<div class="fixed inset-0 z-[1000] cursor-none overflow-hidden bg-black select-none">
+<div
+	bind:this={stageEl}
+	class="fixed inset-0 z-[1000] cursor-none overflow-hidden bg-black select-none"
+>
 	{#if !supported}
 		<div
 			class="absolute inset-0 flex items-center justify-center p-8 text-center text-3xl text-white"
@@ -158,7 +176,7 @@
 		<StageFrame>
 			{#key `${player.index}:${player.epoch}`}
 				{#if item.kind === 'pre-show'}
-					<PreShowCard {eventName} tagline={data.event.tagline} qr={data.qr} />
+					<PreShowCard {motion} {eventName} tagline={data.event.tagline} qr={data.qr} />
 					<button
 						type="button"
 						class="absolute inset-0 cursor-none opacity-0"
@@ -168,11 +186,17 @@
 					</button>
 					<RehearsalSwitch bind:rehearsal />
 				{:else if item.kind === 'title'}
-					<TitleCard {eventName} />
+					<TitleCard {motion} {eventName} />
 				{:else if item.kind === 'category-card'}
-					<CategoryCard {eventName} categoryName={item.categoryName} entryCount={item.entryCount} />
+					<CategoryCard
+						{motion}
+						{eventName}
+						categoryName={item.categoryName}
+						entryCount={item.entryCount}
+					/>
 				{:else if item.kind === 'entry-card'}
 					<EntryCard
+						{motion}
 						{eventName}
 						entryId={item.entryId}
 						title={item.title}
@@ -185,6 +209,7 @@
 					/>
 				{:else if item.kind === 'entry'}
 					<EntryStage
+						{motion}
 						entryId={item.entryId}
 						title={item.title}
 						author={item.author}
@@ -206,9 +231,9 @@
 						/>
 					</EntryStage>
 				{:else if item.kind === 'hand-operated-end'}
-					<HandOperatedEndCard />
+					<HandOperatedEndCard {motion} />
 				{:else}
-					<OutroCard qr={data.qr} />
+					<OutroCard {motion} qr={data.qr} />
 				{/if}
 			{/key}
 		</StageFrame>
