@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n';
 	import { type PageData } from '../$types';
 
 	let { event }: { event: PageData['event'] } = $props();
@@ -10,7 +11,7 @@
 		<div class="gap-xs flex flex-wrap items-center">
 			{#if !event.ticketRequired}
 				<div class="pill border-shade-700 px-md py-3xs text-shade-300 w-fit rounded-full border">
-					No ticket needed
+					{$t('No ticket needed')}
 				</div>
 			{/if}
 			<div class="pill border-shade-700 px-md py-3xs text-shade-300 w-fit rounded-full border">

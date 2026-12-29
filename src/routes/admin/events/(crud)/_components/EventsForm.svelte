@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n';
 	import Button from '#lib/components/Button.svelte';
 	import Divider from '#lib/components/Divider.svelte';
 	import CheckboxField from '#lib/components/Form/CheckboxField.svelte';
@@ -38,8 +39,8 @@
 
 	<CheckboxField
 		field="ticketRequired"
-		label="Ticket required"
-		description="When off, any signed-in user can submit Entries without a Ticket."
+		label={$t('Ticket required')}
+		description={$t('When off, any signed-in user can submit Entries without a Ticket.')}
 	/>
 
 	<div class="gap-sm grid grid-cols-2">

@@ -3,7 +3,7 @@ import db from '#lib/server/db';
 import { events as eventsTable, tickets } from '#lib/server/db/schema';
 import entries from '#lib/server/db/schema/entry';
 import { error, redirect } from '@sveltejs/kit';
-import { and, eq, gt, lte } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { StatusCodes } from 'http-status-codes';
 import { fail, message, superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
@@ -11,9 +11,12 @@ import type { Actions, PageServerLoad } from './$types';
 import { createBackendLogger } from '#lib/server/logger';
 import { REVOKED_TICKET_READD_ERROR } from '#lib/server/tickets';
 import { decideSubmissionTicket } from '#lib/server/tickets/submissionTicket';
+import { isSubmissionOpen, submissionWindowOpen } from '#lib/server/events/submissionWindow';
 import { isAuthenticated, isEmailVerified } from '../../utils';
 
 const logger = createBackendLogger('entries/create');
+
+class RevokedTicketError extends Error {}
 
 export const load = (async ({ locals }) => {
 	if (!isAuthenticated(locals) || locals.user == null) {
@@ -34,7 +37,7 @@ export const load = (async ({ locals }) => {
 	const userId = locals.user.id;
 	const [openEvents, userTickets, userEntries] = await Promise.all([
 		db.query.events.findMany({
-			where: and(lte(eventsTable.submissionsOpenAt, now), gt(eventsTable.submissionsCloseAt, now)),
+			where: submissionWindowOpen(now),
 			with: { eventCategories: { with: { category: true, rules: true } }, rules: true }
 		}),
 		db.query.tickets.findMany({ where: eq(tickets.userId, userId) }),
@@ -112,7 +115,7 @@ export const actions = {
 		});
 
 		const now = new Date();
-		if (event == null || event.submissionsOpenAt > now || event.submissionsCloseAt <= now) {
+		if (event == null || !isSubmissionOpen(event, now)) {
 			logger.warn('Submission attempt outside submission window', {
 				userId: user.id,
 				eventId: form.data.eventId
@@ -168,20 +171,31 @@ export const actions = {
 
 		let id: string | undefined;
 		try {
-			// Issuing the Ticket and inserting the Entry share a transaction so a failed
-			// submission leaves no Ticket behind (ADR 0001).
 			const result = await db.transaction(async (tx) => {
 				let ticketId: string;
 				if (decision.kind === 'issue') {
 					const [issued] = await tx
 						.insert(tickets)
 						.values({ userId: user.id, eventId: form.data.eventId })
+						.onConflictDoNothing({ target: [tickets.userId, tickets.eventId] })
 						.returning({ id: tickets.id });
-					ticketId = issued.id;
-					logger.info('Issued ticket on first submission', {
-						userId: user.id,
-						eventId: form.data.eventId
-					});
+					if (issued != null) {
+						ticketId = issued.id;
+						logger.info('Issued ticket on first submission', {
+							userId: user.id,
+							eventId: form.data.eventId
+						});
+					} else {
+						const concurrentTicket = await tx.query.tickets.findFirst({
+							where: and(eq(tickets.userId, user.id), eq(tickets.eventId, form.data.eventId))
+						});
+						const retried = decideSubmissionTicket({
+							ticketRequired: event.ticketRequired,
+							existingTicket: concurrentTicket
+						});
+						if (retried.kind !== 'use_existing') throw new RevokedTicketError();
+						ticketId = retried.ticketId;
+					}
 				} else {
 					ticketId = decision.ticketId;
 				}
@@ -209,6 +223,9 @@ export const actions = {
 				categoryId: form.data.categoryId
 			});
 		} catch (err) {
+			if (err instanceof RevokedTicketError) {
+				return error(StatusCodes.FORBIDDEN, { message: REVOKED_TICKET_READD_ERROR });
+			}
 			logger.error('Failed to create entry', {
 				userId: locals.user.id,
 				error: err,

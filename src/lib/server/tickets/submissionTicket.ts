@@ -6,7 +6,6 @@ export type SubmissionTicketDecision =
 	| { kind: 'reject_revoked' }
 	| { kind: 'reject_missing' };
 
-/** Decide which Ticket backs an Entry submission: reuse, issue, or reject. */
 export function decideSubmissionTicket({
 	ticketRequired,
 	existingTicket

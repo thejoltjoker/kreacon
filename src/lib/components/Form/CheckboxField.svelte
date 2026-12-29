@@ -1,7 +1,3 @@
-<script lang="ts" module>
-	type T = Record<string, unknown>;
-</script>
-
 <script lang="ts" generics="T extends Record<string, unknown>">
 	import { Label } from 'bits-ui';
 	import { getContext } from 'svelte';
@@ -11,10 +7,6 @@
 		label: string;
 		field: FormPathLeaves<T>;
 		description?: string;
-		/**
-		 * Optional SuperForm instance. If not provided, will attempt to get from GenericForm context
-		 * @default undefined
-		 */
 		superform?: SuperForm<T>;
 	}
 
