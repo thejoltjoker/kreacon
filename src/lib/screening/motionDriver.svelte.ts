@@ -13,15 +13,19 @@ export function createMotionDriver({ clock, root, paused, durationMs, itemKey }:
 	let elapsedKey = $state('');
 	const frozen = new WeakSet<Animation>();
 
+	function syncAnimation(animation: Animation, pause: boolean) {
+		if (pause && animation.playState === 'running') {
+			animation.pause();
+			frozen.add(animation);
+		} else if (!pause && frozen.has(animation)) {
+			frozen.delete(animation);
+			animation.play();
+		}
+	}
+
 	function syncAnimations(pause: boolean) {
 		for (const animation of root()?.getAnimations({ subtree: true }) ?? []) {
-			if (pause && animation.playState === 'running') {
-				animation.pause();
-				frozen.add(animation);
-			} else if (!pause && frozen.has(animation)) {
-				frozen.delete(animation);
-				animation.play();
-			}
+			syncAnimation(animation, pause);
 		}
 	}
 

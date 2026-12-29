@@ -45,19 +45,30 @@ function toPlanEntries(event: SetupEvent): PlanEntry[] {
 	});
 }
 
+type FileRef = { url: string; size: number; type: string };
+
+function fileFields(file: FileRef | null | undefined) {
+	return { url: file?.url ?? null, file: file ?? null };
+}
+
 function toFilesByEntry(event: SetupEvent) {
 	return Object.fromEntries(
-		event.entries.map((entry) => [
-			entry.id,
-			{
-				mediaUrl: entry.media?.url ?? null,
-				previewUrl: entry.preview?.url ?? null,
-				recordingUrl: entry.recording?.url ?? null,
-				media: entry.media ?? null,
-				preview: entry.preview ?? null,
-				recording: entry.recording ?? null
-			}
-		])
+		event.entries.map((entry) => {
+			const media = fileFields(entry.media);
+			const preview = fileFields(entry.preview);
+			const recording = fileFields(entry.recording);
+			return [
+				entry.id,
+				{
+					mediaUrl: media.url,
+					previewUrl: preview.url,
+					recordingUrl: recording.url,
+					media: media.file,
+					preview: preview.file,
+					recording: recording.file
+				}
+			];
+		})
 	);
 }
 
