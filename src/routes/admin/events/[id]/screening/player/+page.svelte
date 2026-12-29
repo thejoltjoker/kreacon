@@ -6,6 +6,7 @@
 	import {
 		localizeUrl,
 		revokeSnapshotUrls,
+		readSnapshotUrls,
 		type LocalUrls
 	} from '#lib/screening/snapshot/snapshotReader';
 	import { initialPlayerState, itemAdvance, reducePlayer } from '#lib/screening/playerMachine';
