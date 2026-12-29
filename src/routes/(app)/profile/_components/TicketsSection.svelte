@@ -5,9 +5,11 @@
 	import TicketDialog from './TicketDialog.svelte';
 	let {
 		tickets,
+		noTicketEvents,
 		form
 	}: {
 		tickets: PageData['tickets'];
+		noTicketEvents: PageData['noTicketEvents'];
 		form: PageData['ticketForm'];
 	} = $props();
 	let adding = $state(false);
@@ -19,8 +21,14 @@
 		<Button variant="outline" icon={PlusIcon} onclick={() => (adding = true)}>Add ticket</Button>
 	</div>
 
+	{#each noTicketEvents as event (event.id)}
+		<p>No ticket needed for {event.name}. Just submit an entry.</p>
+	{/each}
+
 	{#if tickets.length === 0}
-		<p>You haven't added any tickets yet</p>
+		{#if noTicketEvents.length === 0}
+			<p>You haven't added any tickets yet</p>
+		{/if}
 	{:else}
 		<ul class="gap-sm flex flex-col">
 			{#each tickets as ticket (ticket.id)}

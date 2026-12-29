@@ -1,11 +1,12 @@
 import { db } from '#lib/server/db';
 import users from '#lib/server/db/schema/user';
 import { fail, redirect } from '@sveltejs/kit';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, gt } from 'drizzle-orm';
 import { message, setError, superValidate, type Infer } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 import type { PageServerLoad } from './$types';
 import tickets from '#lib/server/db/schema/ticket';
+import events from '#lib/server/db/schema/event';
 import { api as ticketClient } from '#lib/server/services/ticket';
 import type { SuperFormMessage } from '#lib/types/SuperFormMessage';
 import { StatusCodes } from 'http-status-codes';
@@ -57,11 +58,27 @@ export const load = (async ({ locals }) => {
 		zod4(updateUserSchema)
 	);
 
-	const tickets = userData.tickets.map((t) => ({
+	const activeTickets = userData.tickets.map((t) => ({
 		id: t.id,
 		code: t.code,
 		event: t.event
 	}));
+
+	// Events where submitting needs no Ticket, unless the User already has a Ticket row
+	// (active ones are listed below; revoked ones must not be told no Ticket is needed).
+	const openEvents = await db.query.events.findMany({
+		where: and(eq(events.ticketRequired, false), gt(events.submissionsCloseAt, new Date())),
+		columns: { id: true, name: true }
+	});
+	const heldEventIds = new Set(
+		(
+			await db.query.tickets.findMany({
+				where: eq(tickets.userId, locals.user.id),
+				columns: { eventId: true }
+			})
+		).map((t) => t.eventId)
+	);
+	const noTicketEvents = openEvents.filter((e) => !heldEventIds.has(e.id));
 
 	const ticketForm = await superValidate<Infer<typeof ticketSchema>, SuperFormMessage>(
 		zod4(ticketSchema)
@@ -70,7 +87,8 @@ export const load = (async ({ locals }) => {
 	return {
 		ticketForm,
 		accounts: userData.accounts,
-		tickets,
+		tickets: activeTickets,
+		noTicketEvents,
 		userForm,
 		user: {
 			emailVerifiedAt: userData.emailVerifiedAt,

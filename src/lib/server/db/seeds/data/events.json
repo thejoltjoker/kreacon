@@ -335,5 +335,19 @@
 				"rules": [{ "text": "All General Rules apply." }, { "text": "Max playtime: 4 minutes." }]
 			}
 		]
+	},
+	{
+		"name": "Open Canvas",
+		"slug": "open-canvas",
+		"tagline": "No ticket, no fuss.",
+		"description": "An open Event where anyone signed in can submit without a Ticket.",
+		"ticketRequired": false,
+		"submissionsOpenAt": "2023-06-01T00:00:00Z",
+		"submissionsCloseAt": "2033-06-01T23:59:59Z",
+		"votingOpenAt": "2023-06-01T00:00:00Z",
+		"votingCloseAt": "2033-06-01T23:59:59Z",
+		"rules": [],
+		"categories": [],
+		"tickets": []
 	}
 ]
