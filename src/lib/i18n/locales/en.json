@@ -208,5 +208,15 @@
 	"choose_a_music_track_to_upload": "Choose a music track to upload",
 	"a_music_track_must_be_an_mp3_or_wav_file": "A music track must be an mp3 or wav file",
 	"the_music_track_is_empty": "The music track is empty",
-	"the_music_track_exceeds_the_maximum_file_size": "The music track exceeds the maximum file size"
+	"the_music_track_exceeds_the_maximum_file_size": "The music track exceeds the maximum file size",
+	"id": "ID",
+	"entry": "Entry",
+	"scan_to_vote_react": "Scan to vote & react",
+	"get_ready_to_vote": "Get ready to vote",
+	"voting_is_open": "Voting is open",
+	"author": "Author",
+	"by": "by",
+	"kreacon": "Kreacon",
+	"open_chrome_to_play_the_screening": "Open Chrome to play the Screening",
+	"start": "Start"
 }
