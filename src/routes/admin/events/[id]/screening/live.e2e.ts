@@ -66,3 +66,52 @@ test('The player reports only once Rehearsal is switched off', async ({ page }) 
 	await page.goto('/profile');
 	await expect.poll(async () => (await page.request.get(stateUrl)).json()).toEqual({ kind: 'off' });
 });
+
+test('A Reaction POST appears on the Admin stream only while its Entry is on air', async ({
+	page,
+	browser
+}) => {
+	await loginAs(page, 'john.doe@example.com');
+	const entry = await page.request.get(`/events/${SLUG}`);
+	expect(entry.ok()).toBe(true);
+	const entryId = (await page.request.get('/entries').then((r) => r.text())).match(
+		/\/entries\/([\w-]+)/
+	)?.[1];
+	expect(entryId).toBeTruthy();
+
+	const reactUrl = `/events/${SLUG}/live/react`;
+	await page.request.post(postUrl, { data: { kind: 'entry', entryId } });
+	await page.goto('/');
+	const received = page.evaluate(async (url) => {
+		const response = await fetch(url);
+		const reader = response.body!.getReader();
+		const decoder = new TextDecoder();
+		let text = '';
+		for (;;) {
+			const { value } = await reader.read();
+			text += decoder.decode(value);
+			if (text.includes('"value"')) break;
+		}
+		await reader.cancel();
+		return text;
+	}, `/admin/events/${EVENT_ID}/screening/reactions`);
+
+	await expect
+		.poll(async () => {
+			const response = await page.request.post(reactUrl, { data: { entryId, value: '🔥' } });
+			return (await response.json()).forwarded;
+		})
+		.toBe(true);
+	expect(await received).toContain('{"entryId":"' + entryId + '","value":"🔥"}');
+
+	await page.request.post(postUrl, { data: { kind: 'off' } });
+	const off = await page.request.post(reactUrl, { data: { entryId, value: '🔥' } });
+	expect(await off.json()).toMatchObject({ ok: true, forwarded: false, saved: false });
+
+	const anonymous = await browser.newContext();
+	const rejected = await anonymous.request.post(reactUrl, { data: { entryId, value: '🔥' } });
+	expect(rejected.status()).toBe(StatusCodes.UNAUTHORIZED);
+	const noStream = await anonymous.request.get(`/admin/events/${EVENT_ID}/screening/reactions`);
+	expect(noStream.status()).toBe(StatusCodes.UNAUTHORIZED);
+	await anonymous.close();
+});
