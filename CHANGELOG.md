@@ -205,6 +205,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [#146](https://github.com/thejoltjoker/kreacon/pull/146)
 - Make media type validation case-insensitive and add more Sentry logging
   [#157](https://github.com/thejoltjoker/kreacon/pull/157)
+- `db:migrate:prod` runs `dotenv-cli` explicitly, since the `dotenv` package now shadows the `dotenv` binary
+  [#325](https://github.com/thejoltjoker/kreacon/pull/325)
 
 ### Security
 
