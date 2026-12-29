@@ -61,17 +61,25 @@ export async function saveSnapshotMeta(storage: SnapshotStorage, meta: SnapshotM
 	await storage.put(META_KEY, new Blob([JSON.stringify(meta)], { type: 'application/json' }), '');
 }
 
-function isSnapshotMeta(value: unknown): value is SnapshotMeta {
-	if (typeof value !== 'object' || value == null) return false;
-	const meta = value as Record<string, unknown>;
+function isObject(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value != null;
+}
+
+function hasArrays(meta: Record<string, unknown>) {
 	return (
 		Array.isArray((meta.manifest as SnapshotManifest | undefined)?.items) &&
 		Array.isArray(meta.plan) &&
-		Array.isArray(meta.music) &&
-		typeof meta.files === 'object' &&
-		meta.files != null &&
-		typeof meta.event === 'object' &&
-		typeof meta.qr === 'string'
+		Array.isArray(meta.music)
+	);
+}
+
+function isSnapshotMeta(value: unknown): value is SnapshotMeta {
+	if (!isObject(value)) return false;
+	return (
+		hasArrays(value) &&
+		isObject(value.files) &&
+		typeof value.event === 'object' &&
+		typeof value.qr === 'string'
 	);
 }
 

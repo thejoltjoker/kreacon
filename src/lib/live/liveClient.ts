@@ -33,7 +33,26 @@ function dataOf(block: string): unknown {
 	}
 }
 
-const openFetchStream: OpenStream = (url, { onActivity, onState, onError }) => {
+async function pumpStream(
+	reader: ReadableStreamDefaultReader<string>,
+	{ onActivity, onState }: StreamHandlers
+) {
+	let buffer = '';
+	for (;;) {
+		const { value, done } = await reader.read();
+		if (done) return;
+		onActivity();
+		buffer += value;
+		const blocks = buffer.split('\n\n');
+		buffer = blocks.pop() ?? '';
+		for (const block of blocks) {
+			const data = dataOf(block);
+			if (data != null) onState(data);
+		}
+	}
+}
+
+const openFetchStream: OpenStream = (url, handlers) => {
 	const controller = new AbortController();
 	void (async () => {
 		try {
@@ -41,23 +60,11 @@ const openFetchStream: OpenStream = (url, { onActivity, onState, onError }) => {
 				signal: controller.signal,
 				headers: { accept: 'text/event-stream' }
 			});
-			if (!response.ok || response.body == null) return onError();
-			const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-			let buffer = '';
-			for (;;) {
-				const { value, done } = await reader.read();
-				if (done) return onError();
-				onActivity();
-				buffer += value;
-				const blocks = buffer.split('\n\n');
-				buffer = blocks.pop() ?? '';
-				for (const block of blocks) {
-					const data = dataOf(block);
-					if (data != null) onState(data);
-				}
-			}
+			if (!response.ok || response.body == null) return handlers.onError();
+			await pumpStream(response.body.pipeThrough(new TextDecoderStream()).getReader(), handlers);
+			handlers.onError();
 		} catch {
-			if (!controller.signal.aborted) onError();
+			if (!controller.signal.aborted) handlers.onError();
 		}
 	})();
 	return () => controller.abort();
