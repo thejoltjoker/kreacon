@@ -8,6 +8,7 @@
 		"submissionsCloseAt": "2023-12-15T23:59:59Z",
 		"votingOpenAt": "2023-12-16T00:00:00Z",
 		"votingCloseAt": "2023-12-30T23:59:59Z",
+		"resultsPublishedAt": "2024-01-02T12:00:00Z",
 		"rules": [
 			{
 				"text": "Submissions must not use copyrighted material without explicit rights or licenses."
