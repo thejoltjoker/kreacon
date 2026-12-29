@@ -213,6 +213,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [#157](https://github.com/thejoltjoker/kreacon/pull/157)
 - `db:migrate:prod` runs `dotenv-cli` explicitly, since the `dotenv` package now shadows the `dotenv` binary
   [#325](https://github.com/thejoltjoker/kreacon/pull/325)
+- Fix dependabot esbuild issue
+  [#324](https://github.com/thejoltjoker/kreacon/pull/324)
 
 ### Security
 
