@@ -29,7 +29,7 @@
 			name={field}
 			checked={$value === true}
 			onCheckedChange={(checked) => value.set(checked as typeof $value)}
-			class="border-shade-600 bg-bg data-[state=checked]:border-primary data-[state=checked]:bg-primary rounded-2xs flex size-4 shrink-0 cursor-pointer items-center justify-center border focus:border-violet-500 focus:ring-violet-500 focus:outline-none"
+			class="border-shade-600 bg-bg data-[state=checked]:border-primary data-[state=checked]:bg-primary rounded-2xs flex size-5 shrink-0 cursor-pointer items-center justify-center border focus:border-violet-500 focus:ring-violet-500 focus:outline-none"
 		>
 			{#snippet children({ checked })}
 				{#if checked}
