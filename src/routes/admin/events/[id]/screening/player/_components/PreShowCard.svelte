@@ -15,7 +15,7 @@
 <TextCard {motion}>
 	<div class:mo-cut={motion} class:mo-out={motion?.out}>
 		<h1
-			class="line-clamp-2 max-w-[1500px] text-[8rem] leading-[0.95] font-bold"
+			class="-mb-[0.09em] line-clamp-2 max-w-[1500px] pb-[0.09em] text-[8rem] leading-[0.95] font-bold"
 			class:mo-glitch={motion}
 		>
 			<PopText text={eventName} {motion} startMs={250} />

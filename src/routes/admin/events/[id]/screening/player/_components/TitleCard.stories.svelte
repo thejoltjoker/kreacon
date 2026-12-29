@@ -17,18 +17,18 @@
 
 <Story name="Default (motion off)">
 	{#snippet template()}
-		<CardStage><TitleCard eventName="Beacon 2026" /></CardStage>
+		<CardStage><TitleCard eventName="Debug Derby" /></CardStage>
 	{/snippet}
 </Story>
 
 <Story name="Motion">
 	{#snippet template()}
-		<CardStage><TitleCard eventName="Beacon 2026" {motion} /></CardStage>
+		<CardStage><TitleCard eventName="Debug Derby" {motion} /></CardStage>
 	{/snippet}
 </Story>
 
 <Story name="Motion, leaving">
 	{#snippet template()}
-		<CardStage><TitleCard eventName="Beacon 2026" motion={leaving} /></CardStage>
+		<CardStage><TitleCard eventName="Debug Derby" motion={leaving} /></CardStage>
 	{/snippet}
 </Story>

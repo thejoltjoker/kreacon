@@ -15,7 +15,7 @@
 	</div>
 	<div class:mo-cut={motion} class:mo-out={motion?.out}>
 		<div
-			class="text-squid-400 line-clamp-1 max-w-[1500px] text-6xl font-bold"
+			class="text-squid-400 -mb-[0.25em] line-clamp-1 max-w-[1500px] pb-[0.25em] text-6xl font-bold"
 			class:mo-slide={motion}
 			style="--d:700ms"
 		>

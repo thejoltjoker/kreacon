@@ -38,7 +38,10 @@
 			class:mo-cut={motion}
 			class:mo-out={motion?.out}
 		>
-			<h1 class="line-clamp-2 text-[9rem] leading-[0.95] font-bold" class:mo-glitch={motion}>
+			<h1
+				class="-mb-[0.09em] line-clamp-2 pb-[0.09em] text-[9rem] leading-[0.95] font-bold"
+				class:mo-glitch={motion}
+			>
 				<PopText text={categoryName} {motion} by="letter" startMs={250} />
 			</h1>
 			<div

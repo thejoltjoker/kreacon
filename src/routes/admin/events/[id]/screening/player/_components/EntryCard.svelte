@@ -49,7 +49,10 @@
 			class:mo-cut={motion}
 			class:mo-out={motion?.out}
 		>
-			<h1 class="line-clamp-3 text-[6rem] leading-none font-bold" class:mo-glitch={motion}>
+			<h1
+				class="-mb-[0.09em] line-clamp-3 pb-[0.09em] text-[6rem] leading-none font-bold"
+				class:mo-glitch={motion}
+			>
 				<PopText text={title} {motion} />
 			</h1>
 			<div class="flex gap-24 text-3xl">
