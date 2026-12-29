@@ -707,6 +707,9 @@
 		</p>
 		<p class="text-shade-300 text-sm">Max. {maxFileSize / 1024 / 1024} MB</p>
 	</div>
+	{#if mediaType === 'video'}
+		<p class="text-shade-300 text-sm">{$t('Video: H.264 mp4 or mov recommended.')}</p>
+	{/if}
 	{#if $errors || validationError}
 		<ul class="gap-xs flex flex-col text-sm">
 			{#if validationError}
