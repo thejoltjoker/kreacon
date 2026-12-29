@@ -8,6 +8,7 @@
 		EyeIcon,
 		EyeOffIcon,
 		PencilIcon,
+		PresentationIcon,
 		TicketIcon
 	} from '@lucide/svelte';
 	import { invalidateAll } from '$app/navigation';
@@ -77,6 +78,11 @@
 			label: $t('Results preview'),
 			icon: ChartNoAxesColumnIcon,
 			href: (item) => resolve('/admin/events/[id]/results', { id: String(item.id) })
+		},
+		{
+			label: $t('Screening'),
+			icon: PresentationIcon,
+			href: (item) => resolve('/admin/events/[id]/screening', { id: String(item.id) })
 		},
 		{
 			label: $t('Show tickets'),
