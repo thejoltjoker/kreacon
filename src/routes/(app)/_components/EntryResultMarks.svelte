@@ -20,11 +20,14 @@
 			? `${$t('Audience Favorite')} @ ${marks.audienceFavorite.eventName}`
 			: undefined
 	);
+
+	const cutout =
+		'rounded-full not-last:[mask-image:radial-gradient(circle_at_40px_50%,transparent_18px,black_18.5px)]';
 </script>
 
 <div class="right-sm top-sm pointer-events-auto absolute z-30 flex -space-x-2">
 	{#if rankOneLabel}
-		<Tooltip triggerProps={{ 'aria-label': rankOneLabel, class: 'rounded-full' }}>
+		<Tooltip triggerProps={{ 'aria-label': rankOneLabel, class: cutout }}>
 			{#snippet trigger()}
 				<span
 					class="bg-primary inline-flex size-8 items-center justify-center rounded-full text-white"
@@ -37,7 +40,7 @@
 		</Tooltip>
 	{/if}
 	{#if favoriteLabel}
-		<Tooltip triggerProps={{ 'aria-label': favoriteLabel, class: 'rounded-full' }}>
+		<Tooltip triggerProps={{ 'aria-label': favoriteLabel, class: cutout }}>
 			{#snippet trigger()}
 				<span
 					class="bg-tertiary inline-flex size-8 items-center justify-center rounded-full text-black"
