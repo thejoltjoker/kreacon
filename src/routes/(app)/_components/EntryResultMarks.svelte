@@ -32,7 +32,7 @@
 		<Tooltip triggerProps={{ 'aria-label': rankOneLabel, class: cutout }}>
 			{#snippet trigger()}
 				<span
-					class="bg-primary inline-flex size-8 items-center justify-center rounded-full text-white"
+					class="text-primary inline-flex size-8 items-center justify-center rounded-full bg-black/75 backdrop-blur"
 					data-testid="entry-mark-rank-one"
 				>
 					<TrophyIcon class="size-4" aria-hidden="true" />
@@ -45,7 +45,7 @@
 		<Tooltip triggerProps={{ 'aria-label': favoriteLabel, class: cutout }}>
 			{#snippet trigger()}
 				<span
-					class="bg-secondary inline-flex size-8 items-center justify-center rounded-full text-white"
+					class="text-secondary inline-flex size-8 items-center justify-center rounded-full bg-black/75 backdrop-blur"
 					data-testid="entry-mark-audience-favorite"
 				>
 					<StarIcon class="size-4" aria-hidden="true" />
