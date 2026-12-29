@@ -16,11 +16,11 @@ export function createReactionQueue({ now = Date.now }: { now?: () => number } =
 			held.push({ reaction, at: now() });
 			if (held.length > REACTION_QUEUE_MAX) held = held.slice(-REACTION_QUEUE_MAX);
 		},
-		drain() {
+		drain(limit = Infinity) {
 			const cutoff = now() - REACTION_QUEUE_TTL_MS;
-			const fresh = held.filter((h) => h.at >= cutoff).map((h) => h.reaction);
-			held = [];
-			return fresh;
+			const fresh = held.filter((h) => h.at >= cutoff);
+			held = fresh.slice(limit);
+			return fresh.slice(0, limit).map((h) => h.reaction);
 		},
 		clear() {
 			held = [];

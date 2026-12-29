@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { t } from '#lib/i18n';
 	import type { CardMotion } from '#lib/screening/motion';
+	import type { ReactionFeed } from '#lib/screening/reactionSprites';
 	import Backdrop from './Backdrop.svelte';
 	import IdPill from './IdPill.svelte';
 	import MotionFrame from './MotionFrame.svelte';
 	import PopText from './PopText.svelte';
+	import ReactionSprites from './ReactionSprites.svelte';
 
 	let {
 		eventName,
@@ -16,7 +18,8 @@
 		total,
 		qr,
 		previewUrl,
-		motion
+		motion,
+		reactions
 	}: {
 		eventName: string;
 		entryId: string;
@@ -28,6 +31,7 @@
 		qr: string;
 		previewUrl: string;
 		motion?: CardMotion;
+		reactions?: ReactionFeed;
 	} = $props();
 </script>
 
@@ -92,4 +96,5 @@
 			<div class:mo-slide={motion} style="--d:850ms">{n} / {total}</div>
 		</div>
 	</div>
+	{#if reactions}<ReactionSprites place="card" {entryId} feed={reactions} />{/if}
 </MotionFrame>

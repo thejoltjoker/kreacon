@@ -2,8 +2,10 @@
 	import type { Snippet } from 'svelte';
 	import { t } from '#lib/i18n';
 	import type { CardMotion } from '#lib/screening/motion';
+	import type { ReactionFeed } from '#lib/screening/reactionSprites';
 	import IdPill from './IdPill.svelte';
 	import MotionFrame from './MotionFrame.svelte';
+	import ReactionSprites from './ReactionSprites.svelte';
 
 	let {
 		entryId,
@@ -14,6 +16,7 @@
 		total,
 		qr,
 		motion,
+		reactions,
 		children
 	}: {
 		entryId: string;
@@ -24,6 +27,7 @@
 		total: number;
 		qr: string;
 		motion?: CardMotion;
+		reactions?: ReactionFeed;
 		children: Snippet;
 	} = $props();
 </script>
@@ -58,6 +62,8 @@
 			<span>{categoryName}</span>
 			<span>{n} / {total}</span>
 		</div>
-		<div class="w-[360px] shrink-0" data-testid="reactions-slot"></div>
+		<div class="relative h-full w-[360px] shrink-0" data-testid="reactions-slot">
+			{#if reactions}<ReactionSprites place="bar" {entryId} feed={reactions} />{/if}
+		</div>
 	</div>
 </MotionFrame>
