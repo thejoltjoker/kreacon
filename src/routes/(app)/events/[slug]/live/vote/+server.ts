@@ -2,6 +2,7 @@ import { db } from '#lib/server/db';
 import { entries } from '#lib/server/db/schema';
 import votes from '#lib/server/db/schema/vote';
 import { loadVoteDecisionForEntry } from '#lib/server/tickets/loadVoteDecision';
+import { voteRejectionMessage } from '#lib/server/tickets/canVote';
 import { isVotingClosed } from '#lib/server/votes/isVotingClosed';
 import { error, json } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
@@ -40,10 +41,7 @@ export const POST: RequestHandler = async ({ params, locals, request }) => {
 
 	const decision = await loadVoteDecisionForEntry(entryId, userId);
 	if (decision !== 'allowed') {
-		throw error(
-			StatusCodes.FORBIDDEN,
-			decision === 'reject_revoked' ? 'Your Ticket was revoked' : 'Voting needs a Ticket'
-		);
+		throw error(StatusCodes.FORBIDDEN, voteRejectionMessage(decision));
 	}
 	await db.insert(votes).values({ entryId, userId }).onConflictDoNothing();
 	return json({ voted: true });
