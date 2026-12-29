@@ -12,7 +12,8 @@ const containers = [
 	{ name: 'avatars', access: 'blob' as PublicAccessType },
 	{ name: 'video-entries', access: 'blob' as PublicAccessType },
 	{ name: 'image-entries', access: 'blob' as PublicAccessType },
-	{ name: 'audio-entries', access: 'blob' as PublicAccessType }
+	{ name: 'audio-entries', access: 'blob' as PublicAccessType },
+	{ name: 'screening-music', access: 'blob' as PublicAccessType }
 ];
 
 async function createContainers() {

@@ -1,0 +1,1 @@
+ALTER TABLE "screening" ADD COLUMN "music_file_ids" uuid[] DEFAULT '{}' NOT NULL;
