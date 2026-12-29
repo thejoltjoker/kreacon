@@ -32,7 +32,7 @@ type Tally = { id: string; categoryId: number; votes: number; reactions: number 
 
 const votesPlusReactions = (item: Tally) => item.votes + item.reactions;
 
-function byVotesThenVotesPlusReactions(a: Tally, b: Tally) {
+function byRanking(a: Tally, b: Tally) {
 	return b.votes - a.votes || votesPlusReactions(b) - votesPlusReactions(a);
 }
 
@@ -56,7 +56,7 @@ export function rankEntries(entries: RankableEntry[]): EventRanking {
 	}
 
 	const categories: CategoryRanking[] = [...byCategory].map(([categoryId, items]) => {
-		const sorted = [...items].sort(byVotesThenVotesPlusReactions);
+		const sorted = [...items].sort(byRanking);
 		const hasVotes = sorted[0].votes > 0;
 		let rank = 1;
 		return {
@@ -77,7 +77,7 @@ export function rankEntries(entries: RankableEntry[]): EventRanking {
 		ranked.filter((item) => item.rank === 1).map((item) => item.entryId)
 	);
 
-	const overall = [...tallies].sort(byVotesThenVotesPlusReactions);
+	const overall = [...tallies].sort(byRanking);
 	const top = overall[0];
 	const audienceFavorite =
 		top && top.votes > 0 ? overall.filter((item) => isLevel(top, item)).map((item) => item.id) : [];

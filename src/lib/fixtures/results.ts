@@ -47,3 +47,15 @@ export const resultsViewFixture: ResultsView = {
 		}
 	]
 };
+
+export const resultsViewFixtures = {
+	default: resultsViewFixture,
+	noVotes: {
+		audienceFavorite: [],
+		winners: [],
+		categories: resultsViewFixture.categories.map((category) => ({
+			...category,
+			entries: category.entries.map((entry) => ({ ...entry, rank: null }))
+		}))
+	}
+} satisfies Record<string, ResultsView>;

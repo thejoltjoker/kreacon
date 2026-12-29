@@ -1,28 +1,16 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/sveltekit';
 	import ResultsSection from './ResultsSection.svelte';
-	import { resultsViewFixture } from '#lib/fixtures';
+	import { resultsViewFixture, resultsViewFixtures } from '#lib/fixtures';
 
 	const { Story } = defineMeta({
 		title: 'Routes/Events/ResultsSection',
 		component: ResultsSection,
 		args: { results: resultsViewFixture },
-		parameters: { layout: 'padded' }
+		parameters: { layout: 'padded', docs: { story: { height: '720px' } } }
 	});
 </script>
 
 <Story name="Default" />
 
-<Story
-	name="No Votes"
-	args={{
-		results: {
-			audienceFavorite: [],
-			winners: [],
-			categories: resultsViewFixture.categories.map((category) => ({
-				...category,
-				entries: category.entries.map((entry) => ({ ...entry, rank: null }))
-			}))
-		}
-	}}
-/>
+<Story name="No Votes" args={{ results: resultsViewFixtures.noVotes }} />

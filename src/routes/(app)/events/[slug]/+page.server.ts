@@ -6,7 +6,7 @@ import { activeTicket } from '#lib/server/tickets';
 import { error } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 import { StatusCodes } from 'http-status-codes';
-import { isAdmin } from '../../../admin/utils';
+import { resultsViewer } from '../../../admin/utils';
 import type { PageServerLoad } from './$types';
 
 export const load = (async ({ params, locals }) => {
@@ -44,7 +44,7 @@ export const load = (async ({ params, locals }) => {
 		});
 
 		const { resultsPublishedAt, ...publicEvent } = event;
-		const results = resultsVisible({ resultsPublishedAt }, { isAdmin: isAdmin(locals) })
+		const results = resultsVisible({ resultsPublishedAt }, resultsViewer(locals))
 			? await loadEventResults(
 					tx,
 					event.id,

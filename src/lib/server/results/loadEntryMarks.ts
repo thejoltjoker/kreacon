@@ -9,7 +9,7 @@ import { resultsVisible, type ResultsViewer } from '#lib/results/resultsPublicat
 import { inArray } from 'drizzle-orm';
 import { loadRankedEvents } from './loadRankedEvents';
 
-async function loadVisibleRankings(eventIds: number[], viewer: ResultsViewer) {
+async function loadResultsByEvent(eventIds: number[], viewer: ResultsViewer) {
 	const resultsByEvent = new Map<number, EventResults>();
 	if (eventIds.length === 0) return resultsByEvent;
 
@@ -36,7 +36,7 @@ export async function loadEntryMarks(
 	viewer: ResultsViewer
 ): Promise<Record<string, EntryMarks>> {
 	const eventIds = [...new Set(entries.map((entry) => entry.eventId))];
-	const resultsByEvent = await loadVisibleRankings(eventIds, viewer);
+	const resultsByEvent = await loadResultsByEvent(eventIds, viewer);
 
 	const marks: Record<string, EntryMarks> = {};
 	for (const entry of entries) {

@@ -7,6 +7,7 @@
 	const { Story } = defineMeta({
 		title: 'Routes/Events/RankedEntryThumb',
 		component: RankedEntryThumb,
+		parameters: { docs: { story: { height: '160px' } } },
 		args: { entry: resultEntryFixture, rank: 1 }
 	});
 </script>

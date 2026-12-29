@@ -7,6 +7,7 @@
 	const { Story } = defineMeta({
 		title: 'Routes/Events/ResultsWinnerTile',
 		component: ResultsWinnerTile,
+		parameters: { docs: { story: { height: '320px' } } },
 		args: { entry: resultEntryFixture, favorite: false }
 	});
 </script>

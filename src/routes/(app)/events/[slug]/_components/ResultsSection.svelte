@@ -49,7 +49,7 @@
 			<Accordion.Item
 				value={category.anchor}
 				id={category.anchor}
-				class="group border-shade-700 scroll-mt-24 border-b"
+				class="border-shade-700 scroll-mt-24 border-b"
 			>
 				<Accordion.Header>
 					<Accordion.Trigger
