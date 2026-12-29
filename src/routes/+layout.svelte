@@ -2,6 +2,7 @@
 	import './layout.css';
 	import { browser } from '$app/env';
 	import { page } from '$app/state';
+	import CheckInDialog from '#lib/components/CheckInDialog.svelte';
 	import PageTransition from '#lib/components/PageTransition.svelte';
 	import '#lib/i18n';
 	import type { Snippet } from 'svelte';
@@ -13,6 +14,7 @@
 
 	let { children, data }: { children: Snippet; data: LayoutData } = $props();
 	let ready = $state(false);
+	let checkInOpen = $state(true);
 
 	$effect(() => {
 		if (browser) {
@@ -38,6 +40,9 @@
 			{@render children()}
 		</PageTransition>
 		<Footer />
+		{#if data.checkInFlash}
+			<CheckInDialog eventName={data.checkInFlash.name} bind:open={checkInOpen} />
+		{/if}
 	</div>
 {/if}
 

@@ -41,6 +41,8 @@ const EnvSchema = z.object({
 	DB_PORT: z.coerce.number().optional(),
 	DB_USER: z.string().optional(),
 	ADDRESS_HEADER: z.string().optional(),
+	CHECK_IN_CACHE_TTL_MS: z.coerce.number().int().min(0).optional(),
+	E2E_FORGE_CLIENT_IP: stringBoolean,
 	LOG_LEVEL: LogLevelSchema.optional(),
 	NODE_ENV: z.string().default('development')
 });

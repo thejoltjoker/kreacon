@@ -200,5 +200,8 @@
 	"no_published_entries": "No published Entries",
 	"move_up": "Move up",
 	"move_down": "Move down",
-	"save": "Save"
+	"save": "Save",
+	"youre_checked_in": "You're checked in",
+	"youve_got_a_ticket_for": "You've got a Ticket for",
+	"you_can_submit_entries_and_vote": ": you can submit Entries and Vote"
 }
