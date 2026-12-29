@@ -6,7 +6,7 @@ type Tx = Pick<typeof Db, 'query'>;
 
 export async function loadScreeningSetup(tx: Tx, eventId: number) {
 	const event = await tx.query.events.findFirst({
-		columns: { id: true, name: true },
+		columns: { id: true, name: true, slug: true, tagline: true },
 		where: (table, { eq }) => eq(table.id, eventId),
 		with: {
 			eventCategories: {
@@ -27,7 +27,10 @@ export async function loadScreeningSetup(tx: Tx, eventId: number) {
 				},
 				with: {
 					ticket: { columns: { status: true } },
-					user: { columns: { username: true } }
+					user: { columns: { username: true } },
+					media: { columns: { url: true } },
+					preview: { columns: { url: true } },
+					recording: { columns: { url: true } }
 				}
 			}
 		}
@@ -60,6 +63,16 @@ export async function loadScreeningSetup(tx: Tx, eventId: number) {
 			}
 		];
 	});
+	const files = Object.fromEntries(
+		event.entries.map((entry) => [
+			entry.id,
+			{
+				mediaUrl: entry.media?.url ?? null,
+				previewUrl: entry.preview?.url ?? null,
+				recordingUrl: entry.recording?.url ?? null
+			}
+		])
+	);
 	const categories = event.eventCategories.map((eventCategory) => ({
 		eventCategoryId: eventCategory.id,
 		name: eventCategory.category.name
@@ -69,7 +82,8 @@ export async function loadScreeningSetup(tx: Tx, eventId: number) {
 		eventCategoryIds: categories.map((category) => category.eventCategoryId)
 	});
 	return {
-		event: { id: event.id, name: event.name },
+		event: { id: event.id, name: event.name, slug: event.slug, tagline: event.tagline },
+		files,
 		categories,
 		entries,
 		settings,

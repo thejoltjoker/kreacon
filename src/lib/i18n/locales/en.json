@@ -196,5 +196,15 @@
 	"no_published_entries": "No published Entries",
 	"move_up": "Move up",
 	"move_down": "Move down",
-	"save": "Save"
+	"save": "Save",
+	"id": "ID",
+	"entry": "Entry",
+	"scan_to_vote_react": "Scan to vote & react",
+	"get_ready_to_vote": "Get ready to vote",
+	"voting_is_open": "Voting is open",
+	"author": "Author",
+	"by": "by",
+	"kreacon": "Kreacon",
+	"open_chrome_to_play_the_screening": "Open Chrome to play the Screening",
+	"start": "Start"
 }
