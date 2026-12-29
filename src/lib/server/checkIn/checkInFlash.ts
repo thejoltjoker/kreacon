@@ -29,15 +29,14 @@ export function decodeCheckInFlash(value: string | undefined): CheckInFlash | nu
 
 const COMPANION_PATH = /^\/events\/[^/]+\/live\/?$/;
 
-/** What the layout does with the flash cookie: the companion route clears it without the dialog. */
 export function resolveCheckInFlash({
 	cookie,
 	pathname
 }: {
 	cookie: string | undefined;
 	pathname: string;
-}): { clear: boolean; flash: CheckInFlash | null } {
-	if (cookie === undefined) return { clear: false, flash: null };
-	if (COMPANION_PATH.test(pathname)) return { clear: true, flash: null };
-	return { clear: true, flash: decodeCheckInFlash(cookie) };
+}): { clear: boolean; flash: CheckInFlash | null; companion: boolean } {
+	const companion = COMPANION_PATH.test(pathname);
+	if (cookie === undefined) return { clear: false, flash: null, companion };
+	return { clear: true, flash: decodeCheckInFlash(cookie), companion };
 }

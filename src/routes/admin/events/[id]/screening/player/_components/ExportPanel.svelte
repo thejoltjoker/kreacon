@@ -1,39 +1,21 @@
 <script lang="ts">
 	import { t } from '#lib/i18n';
-	import type { ScreeningItem } from '#lib/screening/buildScreeningPlan';
 	import {
 		canPickDirectory,
 		measureMediaDuration,
 		pickExportDirectory
 	} from '#lib/screening/export/browserExport';
-	import type { ScreeningTrack } from '#lib/screening/musicTracks';
 	import { blobToDataUrl } from '#lib/screening/export/domToPng';
 	import { writeExport } from '#lib/screening/export/writeExport';
-	import type { EntryFiles } from '#lib/screening/snapshot/snapshotManifest';
+	import { loadSnapshotMeta } from '#lib/screening/snapshot/snapshotMeta';
 	import type { SnapshotStorage } from '#lib/screening/snapshot/snapshotStorage';
 	import { createCardRenderer } from './exportCardRenderer';
 
 	let {
 		eventSlug,
-		eventName,
-		tagline,
-		qr,
-		plan,
-		files,
-		music,
 		storage,
 		isReady
-	}: {
-		eventSlug: string;
-		eventName: string;
-		tagline: string;
-		qr: string;
-		plan: ScreeningItem[];
-		files: Record<string, EntryFiles>;
-		music: ScreeningTrack[];
-		storage: SnapshotStorage;
-		isReady: boolean;
-	} = $props();
+	}: { eventSlug: string; storage: SnapshotStorage; isReady: boolean } = $props();
 
 	let busy = $state(false);
 	let progress = $state<{ done: number; total: number } | null>(null);
@@ -46,10 +28,12 @@
 			const directory = await pickExportDirectory();
 			if (directory == null) return;
 			busy = true;
+			const meta = await loadSnapshotMeta(storage);
+			if (meta == null) throw new Error('The snapshot has no metadata');
 			const renderCard = await createCardRenderer({
-				eventName,
-				tagline,
-				qr,
+				eventName: meta.event.name,
+				tagline: meta.event.tagline,
+				qr: meta.qr,
 				previewDataUrl: async (key) => {
 					const stored = await storage.get(key);
 					if (stored == null) throw new Error(`${key} is missing from the snapshot`);
@@ -58,10 +42,10 @@
 			});
 			await writeExport({
 				eventSlug,
-				eventName,
-				plan,
-				files,
-				music,
+				eventName: meta.event.name,
+				plan: meta.plan,
+				files: meta.files,
+				music: meta.music,
 				storage,
 				directory,
 				renderCard,

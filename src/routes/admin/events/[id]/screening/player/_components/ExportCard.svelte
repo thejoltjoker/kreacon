@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { CardSpec } from '#lib/screening/export/exportLayout';
 	import CategoryCard from './CategoryCard.svelte';
-	import EntryBar from './EntryBar.svelte';
+	import EntryStage from './EntryStage.svelte';
 	import EntryCard from './EntryCard.svelte';
 	import HandOperatedEndCard from './HandOperatedEndCard.svelte';
 	import OutroCard from './OutroCard.svelte';
@@ -47,7 +47,7 @@
 	{:else if card.kind === 'outro'}
 		<OutroCard {qr} />
 	{:else}
-		<EntryBar
+		<EntryStage
 			entryId={card.entryId}
 			title={card.title}
 			author={card.author}
@@ -55,6 +55,7 @@
 			n={card.n}
 			total={card.total}
 			{qr}
+			bare
 		/>
 	{/if}
 </div>

@@ -71,7 +71,12 @@ export const actions: Actions = {
 		}
 		// TODO: Handle email send failures (e.g., retry logic, error reporting)
 		await sendEmailVerification(email.toString());
-		return redirect(StatusCodes.TEMPORARY_REDIRECT, '/login');
+		const back = event.url.searchParams.get('redirect');
+		const safe = back != null && /^\/(?!\/)/.test(back);
+		return redirect(
+			StatusCodes.TEMPORARY_REDIRECT,
+			safe ? `/login?redirect=${encodeURIComponent(back)}` : '/login'
+		);
 	},
 	check: async ({ request }) => {
 		const form = await superValidate(request, zod4(registerUserSchema.pick({ username: true })));

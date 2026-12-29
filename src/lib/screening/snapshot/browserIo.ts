@@ -52,3 +52,21 @@ export async function readStorageEstimate() {
 export async function requestPersistence() {
 	return (await navigator.storage?.persist?.()) ?? false;
 }
+
+const positionKey = (eventId: number) => `kreacon-screening-${eventId}-position`;
+
+export function readSavedPosition(eventId: number) {
+	try {
+		return localStorage.getItem(positionKey(eventId));
+	} catch {
+		return null;
+	}
+}
+
+export function writeSavedPosition(eventId: number, value: string) {
+	try {
+		localStorage.setItem(positionKey(eventId), value);
+	} catch {
+		return;
+	}
+}
