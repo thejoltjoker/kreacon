@@ -30,6 +30,17 @@ export const load = (async ({ params, locals }) => {
 	return presentEntryDetailPage(result, locals.user, resultsViewer(locals));
 }) satisfies PageServerLoad;
 
+async function isVotingClosed(entryId: string) {
+	const entry = await db.query.entries.findFirst({
+		where: eq(entries.id, entryId),
+		with: { event: { columns: { votingOpenAt: true, votingCloseAt: true } } }
+	});
+	return (
+		entry != null &&
+		!isBetweenDates(new Date(), entry.event.votingOpenAt, entry.event.votingCloseAt)
+	);
+}
+
 export const actions = {
 	vote: async ({ params, locals }) => {
 		if (!locals.user || !locals.session) {
@@ -47,17 +58,7 @@ export const actions = {
 			const userId = locals.user.id;
 			logger.info(`User ${userId} attempting to vote on entry ID: ${entryId}`);
 
-			const entry = await db.query.entries.findFirst({
-				where: eq(entries.id, entryId),
-				with: {
-					event: true
-				}
-			});
-
-			if (
-				entry &&
-				!isBetweenDates(new Date(), entry.event.votingOpenAt, entry.event.votingCloseAt)
-			) {
+			if (await isVotingClosed(entryId)) {
 				logger.warn(`Voting closed for entry ID: ${entryId}`);
 				return fail(StatusCodes.BAD_REQUEST, { error: 'Voting closed' });
 			}
@@ -96,6 +97,11 @@ export const actions = {
 			const entryId = params.id;
 			const userId = locals.user.id;
 			logger.info(`User ${userId} attempting to unvote on entry ID: ${entryId}`);
+
+			if (await isVotingClosed(entryId)) {
+				logger.warn(`Voting closed for entry ID: ${entryId}`);
+				return fail(StatusCodes.BAD_REQUEST, { error: 'Voting closed' });
+			}
 
 			await db.delete(votes).where(and(eq(votes.entryId, entryId), eq(votes.userId, userId)));
 

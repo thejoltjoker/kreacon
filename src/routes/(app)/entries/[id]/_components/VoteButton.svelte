@@ -15,7 +15,9 @@
 	};
 </script>
 
-{#if isVoted}
+{#if isVoted && !isOpenForVoting}
+	<Button variant="muted" name="vote" class="vote-button">{$t('Voted')}</Button>
+{:else if isVoted}
 	<form method="POST" action="?/unvote" use:enhance={handleSubmit}>
 		<Button type="submit" name="unvote" variant="muted" class="vote-button">{$t('Voted')}</Button>
 	</form>
