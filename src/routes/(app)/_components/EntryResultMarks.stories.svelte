@@ -7,6 +7,7 @@
 	const { Story } = defineMeta({
 		title: 'Routes/App/EntryResultMarks',
 		component: EntryResultMarks,
+		parameters: { docs: { story: { height: '160px' } } },
 		args: { marks: entryMarksFixtures.rankOne }
 	});
 </script>
