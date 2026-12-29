@@ -14,6 +14,6 @@ export function canVote({
 	return ticketRequired ? 'reject_missing' : 'allowed';
 }
 
-export function voteRejectionMessage(decision: Exclude<VoteDecision, 'allowed'>): string {
+export function voteRejectionMessage(decision: Exclude<VoteDecision, 'allowed'> | null): string {
 	return decision === 'reject_revoked' ? 'Your Ticket was revoked' : 'Voting needs a Ticket';
 }
