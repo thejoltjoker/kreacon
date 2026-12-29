@@ -13,3 +13,4 @@ export * from './entryPages';
 export * from './eventPages';
 export * from './results';
 export * from './screeningCards';
+export * from './companion';

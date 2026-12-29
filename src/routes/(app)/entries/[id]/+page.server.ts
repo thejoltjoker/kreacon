@@ -1,5 +1,5 @@
 import { db } from '#lib/server/db';
-import { entries, tickets } from '#lib/server/db/schema';
+import { entries } from '#lib/server/db/schema';
 import reactions, { insertReactionSchema } from '#lib/server/db/schema/reaction';
 import { fail, redirect } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
@@ -9,9 +9,9 @@ import { StatusCodes } from 'http-status-codes';
 import { resultsViewer } from '../../../admin/utils';
 import { isAuthenticated, isEmailVerified } from '../../utils';
 import { createBackendLogger } from '#lib/server/logger';
-import { isBetweenDates } from '#lib/helpers/isBetweenDates';
 import { loadVisibleEntryDetail } from '#lib/server/entries/loadEntryDetail';
-import { canVote } from '#lib/server/tickets/canVote';
+import { loadVoteDecisionForEntry } from '#lib/server/tickets/loadVoteDecision';
+import { isVotingClosed } from '#lib/server/votes/isVotingClosed';
 import { superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 import { z } from 'zod/v4';
@@ -38,31 +38,6 @@ export const load = (async ({ params, locals }) => {
 	};
 }) satisfies PageServerLoad;
 
-async function isVotingClosed(entryId: string) {
-	const entry = await db.query.entries.findFirst({
-		where: eq(entries.id, entryId),
-		with: { event: { columns: { votingOpenAt: true, votingCloseAt: true } } }
-	});
-	return (
-		entry != null &&
-		!isBetweenDates(new Date(), entry.event.votingOpenAt, entry.event.votingCloseAt)
-	);
-}
-
-async function voteDecision(entryId: string, userId: string) {
-	const entry = await db.query.entries.findFirst({
-		where: eq(entries.id, entryId),
-		columns: { eventId: true },
-		with: { event: { columns: { ticketRequired: true } } }
-	});
-	if (!entry) return null;
-	const ticket = await db.query.tickets.findFirst({
-		where: and(eq(tickets.userId, userId), eq(tickets.eventId, entry.eventId)),
-		columns: { status: true }
-	});
-	return canVote({ ticketRequired: entry.event.ticketRequired, ticket });
-}
-
 export const actions = {
 	vote: async ({ params, locals }) => {
 		if (!locals.user || !locals.session) {
@@ -85,7 +60,7 @@ export const actions = {
 				return fail(StatusCodes.BAD_REQUEST, { error: 'Voting closed' });
 			}
 
-			const decision = await voteDecision(entryId, userId);
+			const decision = await loadVoteDecisionForEntry(entryId, userId);
 			if (decision !== 'allowed') {
 				logger.warn(`User ${userId} may not vote on entry ID: ${entryId}: ${decision}`);
 				return fail(StatusCodes.FORBIDDEN, {
