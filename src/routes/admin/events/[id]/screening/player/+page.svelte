@@ -38,7 +38,9 @@
 
 	const music = createMusicController(data.music);
 	$effect(() => () => music.destroy());
-	$effect(() => music.setWanted(musicShouldPlay(data.plan, player.index)));
+	$effect(() =>
+		music.setWanted(musicShouldPlay(data.plan, player.index) && !player.paused && !player.blackout)
+	);
 
 	$effect(() => {
 		void player.epoch;
