@@ -2,7 +2,9 @@
 	import { onMount } from 'svelte';
 	import { previewUrlOrStandIn } from '#lib/entries/preview';
 	import { t } from '#lib/i18n';
+	import { createMusicController } from '#lib/screening/musicController';
 	import { initialPlayerState, itemAdvance, reducePlayer } from '#lib/screening/playerMachine';
+	import { musicShouldPlay } from '#lib/screening/screeningMusic';
 	import type { PageProps } from './$types';
 	import CategoryCard from './_components/CategoryCard.svelte';
 	import EntryCard from './_components/EntryCard.svelte';
@@ -30,6 +32,10 @@
 	onMount(() => {
 		supported = /Chrome\//.test(navigator.userAgent);
 	});
+
+	const music = createMusicController(data.music);
+	$effect(() => () => music.destroy());
+	$effect(() => music.setWanted(musicShouldPlay(data.plan, player.index)));
 
 	$effect(() => {
 		const advance = itemAdvance(item);
