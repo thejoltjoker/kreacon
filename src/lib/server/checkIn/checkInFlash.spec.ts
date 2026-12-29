@@ -16,32 +16,37 @@ describe('check-in flash cookie', () => {
 
 describe('resolveCheckInFlash', () => {
 	const cookie = encodeCheckInFlash({ slug: 'beacon-2026', name: 'Beacon 2026' });
+	const flash = { slug: 'beacon-2026', name: 'Beacon 2026' };
 
 	it('shows the dialog once and clears the cookie on ordinary pages', () => {
 		expect(resolveCheckInFlash({ cookie, pathname: '/profile' })).toEqual({
 			clear: true,
-			flash: { slug: 'beacon-2026', name: 'Beacon 2026' }
+			flash,
+			companion: false
 		});
 	});
 
-	it('clears the cookie without the dialog on the companion route', () => {
+	it('hands the flash to the companion route, which shows its own dialog', () => {
 		expect(resolveCheckInFlash({ cookie, pathname: '/events/beacon-2026/live' })).toEqual({
 			clear: true,
-			flash: null
+			flash,
+			companion: true
 		});
 	});
 
 	it('does nothing without a cookie', () => {
 		expect(resolveCheckInFlash({ cookie: undefined, pathname: '/' })).toEqual({
 			clear: false,
-			flash: null
+			flash: null,
+			companion: false
 		});
 	});
 
 	it('clears an unreadable cookie without a dialog', () => {
 		expect(resolveCheckInFlash({ cookie: '%7Bnope', pathname: '/' })).toEqual({
 			clear: true,
-			flash: null
+			flash: null,
+			companion: false
 		});
 	});
 });
