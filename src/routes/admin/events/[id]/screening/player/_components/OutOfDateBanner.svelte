@@ -4,11 +4,7 @@
 	let { running, onreprepare }: { running: boolean; onreprepare: () => void } = $props();
 </script>
 
-<div
-	class="flex items-center gap-3 rounded bg-yellow-900 p-3"
-	role="status"
-	data-testid="out-of-date"
->
+<div class="bg-sun-900 flex items-center gap-3 rounded p-3" role="status" data-testid="out-of-date">
 	<strong>{$t('Out of date')}</strong>
 	<span class="flex-1">
 		{$t(
@@ -17,7 +13,7 @@
 	</span>
 	<button
 		type="button"
-		class="rounded bg-white px-4 py-2 font-semibold text-black disabled:opacity-50"
+		class="bg-shade-50 text-shade-950 rounded px-4 py-2 font-semibold disabled:opacity-50"
 		disabled={running}
 		onclick={onreprepare}
 	>

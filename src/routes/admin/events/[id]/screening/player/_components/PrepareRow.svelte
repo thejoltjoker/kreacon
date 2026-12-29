@@ -20,16 +20,16 @@
 		failed: 'Failed'
 	} as const;
 	const statusClass = {
-		pending: 'bg-neutral-600',
-		downloading: 'bg-yellow-400',
-		ready: 'bg-green-500',
-		failed: 'bg-red-500'
+		pending: 'bg-shade-400',
+		downloading: 'bg-tertiary',
+		ready: 'bg-success',
+		failed: 'bg-destructive'
 	} as const;
 </script>
 
 <li class="flex items-center gap-3 py-1.5 text-sm" data-status={row.state.status}>
 	<span class="size-3 shrink-0 rounded-full {statusClass[row.state.status]}"></span>
-	<span class="w-24 shrink-0 text-neutral-400">{$t(kindLabels[row.kind])}</span>
+	<span class="text-shade-200 w-24 shrink-0">{$t(kindLabels[row.kind])}</span>
 	<span class="min-w-0 flex-1 truncate">{row.label}</span>
 	<span class="shrink-0">
 		{$t(statusLabels[row.state.status])}

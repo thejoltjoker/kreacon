@@ -216,7 +216,7 @@
 				<input type="file" name="track" accept=".mp3,.wav,audio/mpeg,audio/wav" required />
 			</label>
 			{#if form?.message}
-				<p class="text-red-500" role="alert" data-testid="music-error">{$t(form.message)}</p>
+				<p class="text-destructive" role="alert" data-testid="music-error">{$t(form.message)}</p>
 			{/if}
 			<div>
 				<Button type="submit" variant="muted">{$t('Upload track')}</Button>

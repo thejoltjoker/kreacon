@@ -12,7 +12,7 @@
 
 <button
 	type="button"
-	class="ml-auto rounded bg-white px-4 py-2 font-semibold text-black disabled:opacity-50"
+	class="bg-shade-50 text-shade-950 ml-auto rounded px-4 py-2 font-semibold disabled:opacity-50"
 	disabled={running}
 	onclick={onresume}
 >
@@ -24,7 +24,7 @@
 </button>
 <button
 	type="button"
-	class="rounded bg-neutral-700 px-4 py-2 font-semibold disabled:opacity-50"
+	class="bg-shade-600 rounded px-4 py-2 font-semibold disabled:opacity-50"
 	disabled={running}
 	onclick={onstart}
 >

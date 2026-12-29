@@ -27,7 +27,7 @@
 	{#each items as item (item.label)}
 		<li class="gap-xs flex items-center">
 			{#if item.ok}
-				<CheckIcon class="size-5 text-green-500" />
+				<CheckIcon class="text-success size-5" />
 			{:else}
 				<CircleIcon class="text-shade-400 size-5" />
 			{/if}

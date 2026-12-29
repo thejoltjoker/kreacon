@@ -4,7 +4,7 @@
 
 	let { status }: { status: LiveStatus } = $props();
 
-	const dot = { live: 'bg-green-500', slow: 'bg-tertiary', offline: 'bg-destructive' };
+	const dot = { live: 'bg-success', slow: 'bg-tertiary', offline: 'bg-destructive' };
 </script>
 
 <span class="gap-2xs inline-flex items-center text-sm" role="status" data-testid="live-pill">
