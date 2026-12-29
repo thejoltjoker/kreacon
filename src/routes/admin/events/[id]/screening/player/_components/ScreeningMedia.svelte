@@ -57,7 +57,14 @@
 	{:else if mediaType === 'image' && mediaUrl}
 		<img src={mediaUrl} alt="" class="h-full w-full object-contain" />
 	{:else if mediaType === 'audio'}
-		<AudioStage src={mediaUrl} artworkUrl={hasPreview ? previewUrl : null} {onended} {onfailed} />
+		<AudioStage
+			src={mediaUrl}
+			artworkUrl={hasPreview ? previewUrl : null}
+			{paused}
+			{muted}
+			{onended}
+			{onfailed}
+		/>
 	{:else}
 		<Backdrop src={previewUrl} blur={0} opacity={0.9} />
 	{/if}

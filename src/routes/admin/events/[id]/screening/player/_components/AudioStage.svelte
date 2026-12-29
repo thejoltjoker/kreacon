@@ -5,17 +5,23 @@
 	let {
 		src,
 		artworkUrl,
+		paused = false,
+		muted = false,
 		onended,
 		onfailed
 	}: {
 		src: string | null;
 		/** Shown centred in front of the scene; null when the Entry has no Preview. */
 		artworkUrl: string | null;
+		/** Operator Pause: halts the audio element, which freezes the scene with it. */
+		paused?: boolean;
+		/** Blackout silences the audio. */
+		muted?: boolean;
 		onended: () => void;
 		onfailed: () => void;
 	} = $props();
 
-	let audio: HTMLAudioElement;
+	let audio = $state<HTMLAudioElement>();
 	let progress = $state(0);
 	let artFailed = $state(false);
 	let context: AudioContext | undefined;
@@ -28,8 +34,14 @@
 		analyser = context.createAnalyser();
 		analyser.fftSize = 2048;
 		analyser.smoothingTimeConstant = 0.7;
-		context.createMediaElementSource(audio).connect(analyser).connect(context.destination);
+		context.createMediaElementSource(audio!).connect(analyser).connect(context.destination);
 	}
+
+	$effect(() => {
+		if (!audio) return;
+		if (paused) audio.pause();
+		else void audio.play().catch(() => {});
+	});
 
 	function onplay() {
 		connect();
@@ -65,12 +77,13 @@
 		<audio
 			bind:this={audio}
 			{src}
+			{muted}
 			crossorigin="anonymous"
 			autoplay
 			{onplay}
 			{onended}
 			onerror={onfailed}
-			ontimeupdate={() => (progress = audio.currentTime / (audio.duration || 1))}
+			ontimeupdate={() => (progress = audio!.currentTime / (audio!.duration || 1))}
 		></audio>
 	{/if}
 </div>

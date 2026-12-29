@@ -29,3 +29,15 @@
 		<AudioStage src={screeningChiptuneUrl} artworkUrl={null} onended={noop} onfailed={noop} />
 	</CardStage>
 </Story>
+
+<Story name="Paused">
+	<CardStage>
+		<AudioStage
+			src={screeningChiptuneUrl}
+			artworkUrl={screeningSquareFixture}
+			paused
+			onended={noop}
+			onfailed={noop}
+		/>
+	</CardStage>
+</Story>
