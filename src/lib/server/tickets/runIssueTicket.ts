@@ -62,7 +62,7 @@ async function applyIssueTicketDecision(
 			return 'ok';
 		}
 
-		await tx.insert(tickets).values({ userId, eventId });
+		await tx.insert(tickets).values({ userId, eventId, origin: 'issue' });
 		logger.info('Issued new ticket', { userId, eventId });
 		return 'ok';
 	});

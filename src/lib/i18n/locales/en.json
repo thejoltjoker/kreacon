@@ -4,6 +4,8 @@
 	"closed": "Closed",
 	"participants": "Participants",
 	"submitting_to": "Submitting to",
+	"preview_optional": "Preview (optional)",
+	"your_cover_art_if_the_track_has_some": "Your cover art, if the track has some.",
 	"entries": "Entries",
 	"sign_out": "Sign out",
 	"you_already_reacted_to_this_entry": "You already reacted to this entry.",
@@ -170,5 +172,11 @@
 	"venue_network": "Venue network",
 	"add_my_current_ip": "Add my current IP",
 	"ipv4_cidrs_one_per_line_check_in_uses_them_to_recognise_the_venue": "IPv4 CIDRs, one per line. Check-in uses them to recognise the venue.",
-	"enter_an_ipv4_cidr_such_as_203_0_113_0_24": "Enter an IPv4 CIDR such as 203.0.113.0/24"
+	"enter_an_ipv4_cidr_such_as_203_0_113_0_24": "Enter an IPv4 CIDR such as 203.0.113.0/24",
+	"origin": "Origin",
+	"all": "All",
+	"booking": "Booking",
+	"issued": "Issued",
+	"check_in": "Check-in",
+	"filter_by_origin": "Filter by origin"
 }

@@ -1,4 +1,5 @@
 import { eq } from 'drizzle-orm';
+import type { TicketOrigin } from '#lib/types/ticketOrigin';
 import type { TicketStatus } from '#lib/types/ticketStatus';
 import {
 	ticketSeedRevokedByUsername,
@@ -31,7 +32,7 @@ const getUserId = async (db: db, username: string) => {
 async function seedEventTicket(
 	db: db,
 	eventId: number,
-	ticket: { username: string; status?: TicketStatus; revokedBy?: string }
+	ticket: { username: string; status?: TicketStatus; revokedBy?: string; origin?: TicketOrigin }
 ) {
 	const userId = await getUserId(db, ticket.username);
 	const seedTicket = {
@@ -47,6 +48,7 @@ async function seedEventTicket(
 		code: 'TEST-TICKET-CODE',
 		userId,
 		eventId,
+		origin: ticket.origin ?? 'booking',
 		...ticketSeedStatusFields(seedTicket, revokedByUserId)
 	});
 }
@@ -122,6 +124,7 @@ export const seed = async (db: db) => {
 				event.tickets?.map((ticket) =>
 					seedEventTicket(db, insertedEvent.id, {
 						username: ticket.username,
+						origin: ('origin' in ticket ? ticket.origin : undefined) as TicketOrigin | undefined,
 						status: ('status' in ticket ? ticket.status : undefined) as TicketStatus | undefined,
 						revokedBy:
 							'revokedBy' in ticket && typeof ticket.revokedBy === 'string'

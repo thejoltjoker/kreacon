@@ -52,7 +52,7 @@
 		],
 		"tickets": [
 			{ "username": "john_doe" },
-			{ "username": "alice_smith" },
+			{ "username": "alice_smith", "origin": "issue" },
 			{ "username": "barney_rubble" }
 		]
 	},

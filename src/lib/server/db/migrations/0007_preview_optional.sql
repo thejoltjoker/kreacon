@@ -1,0 +1,1 @@
+ALTER TABLE "entry" ALTER COLUMN "preview_id" DROP NOT NULL;

@@ -4,8 +4,10 @@ import type { User } from '#lib/server/db/schema/user';
 import { loadIssueTicketOptions } from '#lib/server/tickets/loadIssueTicketOptions';
 import {
 	buildTicketFilterConditions,
+	parseTicketOriginParam,
 	parseTicketStatusParam
 } from '#lib/server/tickets/ticketFilters';
+import type { TicketOrigin } from '#lib/types/ticketOrigin';
 import type { TicketStatus } from '#lib/types/ticketStatus';
 import { eq } from 'drizzle-orm';
 import { count } from 'drizzle-orm/sql/functions';
@@ -28,12 +30,14 @@ export async function queryAdminTicketsPage(opts: {
 	userId?: string;
 	eventId?: number;
 	status?: TicketStatus;
+	origin?: TicketOrigin;
 	unknownUsername: boolean;
 }) {
 	const whereClause = buildTicketFilterConditions({
 		userId: opts.userId,
 		eventId: opts.eventId,
-		status: opts.status
+		status: opts.status,
+		origin: opts.origin
 	});
 
 	return db.transaction(async (tx) => {
@@ -73,6 +77,7 @@ export function adminTicketsQueryFromUrl(url: URL) {
 		username: url.searchParams.get('username'),
 		event: url.searchParams.get('event'),
 		status: parseTicketStatusParam(url.searchParams.get('status')),
+		origin: parseTicketOriginParam(url.searchParams.get('origin')),
 		perPage: 48
 	};
 }

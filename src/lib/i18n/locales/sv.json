@@ -157,5 +157,11 @@
 	"no_ticket_needed_for": "Ingen biljett behövs för",
 	"just_submit_an_entry": "Skicka bara in ett bidrag.",
 	"ticket_required": "Biljett krävs",
-	"when_off_any_signed_in_user_can_submit_entries_without_a_ticket": "När det är avstängt kan alla inloggade användare skicka in bidrag utan biljett."
+	"when_off_any_signed_in_user_can_submit_entries_without_a_ticket": "När det är avstängt kan alla inloggade användare skicka in bidrag utan biljett.",
+	"origin": "Ursprung",
+	"all": "Alla",
+	"booking": "Bokning",
+	"issued": "Utfärdad",
+	"check_in": "Incheckning",
+	"filter_by_origin": "Filtrera på ursprung"
 }

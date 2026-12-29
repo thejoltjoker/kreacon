@@ -1,3 +1,5 @@
+import type { MediaType } from '#lib/types/mediaTypes';
+import { isPreviewMissing } from '#lib/entries/preview';
 import { createEntrySchema } from '#lib/schemas/entry';
 import db from '#lib/server/db';
 import { events as eventsTable, tickets } from '#lib/server/db/schema';
@@ -13,10 +15,20 @@ import { REVOKED_TICKET_READD_ERROR } from '#lib/server/tickets';
 import { decideSubmissionTicket } from '#lib/server/tickets/submissionTicket';
 import { isSubmissionOpen, submissionWindowOpen } from '#lib/server/events/submissionWindow';
 import { isAuthenticated, isEmailVerified } from '../../utils';
+import { assertValidRecording } from '#lib/server/entries/validateRecording';
 
 const logger = createBackendLogger('entries/create');
 
 class RevokedTicketError extends Error {}
+
+function categoryRejection(
+	category: { mediaType: MediaType } | undefined,
+	previewId: string | undefined
+): string | null {
+	if (category == null) return 'Category not available for this event';
+	if (isPreviewMissing(previewId, category.mediaType)) return 'A Preview is required';
+	return null;
+}
 
 export const load = (async ({ locals }) => {
 	if (!isAuthenticated(locals) || locals.user == null) {
@@ -161,9 +173,12 @@ export const actions = {
 		const category = event.eventCategories.find(
 			(ce) => ce.category.id === form.data.categoryId
 		)?.category;
-		if (category == null) {
-			return error(StatusCodes.BAD_REQUEST, { message: 'Category not available for this event' });
+		const categoryError = categoryRejection(category, form.data.previewId);
+		if (categoryError != null) {
+			return error(StatusCodes.BAD_REQUEST, { message: categoryError });
 		}
+
+		await assertValidRecording(form.data.recordingId, category?.mediaType);
 
 		// TODO Get checksum from blob storage
 
@@ -174,7 +189,7 @@ export const actions = {
 				if (decision.kind === 'issue') {
 					const [issued] = await tx
 						.insert(tickets)
-						.values({ userId: user.id, eventId: form.data.eventId })
+						.values({ userId: user.id, eventId: form.data.eventId, origin: 'issue' })
 						.onConflictDoNothing({ target: [tickets.userId, tickets.eventId] })
 						.returning({ id: tickets.id });
 					if (issued != null) {
@@ -208,6 +223,7 @@ export const actions = {
 						thumbnailId: form.data.thumbnailId,
 						previewId: form.data.previewId,
 						proofId: form.data.proofId,
+						recordingId: form.data.recordingId,
 						license: form.data.license
 					})
 					.returning();

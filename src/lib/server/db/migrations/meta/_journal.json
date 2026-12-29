@@ -54,8 +54,29 @@
 		{
 			"idx": 7,
 			"version": "7",
-			"when": 1798565372885,
-			"tag": "0007_venue_network",
+			"when": 1798565364381,
+			"tag": "0007_preview_optional",
+			"breakpoints": true
+		},
+		{
+			"idx": 8,
+			"version": "7",
+			"when": 1798565904552,
+			"tag": "0008_ticket_origin",
+			"breakpoints": true
+		},
+		{
+			"idx": 9,
+			"version": "7",
+			"when": 1798566303596,
+			"tag": "0009_entry_recording",
+			"breakpoints": true
+		},
+		{
+			"idx": 10,
+			"version": "7",
+			"when": 1798566844610,
+			"tag": "0010_venue_network",
 			"breakpoints": true
 		}
 	]

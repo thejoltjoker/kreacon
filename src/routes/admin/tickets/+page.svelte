@@ -6,8 +6,10 @@
 	import EventCombobox from '../../(app)/entries/_components/EventCombobox.svelte';
 	import EntityFilterBar from '../_components/EntityFilterBar.svelte';
 	import EntityList from '../_components/EntityList.svelte';
+	import TicketOriginField from '../_components/customFields/TicketOriginField.svelte';
 	import TicketStatusField from '../_components/customFields/TicketStatusField.svelte';
 	import IssueTicketDialog from './_components/IssueTicketDialog.svelte';
+	import OriginFilter from './_components/OriginFilter.svelte';
 	import StatusFilter from './_components/StatusFilter.svelte';
 	import type { PageData } from './$types';
 
@@ -42,6 +44,7 @@
 			email: value.email,
 			username: value.username,
 			status: value.status,
+			origin: value.origin,
 			revokedAt: value.revokedAt,
 			revokedBy: value.revokedBy
 		});
@@ -83,6 +86,7 @@
 		</Button>
 
 		<StatusFilter />
+		<OriginFilter />
 		<EventCombobox
 			items={data.events.map((event) => ({
 				label: event.name,
@@ -98,6 +102,7 @@
 		{ name: 'event', minScreen: 'md', sortable: false },
 		{ name: 'email', minScreen: 'lg', sortable: false },
 		{ name: 'username', minScreen: 'sm', sortable: false },
+		{ name: 'origin', minScreen: 'sm', sortable: false, customField: TicketOriginField },
 		{ name: 'status', minScreen: 'all', sortable: false, customField: TicketStatusField }
 	]}
 	actions={[
