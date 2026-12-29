@@ -52,6 +52,12 @@ describe('buildSnapshotManifest', () => {
 		expect(manifest.items[0]).toMatchObject({ url: '/music/t.mp3', size: 99, kind: 'music' });
 	});
 
+	it('treats a stored size of zero as unknown', () => {
+		const zero = { a: { media: file('/m/a.png', 0), preview: null, recording: null } };
+		const manifest = buildSnapshotManifest([entry('a', 'image')], zero, [{ ...music[0], size: 0 }]);
+		expect(manifest.items.map((i) => i.size)).toEqual([null, null, null]);
+	});
+
 	it('takes the Recording, not the archive, for an archive Entry', () => {
 		const manifest = buildSnapshotManifest([entry('c', 'archive')], files, []);
 		const keys = manifest.items.map((i) => i.key);

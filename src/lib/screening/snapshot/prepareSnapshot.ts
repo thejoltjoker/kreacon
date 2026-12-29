@@ -1,4 +1,4 @@
-import { verifyDownload, type ItemState } from './itemStatus';
+import { knownSize, verifyDownload, type ItemState } from './itemStatus';
 import type { SnapshotItem } from './snapshotManifest';
 import type { SnapshotStorage } from './snapshotStorage';
 
@@ -11,9 +11,10 @@ export type PrepareDeps = {
 };
 
 async function verify(item: SnapshotItem, blob: Blob, deps: PrepareDeps) {
-	const sizeMatches = item.size == null || item.size === blob.size;
+	const expectedSize = knownSize(item.size);
+	const sizeMatches = expectedSize == null || expectedSize === blob.size;
 	const decodes = sizeMatches ? await deps.probe(blob, item.type) : false;
-	return verifyDownload({ expectedSize: item.size, actualSize: blob.size, decodes });
+	return verifyDownload({ expectedSize, actualSize: blob.size, decodes });
 }
 
 async function prepareItem(item: SnapshotItem, deps: PrepareDeps) {
@@ -34,13 +35,15 @@ async function prepareItem(item: SnapshotItem, deps: PrepareDeps) {
 		const verdict = await verify(item, blob, deps);
 		if (!verdict.ok) {
 			await storage.remove(item.key);
-			onChange(item.key, { status: 'failed', loaded: 0, reason: verdict.reason });
+			const { ok: _ok, ...failure } = verdict;
+			onChange(item.key, { status: 'failed', loaded: 0, ...failure });
 			return;
 		}
 		await storage.put(item.key, blob, item.url);
 		onChange(item.key, { status: 'ready', loaded: blob.size });
-	} catch {
-		onChange(item.key, { status: 'failed', loaded: 0, reason: 'network' });
+	} catch (error) {
+		const message = error instanceof Error ? error.message : undefined;
+		onChange(item.key, { status: 'failed', loaded: 0, reason: 'network', message });
 	}
 }
 

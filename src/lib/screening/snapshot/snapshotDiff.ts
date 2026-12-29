@@ -1,3 +1,4 @@
+import { knownSize } from './itemStatus';
 import type { SnapshotItem, SnapshotManifest } from './snapshotManifest';
 import type { StoredFile } from './snapshotStorage';
 
@@ -29,5 +30,6 @@ export function staleKeys(storedKeys: string[], manifest: SnapshotManifest) {
 
 export function isStoredCurrent(item: SnapshotItem, stored: StoredFile | null) {
 	if (stored == null || stored.sourceUrl !== item.url) return false;
-	return item.size == null || item.size === stored.blob.size;
+	const expectedSize = knownSize(item.size);
+	return expectedSize == null || expectedSize === stored.blob.size;
 }
