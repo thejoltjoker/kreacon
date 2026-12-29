@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planEventCategoryChange } from './planEventCategoryChange';
+import { planEventCategoryChange, repeatedCategoryIds } from './planEventCategoryChange';
 
 const submissionsOpenAt = new Date('2026-06-01T12:00:00Z');
 const beforeStart = new Date('2026-05-01T12:00:00Z');
@@ -114,5 +114,15 @@ describe('planEventCategoryChange', () => {
 			reason: 'entries',
 			categories: [graphics, otherWithEntries]
 		});
+	});
+});
+
+describe('repeatedCategoryIds', () => {
+	it('lists each Category picked more than once, ignoring unpicked rows', () => {
+		expect(repeatedCategoryIds([1, 2, 1, 0, 0, 3, 2, 1])).toEqual([1, 2]);
+	});
+
+	it('returns nothing when every Category is picked once', () => {
+		expect(repeatedCategoryIds([3, 1, 2])).toEqual([]);
 	});
 });

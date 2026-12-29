@@ -4,10 +4,14 @@
 	import DumbInput from '#lib/components/Form/DumbInput.svelte';
 	import DumbSelect from '#lib/components/Form/DumbSelect.svelte';
 	import { PencilIcon, PlusIcon, TrashIcon, UnlockIcon } from '@lucide/svelte';
-	import type { CategoryRemovalStatus } from '#lib/events/planEventCategoryChange';
+	import type {
+		CategoryRemovalBlockedReason,
+		CategoryRemovalStatus
+	} from '#lib/events/planEventCategoryChange';
+	import { t } from '#lib/i18n';
 	import type { PageData } from '../create/$types';
 	import { page } from '$app/state';
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	interface Category {
 		categoryId: number;
 		rules: { text: string; isLocked: boolean }[];
@@ -20,16 +24,18 @@
 	}
 
 	let { category, setCategory, categoryRemoval, onRemove }: Props = $props();
-	const persistedCategoryId = category.categoryId;
-	const removal = $derived(
-		categoryRemoval?.find((status) => status.categoryId === persistedCategoryId)
+	const blockedReasons: Record<CategoryRemovalBlockedReason, string> = {
+		started: 'Removal is blocked because this Event has Started.',
+		entries: 'Removal is blocked because this Category has Entries.'
+	};
+	const categoryIdOnLoad = untrack(() => category.categoryId);
+	const savedCategoryRemoval = $derived(
+		categoryRemoval?.find((status) => status.categoryId === categoryIdOnLoad)
 	);
-	const removalBlocked = $derived(removal != null && !removal.allowed);
-	const removalReason = $derived(
-		removal != null && !removal.allowed
-			? removal.reason === 'started'
-				? 'Removal is blocked because this Event has Started.'
-				: 'Removal is blocked because this Category has Entries.'
+	const isSaved = $derived(savedCategoryRemoval != null);
+	const removalBlockedReason = $derived(
+		savedCategoryRemoval != null && !savedCategoryRemoval.allowed
+			? $t(blockedReasons[savedCategoryRemoval.reason])
 			: null
 	);
 	let { categories } = page.data as PageData;
@@ -88,13 +94,13 @@
 <div class="gap-sm rounded-form border-divider p-xl flex w-full flex-col border">
 	<div class="gap-sm flex items-start justify-between">
 		<h4>Category: {categoryName}</h4>
-		{#if removalBlocked}
+		{#if removalBlockedReason}
 			<Button
 				size="icon"
 				variant="outline"
 				disabled
-				aria-label="Remove"
-				title={removalReason ?? 'Remove'}
+				aria-label={$t('Remove')}
+				title={removalBlockedReason}
 				class="border-destructive hover:bg-destructive/20 hover:text-destructive disabled:border-shade-400 disabled:text-shade-400 disabled:hover:border-shade-400 disabled:hover:text-shade-400 disabled:opacity-100 disabled:hover:bg-transparent"
 			>
 				<TrashIcon />
@@ -103,23 +109,24 @@
 			<AlertDialog
 				bind:open={removeDialogOpen}
 				variant="destructive"
-				confirmText="Remove"
+				confirmText={$t('Remove')}
 				onConfirm={() => {
 					removeDialogOpen = false;
 					onRemove();
 				}}
 			>
 				{#snippet title()}
-					Remove Category
+					{$t('Remove Category')}
 				{/snippet}
 				{#snippet description()}
+					<p class="font-bold">{categoryName}</p>
 					<p>
-						Are you sure you want to remove {categoryName} from this Event?
+						{$t('Are you sure you want to remove this Category from the Event?')}
 						<br />
-						{#if removal != null}
-							Its Rules and Prizes will also be removed.
+						{#if isSaved}
+							{$t('Its Rules and any Prizes will also be removed.')}
 						{:else}
-							Its Rules will also be removed.
+							{$t('Its Rules will also be removed.')}
 						{/if}
 					</p>
 				{/snippet}
@@ -128,8 +135,8 @@
 						{...props}
 						size="icon"
 						variant="outline"
-						aria-label="Remove"
-						title="Remove"
+						aria-label={$t('Remove')}
+						title={$t('Remove')}
 						class="border-destructive hover:bg-destructive/20 hover:text-destructive"
 					>
 						<TrashIcon />
@@ -138,8 +145,8 @@
 			</AlertDialog>
 		{/if}
 	</div>
-	{#if removalReason}
-		<p class="text-destructive text-sm">{removalReason}</p>
+	{#if removalBlockedReason}
+		<p class="text-destructive text-sm">{removalBlockedReason}</p>
 	{/if}
 	<DumbSelect
 		onValueChange={(value) => {
@@ -150,7 +157,7 @@
 		items={categoriesItems}
 		bind:value={selectedCategory}
 		placeholder="Select a category"
-		disabled={removalBlocked}
+		disabled={isSaved}
 	/>
 
 	<div class="mt-sm flex items-center justify-between">

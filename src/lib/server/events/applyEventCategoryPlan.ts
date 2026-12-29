@@ -1,10 +1,10 @@
 import type { CreateEventSchema } from '#lib/schemas/eventSchema';
 import type { db } from '#lib/server/db';
 import { eventCategories, prizes, rules } from '#lib/server/db/schema';
-import { and, eq, inArray, isNull } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import type { PlanEventCategoryChangeResult } from '#lib/events/planEventCategoryChange';
 
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 type StoredEventCategory = {
 	id: number;
@@ -13,28 +13,19 @@ type StoredEventCategory = {
 
 type AllowedPlan = Extract<PlanEventCategoryChangeResult, { allowed: true }>;
 
-const keptEventCategories = (currentEventCategories: StoredEventCategory[], plan: AllowedPlan) =>
-	currentEventCategories.filter(
-		(eventCategory) =>
-			!plan.toRemove.some((removed) => removed.categoryId === eventCategory.categoryId)
-	);
+type ApplyEventCategoryPlanInput = {
+	eventId: number;
+	plan: AllowedPlan;
+	storedEventCategories: StoredEventCategory[];
+	formCategories: CreateEventSchema['categories'];
+};
 
-async function deleteRemovedEventCategories(
-	trx: Transaction,
-	currentEventCategories: StoredEventCategory[],
-	plan: AllowedPlan
-) {
-	const removedIds = currentEventCategories
-		.filter((eventCategory) =>
-			plan.toRemove.some((removed) => removed.categoryId === eventCategory.categoryId)
-		)
-		.map((eventCategory) => eventCategory.id);
+async function deleteEventCategories(trx: Transaction, eventCategoryIds: number[]) {
+	if (eventCategoryIds.length === 0) return;
 
-	if (removedIds.length === 0) return;
-
-	await trx.delete(prizes).where(inArray(prizes.categoryId, removedIds));
-	await trx.delete(rules).where(inArray(rules.categoryId, removedIds));
-	await trx.delete(eventCategories).where(inArray(eventCategories.id, removedIds));
+	await trx.delete(prizes).where(inArray(prizes.categoryId, eventCategoryIds));
+	await trx.delete(rules).where(inArray(rules.categoryId, eventCategoryIds));
+	await trx.delete(eventCategories).where(inArray(eventCategories.id, eventCategoryIds));
 }
 
 async function insertAddedEventCategories(trx: Transaction, eventId: number, plan: AllowedPlan) {
@@ -43,25 +34,6 @@ async function insertAddedEventCategories(trx: Transaction, eventId: number, pla
 		.insert(eventCategories)
 		.values(plan.toAdd.map((categoryId) => ({ eventId, categoryId })))
 		.returning();
-}
-
-async function replaceEventRules(
-	trx: Transaction,
-	eventId: number,
-	formRules: CreateEventSchema['rules']
-) {
-	await trx.delete(rules).where(and(eq(rules.eventId, eventId), isNull(rules.categoryId)));
-
-	const eventRuleValues = (formRules ?? [])
-		.filter((rule) => rule.text.length > 0)
-		.map((rule) => ({
-			text: rule.text,
-			eventId
-		}));
-
-	if (eventRuleValues.length > 0) {
-		await trx.insert(rules).values(eventRuleValues);
-	}
 }
 
 async function writeCategoryRules(
@@ -83,40 +55,30 @@ async function writeCategoryRules(
 	}
 }
 
-async function replaceCategoryRules(
-	trx: Transaction,
-	keptByCategoryId: Map<number, StoredEventCategory>,
-	formCategories: CreateEventSchema['categories']
-) {
-	for (const formCategory of formCategories) {
-		const stored = keptByCategoryId.get(formCategory.categoryId);
-		if (formCategory.categoryId <= 0 || stored == null) continue;
-		await writeCategoryRules(trx, stored.id, formCategory.rules);
-	}
-}
-
 export async function applyEventCategoryPlan(
 	trx: Transaction,
-	eventId: number,
-	plan: AllowedPlan,
-	currentEventCategories: StoredEventCategory[],
-	formCategories: CreateEventSchema['categories'],
-	formRules: CreateEventSchema['rules']
+	{ eventId, plan, storedEventCategories, formCategories }: ApplyEventCategoryPlanInput
 ) {
-	const keptByCategoryId = new Map(
-		keptEventCategories(currentEventCategories, plan).map((eventCategory) => [
-			eventCategory.categoryId,
-			eventCategory
-		])
+	const removedCategoryIds = new Set(plan.toRemove.map((removed) => removed.categoryId));
+	const isRemoved = (eventCategory: StoredEventCategory) =>
+		removedCategoryIds.has(eventCategory.categoryId);
+
+	await deleteEventCategories(
+		trx,
+		storedEventCategories.filter(isRemoved).map((eventCategory) => eventCategory.id)
 	);
 
-	await deleteRemovedEventCategories(trx, currentEventCategories, plan);
-
 	const inserted = await insertAddedEventCategories(trx, eventId, plan);
-	for (const insertedCategory of inserted) {
-		keptByCategoryId.set(insertedCategory.categoryId, insertedCategory);
-	}
+	const eventCategoryByCategoryId = new Map(
+		[
+			...storedEventCategories.filter((eventCategory) => !isRemoved(eventCategory)),
+			...inserted
+		].map((eventCategory) => [eventCategory.categoryId, eventCategory])
+	);
 
-	await replaceEventRules(trx, eventId, formRules);
-	await replaceCategoryRules(trx, keptByCategoryId, formCategories);
+	for (const formCategory of formCategories) {
+		const eventCategory = eventCategoryByCategoryId.get(formCategory.categoryId);
+		if (eventCategory == null) continue;
+		await writeCategoryRules(trx, eventCategory.id, formCategory.rules);
+	}
 }

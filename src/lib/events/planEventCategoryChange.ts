@@ -1,3 +1,5 @@
+export type CategoryRemovalBlockedReason = 'started' | 'entries';
+
 type EventCategoryForChange = {
 	categoryId: number;
 	entryCount: number;
@@ -18,7 +20,7 @@ export type PlanEventCategoryChangeResult =
 	  }
 	| {
 			allowed: false;
-			reason: 'started' | 'entries';
+			reason: CategoryRemovalBlockedReason;
 			categories: EventCategoryForChange[];
 	  };
 
@@ -50,7 +52,7 @@ export function planEventCategoryChange(
 
 export type CategoryRemovalStatus =
 	| { categoryId: number; allowed: true }
-	| { categoryId: number; allowed: false; reason: 'started' | 'entries' };
+	| { categoryId: number; allowed: false; reason: CategoryRemovalBlockedReason };
 
 export function eventCategoryRemovalStatuses(input: {
 	submissionsOpenAt: Date;
@@ -72,4 +74,15 @@ export function eventCategoryRemovalStatuses(input: {
 		}
 		return { categoryId: category.categoryId, allowed: false, reason: plan.reason };
 	});
+}
+
+export function repeatedCategoryIds(requestedCategoryIds: number[]): number[] {
+	const seen = new Set<number>();
+	const repeated = new Set<number>();
+	for (const categoryId of requestedCategoryIds) {
+		if (categoryId <= 0) continue;
+		if (seen.has(categoryId)) repeated.add(categoryId);
+		seen.add(categoryId);
+	}
+	return [...repeated];
 }

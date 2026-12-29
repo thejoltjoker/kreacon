@@ -7,22 +7,18 @@ import { zod4 } from 'sveltekit-superforms/adapters';
 import { message, superValidate } from 'sveltekit-superforms/server';
 import { createEventSchema, type CreateEventSchema } from '#lib/schemas/eventSchema';
 import { applyEventCategoryPlan } from '#lib/server/events/applyEventCategoryPlan';
+import { eventCategoriesWithEntryCounts } from '#lib/server/events/eventCategoriesWithEntryCounts';
+import { replaceEventRules } from '#lib/server/events/replaceEventRules';
 import { mapRulesToLockedFormRules } from '#lib/server/events/mapEventRulesToForm';
 import {
 	eventCategoryRemovalStatuses,
-	planEventCategoryChange
+	planEventCategoryChange,
+	repeatedCategoryIds,
+	type CategoryRemovalBlockedReason
 } from '#lib/events/planEventCategoryChange';
-import { entries, events } from '#lib/server/db/schema';
+import { events } from '#lib/server/db/schema';
 import { adminCheck } from '../../../../utils';
 import type { Actions, PageServerLoad } from './$types';
-
-const entryCountsByCategoryId = (eventEntries: { categoryId: number }[]) => {
-	const counts = new Map<number, number>();
-	for (const entry of eventEntries) {
-		counts.set(entry.categoryId, (counts.get(entry.categoryId) ?? 0) + 1);
-	}
-	return counts;
-};
 
 export const load = (async ({ params, locals }) => {
 	adminCheck(locals);
@@ -44,15 +40,7 @@ export const load = (async ({ params, locals }) => {
 	if (data == null) {
 		return error(StatusCodes.NOT_FOUND, { message: 'Event not found' });
 	}
-	const eventEntries = await db.query.entries.findMany({
-		where: eq(entries.eventId, id),
-		columns: { categoryId: true }
-	});
-	const counts = entryCountsByCategoryId(eventEntries);
-	const currentCategories = data.eventCategories.map((category) => ({
-		categoryId: category.categoryId,
-		entryCount: counts.get(category.categoryId) ?? 0
-	}));
+	const currentCategories = await eventCategoriesWithEntryCounts(db, id, data.eventCategories);
 	const formData: CreateEventSchema = {
 		...data,
 		rules: mapRulesToLockedFormRules(data.rules),
@@ -100,13 +88,20 @@ const generateUniqueSlug = async (
 	return `${slug}-${Date.now()}`;
 };
 
-const blockedRemovalMessage = (reason: 'started' | 'entries', categoryNames: string[]) => {
-	const names = categoryNames.join(', ');
-	if (reason === 'started') {
-		return `Cannot remove Categories from an Event that has Started: ${names}`;
-	}
-	return `Cannot remove Categories that have Entries: ${names}`;
+const blockedRemovalMessages: Record<CategoryRemovalBlockedReason, string> = {
+	started: 'Cannot remove Categories from an Event that has Started',
+	entries: 'Cannot remove Categories that have Entries'
 };
+
+const REPEATED_CATEGORY_MESSAGE = 'Each Category can only be added to an Event once';
+
+const categoryNames = (categoryIds: number[], knownCategories: { id: number; name: string }[]) =>
+	categoryIds
+		.map(
+			(categoryId) =>
+				knownCategories.find((category) => category.id === categoryId)?.name ?? String(categoryId)
+		)
+		.join(', ');
 
 export const actions = {
 	default: async ({ request, params }) => {
@@ -117,6 +112,22 @@ export const actions = {
 
 		if (!form.valid) {
 			return fail(StatusCodes.BAD_REQUEST, { form });
+		}
+
+		const requestedCategoryIds = form.data.categories.map((category) => category.categoryId);
+		const repeated = repeatedCategoryIds(requestedCategoryIds);
+		if (repeated.length > 0) {
+			const knownCategories = await db.query.categories.findMany({
+				columns: { id: true, name: true }
+			});
+			return message(
+				form,
+				{
+					status: 'error',
+					text: `${REPEATED_CATEGORY_MESSAGE}: ${categoryNames(repeated, knownCategories)}`
+				},
+				{ status: StatusCodes.BAD_REQUEST }
+			);
 		}
 
 		const slug = await generateUniqueSlug(form.data.name, eventId);
@@ -133,18 +144,11 @@ export const actions = {
 				return { kind: 'missing' as const };
 			}
 
-			const eventEntries = await trx.query.entries.findMany({
-				where: eq(entries.eventId, eventId),
-				columns: { categoryId: true }
-			});
-			const counts = entryCountsByCategoryId(eventEntries);
-			const currentCategories = event.eventCategories.map((category) => ({
-				categoryId: category.categoryId,
-				entryCount: counts.get(category.categoryId) ?? 0
-			}));
-			const requestedCategoryIds = form.data.categories
-				.map((category) => category.categoryId)
-				.filter((categoryId) => categoryId > 0);
+			const currentCategories = await eventCategoriesWithEntryCounts(
+				trx,
+				eventId,
+				event.eventCategories
+			);
 
 			const plan = planEventCategoryChange({
 				submissionsOpenAt: event.submissionsOpenAt,
@@ -154,12 +158,10 @@ export const actions = {
 			});
 
 			if (!plan.allowed) {
-				const names = plan.categories.map((blockedCategory) => {
-					const stored = event.eventCategories.find(
-						(eventCategory) => eventCategory.categoryId === blockedCategory.categoryId
-					);
-					return stored?.category?.name ?? String(blockedCategory.categoryId);
-				});
+				const names = categoryNames(
+					plan.categories.map((blockedCategory) => blockedCategory.categoryId),
+					event.eventCategories.map((eventCategory) => eventCategory.category)
+				);
 				return { kind: 'blocked' as const, reason: plan.reason, names };
 			}
 
@@ -168,14 +170,13 @@ export const actions = {
 				.set({ ...form.data, slug })
 				.where(eq(events.id, eventId));
 
-			await applyEventCategoryPlan(
-				trx,
+			await replaceEventRules(trx, eventId, form.data.rules);
+			await applyEventCategoryPlan(trx, {
 				eventId,
 				plan,
-				event.eventCategories,
-				form.data.categories,
-				form.data.rules
-			);
+				storedEventCategories: event.eventCategories,
+				formCategories: form.data.categories
+			});
 
 			return { kind: 'saved' as const };
 		});
@@ -187,7 +188,7 @@ export const actions = {
 		if (result.kind === 'blocked') {
 			return message(
 				form,
-				{ status: 'error', text: blockedRemovalMessage(result.reason, result.names) },
+				{ status: 'error', text: `${blockedRemovalMessages[result.reason]}: ${result.names}` },
 				{ status: StatusCodes.BAD_REQUEST }
 			);
 		}
