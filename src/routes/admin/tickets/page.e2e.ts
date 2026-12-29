@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { StatusCodes } from 'http-status-codes';
+import { createDisposableUser, deleteDisposableUser } from '../../_e2e/disposableUser';
 import { loginAs } from '../../_e2e/login';
 import {
 	closeIssueDialog,
@@ -14,6 +15,12 @@ import {
 	revokeTicket,
 	selectIssueOption
 } from './_e2e/helpers';
+
+const ISSUE_TARGET_EMAIL = 'tickets.issue.target@example.com';
+const ISSUE_TARGET_USERNAME = 'tickets_issue_target';
+
+test.beforeAll(() => createDisposableUser(ISSUE_TARGET_EMAIL, ISSUE_TARGET_USERNAME));
+test.afterAll(() => deleteDisposableUser(ISSUE_TARGET_EMAIL));
 
 test('Admin can revoke and restore Tickets; hard delete is gone', async ({ page }) => {
 	const response = await page.goto('/admin/tickets');
@@ -129,7 +136,7 @@ test('Admin can issue a Ticket; restored rows stay unique; eligibility is enforc
 	await page.getByLabel('Select a user').click();
 	await expectOptionAbsent(page, /john_doe/);
 	await expectOptionAbsent(page, /alice_smith/);
-	await expectOptionVisible(page, /wilma_flintstone/);
+	await expectOptionVisible(page, /tickets_issue_target/);
 	await page.keyboard.press('Escape');
 	await closeIssueDialog(page);
 
@@ -184,38 +191,33 @@ test('Admin can issue a Ticket; restored rows stay unique; eligibility is enforc
 	await page.getByRole('menuitem', { name: 'Unban user' }).click();
 	await expect(notVerifiedRow.locator('div').filter({ hasText: 'Status' })).toContainText('active');
 
-	await page.goto('/admin/tickets?username=wilma_flintstone');
-	const wilmaPriorText = await page.locator('.pagination').textContent();
-	const wilmaPriorCount = Number(wilmaPriorText?.match(/of (\d+)/)?.[1] ?? '0');
-
 	await page.goto('/admin/tickets');
 	const beforeCountText = await page.locator('.pagination').textContent();
 	const beforeTotal = Number(beforeCountText?.match(/of (\d+)/)?.[1] ?? '0');
-	// Insert only when wilma has no Debug Derby row; other e2e may leave a revoked one to restore.
-	const expectedTotal = beforeTotal + (wilmaPriorCount === 0 ? 1 : 0);
+	const expectedTotal = beforeTotal + 1;
 
-	await issueTicketTo(page, { event: 'Debug Derby', user: /wilma_flintstone/ });
-	await expect(page.getByText(/Ticket issued to wilma_flintstone/i)).toBeVisible();
+	await issueTicketTo(page, { event: 'Debug Derby', user: /tickets_issue_target/ });
+	await expect(page.getByText(/Ticket issued to tickets_issue_target/i)).toBeVisible();
 	await page
 		.getByRole('dialog', { name: 'Issue ticket' })
 		.getByRole('button', { name: 'Done' })
 		.click();
 
-	await page.goto('/admin/tickets?username=wilma_flintstone');
+	await page.goto('/admin/tickets?username=tickets_issue_target');
 	await expect(page.locator('.pagination')).toContainText('Showing 1-1 of 1');
-	const wilmaRow = await expectRowStatus(page, 'wilma_flintstone', 'active');
-	await expect(wilmaRow).toContainText('Debug Derby');
+	const targetRow = await expectRowStatus(page, ISSUE_TARGET_USERNAME, 'active');
+	await expect(targetRow).toContainText('Debug Derby');
 	const issuedCode =
-		(await wilmaRow.locator('div').filter({ hasText: 'Code' }).first().textContent()) ?? '';
+		(await targetRow.locator('div').filter({ hasText: 'Code' }).first().textContent()) ?? '';
 	expect(issuedCode).toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
 
-	const wilmaContext = await browser.newContext();
-	const wilmaPage = await wilmaContext.newPage();
-	await loginAs(wilmaPage, 'wilma.flintstone@example.com');
-	await wilmaPage.goto('/entries/create');
-	await wilmaPage.getByLabel('Event').click();
-	await expect(wilmaPage.getByRole('option', { name: 'Debug Derby', exact: true })).toBeVisible();
-	await wilmaContext.close();
+	const targetContext = await browser.newContext();
+	const targetPage = await targetContext.newPage();
+	await loginAs(targetPage, ISSUE_TARGET_EMAIL);
+	await targetPage.goto('/entries/create');
+	await targetPage.getByLabel('Event').click();
+	await expect(targetPage.getByRole('option', { name: 'Debug Derby', exact: true })).toBeVisible();
+	await targetContext.close();
 
 	await page.goto('/admin/tickets');
 	await filterByEvent(page, 'Mesozoic Masterpieces');
