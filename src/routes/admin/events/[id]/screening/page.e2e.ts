@@ -115,6 +115,12 @@ function categoryNames(page: Page) {
 	return page.getByTestId('category-order-item').locator('span.font-bold').allInnerTexts();
 }
 
+const DUPLICATE_NAME = 'Screening Duplicate Event';
+
+test.afterAll(async () => {
+	await db.delete(events).where(eq(events.name, DUPLICATE_NAME));
+});
+
 test('Admin reorders Categories, re-rolls, locks and saves a Screening', async ({ page }) => {
 	await loginAs(page, 'john.doe@example.com');
 	await openScreeningFromEvents(page, EVENT_NAME);
@@ -240,12 +246,11 @@ test('Duplicate copies the Screening timings and nothing else', async ({ page })
 	await sourceRow.getByRole('button').nth(1).click();
 	await page.getByRole('menuitem', { name: 'Duplicate' }).click();
 	await page.waitForURL(/\/admin\/events\/create\?from=\d+/);
-	const duplicateName = 'Screening Duplicate Event';
-	await page.locator('input[name="name"]').fill(duplicateName);
+	await page.locator('input[name="name"]').fill(DUPLICATE_NAME);
 	await page.getByRole('button', { name: 'Create Event' }).click();
 	await page.waitForURL('/admin/events');
 
-	await openScreeningFromEvents(page, duplicateName);
+	await openScreeningFromEvents(page, DUPLICATE_NAME);
 	await expect(page.getByLabel('Category card seconds')).toHaveValue('7');
 	await expect(page.getByLabel('Entry card seconds')).toHaveValue('8');
 	await expect(page.getByLabel('Still seconds')).toHaveValue('9');
