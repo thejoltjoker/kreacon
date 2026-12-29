@@ -147,6 +147,23 @@
 		"tickets": [{ "username": "john_doe" }]
 	},
 	{
+		"name": "Open Floor",
+		"slug": "open-floor",
+		"tagline": "No ticket needed. Just submit.",
+		"description": "An open Event where any signed-in User can submit without a Ticket.",
+		"ticketRequired": false,
+		"submissionsOpenAt": "2023-12-05T00:00:00Z",
+		"submissionsCloseAt": "2033-12-15T23:59:59Z",
+		"votingOpenAt": "2023-12-05T00:00:00Z",
+		"votingCloseAt": "2033-12-30T23:59:59Z",
+		"rules": [{ "text": "Be kind." }],
+		"categories": [
+			{ "name": "Archeological Photography", "rules": [] },
+			{ "name": "Prehistoric Sounds", "rules": [] }
+		],
+		"tickets": [{ "username": "barney_rubble", "status": "revoked", "revokedBy": "john_doe" }]
+	},
+	{
 		"tickets": [{ "username": "john_doe" }],
 		"name": "Beacon 2026",
 		"slug": "beacon-2026",
