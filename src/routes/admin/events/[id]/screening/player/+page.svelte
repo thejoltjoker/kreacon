@@ -1,14 +1,22 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { previewUrlOrStandIn } from '#lib/entries/preview';
 	import { t } from '#lib/i18n';
+	import { buildSnapshotManifest } from '#lib/screening/snapshot/snapshotManifest';
+	import {
+		localizeUrl,
+		revokeSnapshotUrls,
+		type LocalUrls
+	} from '#lib/screening/snapshot/snapshotReader';
 	import { initialPlayerState, itemAdvance, reducePlayer } from '#lib/screening/playerMachine';
+	import { PrepareController } from './prepareController.svelte';
 	import type { PageProps } from './$types';
 	import CategoryCard from './_components/CategoryCard.svelte';
 	import EntryCard from './_components/EntryCard.svelte';
 	import EntryStage from './_components/EntryStage.svelte';
 	import HandOperatedEndCard from './_components/HandOperatedEndCard.svelte';
 	import OutroCard from './_components/OutroCard.svelte';
+	import PreparePanel from './_components/PreparePanel.svelte';
 	import PreShowCard from './_components/PreShowCard.svelte';
 	import ScreeningMedia from './_components/ScreeningMedia.svelte';
 	import StageFrame from './_components/StageFrame.svelte';
@@ -18,17 +26,39 @@
 
 	let player = $state(initialPlayerState);
 	let supported = $state(true);
+	let preparing = $state(true);
+	let localUrls = $state<LocalUrls>(new Map());
+
+	const prepare = untrack(
+		() =>
+			new PrepareController(
+				data.event.id,
+				buildSnapshotManifest(data.plan, data.files, data.music),
+				data.plan
+			)
+	);
+
+	async function leavePrepare() {
+		revokeSnapshotUrls(localUrls);
+		localUrls = await readSnapshotUrls(prepare.storage, prepare.manifest.items);
+		preparing = false;
+	}
 
 	const item = $derived(data.plan[player.index]);
 	const eventName = $derived(data.event.name);
 
+	function fileUrl(entryId: string, field: 'mediaUrl' | 'recordingUrl') {
+		return localizeUrl(localUrls, data.files[entryId]?.[field] ?? null);
+	}
+
 	function previewFor(entryId: string) {
 		const url = data.files[entryId]?.previewUrl;
-		return previewUrlOrStandIn({ preview: url ? { url } : null });
+		return localizeUrl(localUrls, previewUrlOrStandIn({ preview: url ? { url } : null }));
 	}
 
 	onMount(() => {
 		supported = /Chrome\//.test(navigator.userAgent);
+		prepare.refreshEstimate();
 	});
 
 	$effect(() => {
@@ -43,6 +73,7 @@
 	}
 
 	function onkeydown(event: KeyboardEvent) {
+		if (preparing) return;
 		if (event.key === 'ArrowRight') dispatch('next');
 		else if (event.key === 'Enter' || event.key === ' ') dispatch('start');
 		else return;
@@ -59,6 +90,8 @@
 		>
 			{$t('Open Chrome to play the Screening')}
 		</div>
+	{:else if preparing}
+		<PreparePanel eventName={data.event.name} controller={prepare} onstart={leavePrepare} />
 	{:else}
 		<StageFrame>
 			{#key player.index}
@@ -99,8 +132,8 @@
 					>
 						<ScreeningMedia
 							mediaType={item.mediaType}
-							mediaUrl={data.files[item.entryId]?.mediaUrl ?? null}
-							recordingUrl={data.files[item.entryId]?.recordingUrl ?? null}
+							mediaUrl={fileUrl(item.entryId, 'mediaUrl')}
+							recordingUrl={fileUrl(item.entryId, 'recordingUrl')}
 							previewUrl={previewFor(item.entryId)}
 							onended={() => dispatch('media-ended')}
 							onfailed={() => dispatch('media-failed')}
