@@ -99,6 +99,7 @@ table event {
   id serial [pk, not null, increment]
   description varchar(512) [not null]
   name varchar(255) [not null]
+  results_published_at timestamp
   slug varchar(255) [not null, unique]
   submissions_close_at timestamp [not null]
   submissions_open_at timestamp [not null]

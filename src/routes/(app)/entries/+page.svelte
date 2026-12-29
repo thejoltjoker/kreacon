@@ -30,6 +30,7 @@
 	<EntryGrid
 		{entries}
 		{viewerId}
+		marks={data.marks}
 		variant="browse"
 		class="grid-cols-entries gap-sm px-sm md:gap-xl md:px-xl grid w-full"
 	/>

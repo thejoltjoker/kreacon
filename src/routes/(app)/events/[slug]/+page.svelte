@@ -4,6 +4,7 @@
 	import AboutSection from './_components/AboutSection.svelte';
 	import RulesSection from './_components/RulesSection.svelte';
 	import CategoriesSection from './_components/CategoriesSection.svelte';
+	import ResultsSection from './_components/ResultsSection.svelte';
 	import TimesSection from './_components/TimesSection.svelte';
 
 	let { data }: { data: PageData } = $props();
@@ -18,6 +19,9 @@
 	<main class="gap-xl py-xl flex w-full flex-col items-center justify-center">
 		<AboutSection event={data.event} />
 		<TimesSection event={data.event} />
+		{#if data.results}
+			<ResultsSection results={data.results} />
+		{/if}
 		<RulesSection event={data.event} />
 		<CategoriesSection {categories} />
 	</main>

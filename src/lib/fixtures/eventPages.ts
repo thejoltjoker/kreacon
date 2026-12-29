@@ -23,6 +23,7 @@ const kreaconEventFixture: SelectEvent = {
 	votingOpenAt: new Date('2025-04-01T09:00:00Z'),
 	votingCloseAt: new Date('2025-04-14T21:00:00Z'),
 	ticketRequired: true,
+	resultsPublishedAt: null,
 	...timestamps
 };
 

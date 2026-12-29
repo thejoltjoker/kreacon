@@ -4,6 +4,7 @@
 	import type { Entry } from '#lib/server/db/schema/entry';
 	import type { PublicUser } from '#lib/server/db/schema/user';
 	import type { TicketStatus } from '#lib/types/ticketStatus';
+	import type { EntryMarks } from '#lib/results/entryMarks';
 	import { isEntryTicketHidden } from '#lib/entryVisibility';
 	import StatusIcon from '../entries/_components/StatusIcon.svelte';
 	import { cn } from '#lib/utils';
@@ -18,9 +19,10 @@
 			ticket?: { status: TicketStatus } | null;
 		};
 		showTicketRevoked?: boolean;
+		marks?: EntryMarks;
 	}
 
-	let { entry, showTicketRevoked = false }: Props = $props();
+	let { entry, showTicketRevoked = false, marks }: Props = $props();
 	let ticketRevoked = $derived(showTicketRevoked && isEntryTicketHidden(entry.ticket));
 </script>
 
@@ -42,7 +44,7 @@
 			/>
 		</a>
 	</div>
-	<EntryGridItemBody {entry}>
+	<EntryGridItemBody {entry} {marks}>
 		{#snippet badge()}
 			{#if ticketRevoked}
 				<TicketRevokedBadge entryId={entry.id} />

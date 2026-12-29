@@ -110,5 +110,15 @@
 	"verify_email": "Vérifier l'email",
 	"views": "Vue",
 	"vote": "Vote",
-	"votes": "Votes"
+	"votes": "Votes",
+	"publish_results": "Publier les résultats",
+	"unpublish_results": "Dépublier les résultats",
+	"1_in": "N°1 en",
+	"audience_favorite": "Favori du public",
+	"results": "Résultats",
+	"results_preview": "Aperçu des résultats",
+	"results_are_published": "Les résultats sont publiés",
+	"results_are_not_published": "Les résultats ne sont pas publiés",
+	"back_to_events": "Retour aux événements",
+	"no_votes_yet": "Pas encore de votes"
 }

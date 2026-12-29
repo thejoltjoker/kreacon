@@ -87,10 +87,11 @@ export const seed = async (db: db) => {
 			const categoryId = await getCategoryId(db, eventId, entry.category.name);
 			const ticketId = await getTicketId(db, eventId, userId);
 
-			let userEmails: string[] = [];
-			if (entry.reactions) {
-				userEmails = entry.reactions.map((reaction) => reaction.user.email);
-			}
+			const voterEmails = entry.votes?.map((vote) => vote.user.email) ?? [];
+			const userEmails = [
+				...(entry.reactions?.map((reaction) => reaction.user.email) ?? []),
+				...voterEmails
+			];
 			const userIds = await Promise.all(userEmails.map((email) => getUserIdFromEmail(db, email)));
 
 			const emailToUserId = Object.fromEntries(
@@ -153,6 +154,15 @@ export const seed = async (db: db) => {
 								})
 								.returning();
 						})
+					);
+				}
+
+				if (voterEmails.length > 0) {
+					await tx.insert(schema.votes).values(
+						voterEmails.map((email) => ({
+							userId: emailToUserId[email],
+							entryId: insertedEntry.id
+						}))
 					);
 				}
 			});

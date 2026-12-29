@@ -89,7 +89,7 @@ A **User**'s endorsement of one **Entry**. A **User** does not **Vote** on their
 _Avoid_: rate, rating
 
 **Ranking**:
-The order of **Entries** by audience support: most **Votes** first, then most **Votes** plus **Reactions**. **Entries** still level after both share a rank. Made per **Category**, and once across the whole **Event** for the **Audience Favorite**.
+The order of **Entries** by audience support: most **Votes** first, then most **Votes** plus **Reactions**. **Entries** still level after both share a rank. Made per **Category**, and once across the whole **Event** for the **Audience Favorite**. A **Category** where no **Entry** has a **Vote** is listed but not ranked and has no rank-1 **Entry**, and there is no **Audience Favorite** until some **Entry** has a **Vote**.
 _Avoid_: leaderboard, score
 
 **Results**:

@@ -49,6 +49,10 @@
 			"alt": "Velociraptor call recreation waveform",
 			"filename": "StrongCuriousPorcupine.png"
 		},
+		"votes": [
+			{ "user": { "email": "alice.smith@example.com" } },
+			{ "user": { "email": "barney.rubble@example.com" } }
+		],
 		"reactions": [
 			{
 				"user": { "email": "alice.smith@example.com" },
@@ -135,6 +139,7 @@
 			"alt": "Museum display of Brachiosaurus family group",
 			"filename": "StrongCuriousGiraffe.png"
 		},
+		"votes": [{ "user": { "email": "john.doe@example.com" } }],
 		"reactions": [
 			{
 				"user": { "email": "john.doe@example.com" },
@@ -192,6 +197,107 @@
 			"url": "/images/monster_002.png",
 			"alt": "Amber enclosure study render",
 			"filename": "monster_002.png"
+		}
+	},
+	{
+		"id": "StrongCuriousChimpanzee",
+		"status": "published",
+		"user": { "email": "john.doe@example.com" },
+		"title": "Digital Rain Stampede",
+		"description": "A T-rex leads a herd through a flooded city of falling green code.",
+		"category": { "name": "Archeological Photography" },
+		"event": { "name": "Mesozoic Masterpieces" },
+		"createdAt": "2023-12-08T00:00:00.000Z",
+		"license": "cc-by",
+		"media": {
+			"type": "image/png",
+			"url": "/images/StrongCuriousChimpanzee.png",
+			"alt": "T-rex and raptors running through a neon green digital city",
+			"filename": "StrongCuriousChimpanzee.png"
+		},
+		"thumbnail": {
+			"type": "image/png",
+			"url": "/images/StrongCuriousChimpanzee.png",
+			"alt": "T-rex and raptors running through a neon green digital city",
+			"filename": "StrongCuriousChimpanzee.png"
+		},
+		"votes": [
+			{ "user": { "email": "alice.smith@example.com" } },
+			{ "user": { "email": "barney.rubble@example.com" } }
+		]
+	},
+	{
+		"id": "StrongCuriousFlamingo",
+		"status": "published",
+		"user": { "email": "barney.rubble@example.com" },
+		"title": "Spacewalk Raptor",
+		"description": "A raptor astronaut drifts above the Earth on a loose tether.",
+		"category": { "name": "Archeological Photography" },
+		"event": { "name": "Mesozoic Masterpieces" },
+		"createdAt": "2023-12-09T00:00:00.000Z",
+		"license": "cc-by",
+		"media": {
+			"type": "image/png",
+			"url": "/images/StrongCuriousFlamingo.png",
+			"alt": "Raptor in a spacesuit floating above the Earth",
+			"filename": "StrongCuriousFlamingo.png"
+		},
+		"thumbnail": {
+			"type": "image/png",
+			"url": "/images/StrongCuriousFlamingo.png",
+			"alt": "Raptor in a spacesuit floating above the Earth",
+			"filename": "StrongCuriousFlamingo.png"
+		},
+		"votes": [
+			{ "user": { "email": "john.doe@example.com" } },
+			{ "user": { "email": "alice.smith@example.com" } }
+		]
+	},
+	{
+		"id": "StrongCuriousKakapo",
+		"status": "published",
+		"user": { "email": "barney.rubble@example.com" },
+		"title": "Little Jurassic Friends",
+		"description": "Three young dinosaurs meet by a jungle waterfall.",
+		"category": { "name": "Archeological Photography" },
+		"event": { "name": "Mesozoic Masterpieces" },
+		"createdAt": "2023-12-10T00:00:00.000Z",
+		"license": "cc-by",
+		"media": {
+			"type": "image/png",
+			"url": "/images/StrongCuriousKakapo.png",
+			"alt": "Cartoon baby T-rex, triceratops and brachiosaurus in a jungle",
+			"filename": "StrongCuriousKakapo.png"
+		},
+		"thumbnail": {
+			"type": "image/png",
+			"url": "/images/StrongCuriousKakapo.png",
+			"alt": "Cartoon baby T-rex, triceratops and brachiosaurus in a jungle",
+			"filename": "StrongCuriousKakapo.png"
+		},
+		"votes": [{ "user": { "email": "alice.smith@example.com" } }]
+	},
+	{
+		"id": "StrongCuriousBee",
+		"status": "published",
+		"user": { "email": "alice.smith@example.com" },
+		"title": "Raptor Noir",
+		"description": "A dinosaur detective waits out the rain in a Tokyo alley.",
+		"category": { "name": "Archeological Photography" },
+		"event": { "name": "Mesozoic Masterpieces" },
+		"createdAt": "2023-12-11T00:00:00.000Z",
+		"license": "cc-by",
+		"media": {
+			"type": "image/png",
+			"url": "/images/StrongCuriousBee.png",
+			"alt": "Dinosaur in a trench coat and hat in a rainy neon alley",
+			"filename": "StrongCuriousBee.png"
+		},
+		"thumbnail": {
+			"type": "image/png",
+			"url": "/images/StrongCuriousBee.png",
+			"alt": "Dinosaur in a trench coat and hat in a rainy neon alley",
+			"filename": "StrongCuriousBee.png"
 		}
 	}
 ]

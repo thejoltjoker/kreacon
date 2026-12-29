@@ -3,7 +3,7 @@ import { entries, tickets } from '#lib/server/db/schema';
 import votes from '#lib/server/db/schema/vote';
 import { entryDetailColumns, entryDetailWith } from '#lib/server/entries/entryDetailQuery';
 import { entryListVisibility } from '#lib/server/entryVisibility';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, count, eq, sql } from 'drizzle-orm';
 
 export async function loadVisibleEntryDetail(opts: {
 	id: string;
@@ -55,6 +55,11 @@ export async function loadVisibleEntryDetail(opts: {
 			columns: { status: true }
 		});
 
+		const [{ voteCount }] = await tx
+			.select({ voteCount: count() })
+			.from(votes)
+			.where(eq(votes.entryId, entry.id));
+
 		await tx
 			.update(entries)
 			.set({ views: sql`${entries.views} + 1` })
@@ -62,6 +67,6 @@ export async function loadVisibleEntryDetail(opts: {
 
 		opts.logger.info(`Incremented view count for entry ID: ${opts.id}`);
 
-		return { entry, ownerTicket };
+		return { entry, ownerTicket, voteCount };
 	});
 }

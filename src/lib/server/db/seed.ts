@@ -26,6 +26,7 @@ for (const table of [
 	schema.entries,
 	schema.media,
 	schema.reactions,
+	schema.votes,
 	schema.rules,
 	schema.prizes
 ]) {

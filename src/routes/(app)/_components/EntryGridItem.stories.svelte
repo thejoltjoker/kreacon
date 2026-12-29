@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/sveltekit';
 	import EntryGridItem from './EntryGridItem.svelte';
-	import { entryFixture } from '#lib/fixtures';
+	import { entryFixture, entryMarksFixtures } from '#lib/fixtures';
 
 	const { Story } = defineMeta({
 		title: 'Routes/App/EntryGridItem',
@@ -47,6 +47,12 @@
 		}
 	}}
 >
+	{#snippet template(args)}
+		<div class="w-64"><EntryGridItem {...args} /></div>
+	{/snippet}
+</Story>
+
+<Story name="Rank one and Audience Favorite" args={{ marks: entryMarksFixtures.both }}>
 	{#snippet template(args)}
 		<div class="w-64"><EntryGridItem {...args} /></div>
 	{/snippet}

@@ -21,7 +21,7 @@
 
 	const triggerClassName = cn('pointer-events-auto', triggerProps.class);
 	const tooltipClassName = cn(
-		'z-40 rounded-md bg-muted-background px-3 py-2 text-sm shadow-md',
+		'rounded-md bg-muted-background px-3 py-2 text-sm shadow-md',
 		restProps.tooltipClassName
 	);
 </script>
@@ -36,7 +36,7 @@
 			{@render trigger()}
 		</Tooltip.Trigger>
 		<Tooltip.Portal>
-			<Tooltip.Content>
+			<Tooltip.Content class="z-50">
 				<div class={tooltipClassName}>
 					{@render children?.()}
 				</div>

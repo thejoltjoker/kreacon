@@ -6,6 +6,7 @@ import { and, eq } from 'drizzle-orm';
 import type { PageServerLoad } from './$types';
 import votes, { insertVoteSchema } from '#lib/server/db/schema/vote';
 import { StatusCodes } from 'http-status-codes';
+import { resultsViewer } from '../../../admin/utils';
 import { isAuthenticated, isEmailVerified } from '../../utils';
 import { createBackendLogger } from '#lib/server/logger';
 import { isBetweenDates } from '#lib/helpers/isBetweenDates';
@@ -26,8 +27,19 @@ export const load = (async ({ params, locals }) => {
 		logger.warn(`Entry with ID: ${id} not found or not visible`);
 	}
 
-	return presentEntryDetailPage(result, locals.user);
+	return presentEntryDetailPage(result, locals.user, resultsViewer(locals));
 }) satisfies PageServerLoad;
+
+async function isVotingClosed(entryId: string) {
+	const entry = await db.query.entries.findFirst({
+		where: eq(entries.id, entryId),
+		with: { event: { columns: { votingOpenAt: true, votingCloseAt: true } } }
+	});
+	return (
+		entry != null &&
+		!isBetweenDates(new Date(), entry.event.votingOpenAt, entry.event.votingCloseAt)
+	);
+}
 
 export const actions = {
 	vote: async ({ params, locals }) => {
@@ -46,17 +58,7 @@ export const actions = {
 			const userId = locals.user.id;
 			logger.info(`User ${userId} attempting to vote on entry ID: ${entryId}`);
 
-			const entry = await db.query.entries.findFirst({
-				where: eq(entries.id, entryId),
-				with: {
-					event: true
-				}
-			});
-
-			if (
-				entry &&
-				!isBetweenDates(new Date(), entry.event.votingOpenAt, entry.event.votingCloseAt)
-			) {
+			if (await isVotingClosed(entryId)) {
 				logger.warn(`Voting closed for entry ID: ${entryId}`);
 				return fail(StatusCodes.BAD_REQUEST, { error: 'Voting closed' });
 			}
@@ -95,6 +97,11 @@ export const actions = {
 			const entryId = params.id;
 			const userId = locals.user.id;
 			logger.info(`User ${userId} attempting to unvote on entry ID: ${entryId}`);
+
+			if (await isVotingClosed(entryId)) {
+				logger.warn(`Voting closed for entry ID: ${entryId}`);
+				return fail(StatusCodes.BAD_REQUEST, { error: 'Voting closed' });
+			}
 
 			await db.delete(votes).where(and(eq(votes.entryId, entryId), eq(votes.userId, userId)));
 
