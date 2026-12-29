@@ -17,6 +17,8 @@
 		running: false,
 		onprepare: () => {},
 		onretry: () => {},
+		onreprepare: () => {},
+		onresume: () => {},
 		onstart: () => {}
 	};
 	const row = (
@@ -72,5 +74,34 @@
 		isReady: true,
 		readyCount: 1,
 		failedCount: 0
+	}}
+/>
+
+<Story
+	name="Out of date"
+	args={{
+		...base,
+		rows: [
+			row('a', 'music', 'Synth loop', { status: 'ready' }),
+			row('b', 'media', 'Neon Dreams', { status: 'ready' })
+		],
+		progress: 1,
+		isReady: true,
+		readyCount: 2,
+		failedCount: 0,
+		outOfDate: true
+	}}
+/>
+
+<Story
+	name="Resume after a reload"
+	args={{
+		...base,
+		rows: [row('a', 'music', 'Synth loop', { status: 'ready' })],
+		progress: 1,
+		isReady: true,
+		readyCount: 1,
+		failedCount: 0,
+		resume: { title: 'Neon Dreams' }
 	}}
 />
