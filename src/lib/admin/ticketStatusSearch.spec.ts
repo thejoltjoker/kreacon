@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { adminTicketsHref, ticketStatusSearchParams } from './ticketStatusSearch';
+import {
+	adminTicketsHref,
+	ticketOriginSearchParams,
+	ticketStatusSearchParams
+} from './ticketStatusSearch';
 
 describe('ticketStatusSearchParams', () => {
 	it('sets status and clears page', () => {
@@ -21,5 +25,18 @@ describe('adminTicketsHref', () => {
 		expect(adminTicketsHref(ticketStatusSearchParams('', 'revoked'))).toBe(
 			'/admin/tickets?status=revoked'
 		);
+	});
+});
+
+describe('ticketOriginSearchParams', () => {
+	it('sets origin, keeps other filters and clears page', () => {
+		const params = ticketOriginSearchParams('page=2&status=active', 'check_in');
+		expect(params.get('origin')).toBe('check_in');
+		expect(params.get('page')).toBeNull();
+		expect(params.get('status')).toBe('active');
+	});
+
+	it('removes origin for all', () => {
+		expect(ticketOriginSearchParams('origin=issue', 'all').get('origin')).toBeNull();
 	});
 });

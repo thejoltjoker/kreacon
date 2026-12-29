@@ -31,6 +31,7 @@ export const load = (async ({ locals, url }) => {
 		userId: user?.id,
 		eventId: query.event ? Number(query.event) : undefined,
 		status: query.status,
+		origin: query.origin,
 		unknownUsername
 	});
 

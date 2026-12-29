@@ -182,6 +182,7 @@ table ticket {
   user_id uuid [not null]
   event_id integer [not null]
   status ticket_status [not null, default: 'active']
+  origin ticket_origin [not null]
   revoked_at timestamp
   revoked_by uuid
   created_at timestamp [not null, default: `now()`]
