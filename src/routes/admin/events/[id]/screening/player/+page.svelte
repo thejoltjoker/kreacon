@@ -2,7 +2,9 @@
 	import { onMount, untrack } from 'svelte';
 	import { previewUrlOrStandIn } from '#lib/entries/preview';
 	import { t } from '#lib/i18n';
-	import { buildSnapshotManifest } from '#lib/screening/snapshot/snapshotManifest';
+	import { readSavedPosition, writeSavedPosition } from '#lib/screening/snapshot/browserIo';
+	import { buildSnapshotMeta, type PlayerData } from '#lib/screening/snapshot/snapshotMeta';
+	import { decideResume, parsePosition, serializePosition } from '#lib/screening/resumePosition';
 	import {
 		localizeUrl,
 		revokeSnapshotUrls,
@@ -37,44 +39,70 @@
 	let supported = $state(true);
 	let preparing = $state(true);
 	let localUrls = $state<LocalUrls>(new Map());
+	let resumeOffer = $state<{ index: number; title: string | null } | null>(null);
 
-	const prepare = untrack(
-		() =>
-			new PrepareController(
-				data.event.id,
-				buildSnapshotManifest(data.plan, data.files, data.music),
-				data.plan
-			)
+	const prepare: PrepareController = untrack(
+		() => new PrepareController(data.event.id, buildSnapshotMeta(data))
 	);
+	// Fixed on leaving Prepare: the show plays the snapshot, never live server state.
+	let show = $state.raw(untrack(() => prepare.meta));
 
-	async function leavePrepare() {
+	async function leavePrepare(index = 0) {
+		show = prepare.meta;
 		revokeSnapshotUrls(localUrls);
-		localUrls = await readSnapshotUrls(prepare.storage, prepare.manifest.items);
+		localUrls = await readSnapshotUrls(prepare.storage, show.manifest.items);
 		music = createMusicController(
-			data.music.map((track) => ({ url: localizeUrl(localUrls, track.url) }))
+			show.music.map((track) => ({ url: localizeUrl(localUrls, track.url) }))
 		);
+		player = { ...initialOperatorState, index };
 		preparing = false;
+	}
+
+	async function pollServer() {
+		if (!preparing) return;
+		const response = await fetch(`/admin/events/${data.event.id}/screening/player/current`).catch(
+			() => null
+		);
+		if (response?.ok) prepare.server = buildSnapshotMeta((await response.json()) as PlayerData);
 	}
 	let rehearsal = $state(true);
 
 	const onAirReporter = createBrowserOnAirReporter(`/admin/events/${data.event.id}/screening/live`);
 
-	const item = $derived(data.plan[player.index]);
-	const eventName = $derived(data.event.name);
+	const item = $derived(show.plan[player.index]);
+	const eventName = $derived(show.event.name);
 
 	function fileUrl(entryId: string, field: 'mediaUrl' | 'recordingUrl') {
-		return localizeUrl(localUrls, data.files[entryId]?.[field] ?? null);
+		return localizeUrl(localUrls, show.files[entryId]?.[field] ?? null);
 	}
 
 	function previewFor(entryId: string) {
-		const url = data.files[entryId]?.previewUrl;
+		const url = show.files[entryId]?.previewUrl;
 		return localizeUrl(localUrls, previewUrlOrStandIn({ preview: url ? { url } : null }));
 	}
 
 	onMount(() => {
 		supported = /Chrome\//.test(navigator.userAgent);
 		prepare.refreshEstimate();
-		return () => onAirReporter.leave();
+		prepare.restore().then(() => {
+			if (prepare.snapshot == null) return;
+			resumeOffer = decideResume(
+				prepare.snapshot.plan,
+				parsePosition(readSavedPosition(data.event.id))
+			);
+		});
+		pollServer();
+		const poll = setInterval(pollServer, 15_000);
+		window.addEventListener('online', pollServer);
+		return () => {
+			clearInterval(poll);
+			window.removeEventListener('online', pollServer);
+			onAirReporter.leave();
+		};
+	});
+
+	$effect(() => {
+		if (!preparing) writeSavedPosition(data.event.id, serializePosition(show.plan, player.index));
 	});
 
 	$effect(() => {
@@ -84,7 +112,7 @@
 	let music = $state<ReturnType<typeof createMusicController> | null>(null);
 	$effect(() => () => music?.destroy());
 	$effect(() =>
-		music?.setWanted(musicShouldPlay(data.plan, player.index) && !player.paused && !player.blackout)
+		music?.setWanted(musicShouldPlay(show.plan, player.index) && !player.paused && !player.blackout)
 	);
 
 	$effect(() => {
@@ -105,14 +133,14 @@
 	});
 
 	function dispatch(action: Parameters<typeof reducePlayer>[2]) {
-		player = { ...player, ...reducePlayer(data.plan, player, action) };
+		player = { ...player, ...reducePlayer(show.plan, player, action) };
 	}
 
 	function onkeydown(event: KeyboardEvent) {
 		if (preparing) return;
 		const command = keyToCommand(event);
 		if (!command) return;
-		player = reduceOperator(data.plan, player, command, clock.elapsedMs());
+		player = reduceOperator(show.plan, player, command, clock.elapsedMs());
 		event.preventDefault();
 	}
 </script>
@@ -127,12 +155,18 @@
 			{$t('Open Chrome to play the Screening')}
 		</div>
 	{:else if preparing}
-		<PreparePanel eventName={data.event.name} controller={prepare} onstart={leavePrepare} />
+		<PreparePanel
+			eventName={data.event.name}
+			controller={prepare}
+			resume={resumeOffer}
+			onstart={() => leavePrepare()}
+			onresume={() => leavePrepare(resumeOffer?.index)}
+		/>
 	{:else}
 		<StageFrame>
 			{#key `${player.index}:${player.epoch}`}
 				{#if item.kind === 'pre-show'}
-					<PreShowCard {eventName} tagline={data.event.tagline} qr={data.qr} />
+					<PreShowCard {eventName} tagline={show.event.tagline} qr={show.qr} />
 					<button
 						type="button"
 						class="absolute inset-0 cursor-none opacity-0"
@@ -154,7 +188,7 @@
 						categoryName={item.categoryName}
 						n={item.n}
 						total={item.total}
-						qr={data.qr}
+						qr={show.qr}
 						previewUrl={previewFor(item.entryId)}
 					/>
 				{:else if item.kind === 'entry'}
@@ -165,7 +199,7 @@
 						categoryName={item.categoryName}
 						n={item.n}
 						total={item.total}
-						qr={data.qr}
+						qr={show.qr}
 					>
 						<ScreeningMedia
 							mediaType={item.mediaType}
@@ -182,7 +216,7 @@
 				{:else if item.kind === 'hand-operated-end'}
 					<HandOperatedEndCard />
 				{:else}
-					<OutroCard qr={data.qr} />
+					<OutroCard qr={show.qr} />
 				{/if}
 			{/key}
 		</StageFrame>

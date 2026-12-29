@@ -5,8 +5,16 @@
 	let {
 		eventName,
 		controller,
-		onstart
-	}: { eventName: string; controller: PrepareController; onstart: () => void } = $props();
+		resume = null,
+		onstart,
+		onresume
+	}: {
+		eventName: string;
+		controller: PrepareController;
+		resume?: { title: string | null } | null;
+		onstart: () => void;
+		onresume: () => void;
+	} = $props();
 
 	const summary = $derived(controller.summary);
 </script>
@@ -25,5 +33,9 @@
 	persisted={controller.estimate.persisted}
 	onprepare={() => controller.run()}
 	onretry={() => controller.run(true)}
+	outOfDate={controller.outOfDate}
+	onreprepare={() => controller.reprepare()}
+	{resume}
+	{onresume}
 	{onstart}
 />

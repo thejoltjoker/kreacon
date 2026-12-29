@@ -239,6 +239,12 @@
 	"retry_failed": "Retry failed",
 	"continue": "Continue",
 	"continue_anyway": "Continue anyway",
+	"out_of_date": "Out of date",
+	"the_server_has_changes_since_you_prepared_the_show_plays_what_you_prepared_until_you_re_prepare": "The server has changes since you prepared. The show plays what you prepared until you re-prepare.",
+	"re_prepare": "Re-prepare",
+	"resume_at": "Resume at",
+	"resume": "Resume",
+	"start_over": "Start over",
 	"rehearsal": "Rehearsal",
 	"on": "On",
 	"off_reporting_to_phones": "Off, reporting to phones"

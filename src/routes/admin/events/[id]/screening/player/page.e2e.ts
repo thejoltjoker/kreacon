@@ -78,6 +78,26 @@ test('Operator keys move through the plan and nothing shows on screen', async ({
 	await expect(page.getByTestId('blackout')).toHaveAttribute('data-blackout', 'false');
 });
 
+test('A reload mid-show offers Resume at the Entry and Start over', async ({ page }) => {
+	await loginAs(page, 'john.doe@example.com');
+	await openPlayer(page);
+	await page.getByRole('button', { name: 'Start' }).click();
+	await page.keyboard.press('ArrowRight');
+	await page.keyboard.press('ArrowRight');
+	await page.keyboard.press('ArrowRight');
+
+	await page.reload();
+	const resume = page.getByRole('button', { name: /^Resume/ });
+	await expect(resume).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Start over' })).toBeVisible();
+	await resume.click();
+	await expect(page.getByText('Get ready to vote')).toBeHidden();
+
+	await page.reload();
+	await page.getByRole('button', { name: 'Start over' }).click();
+	await expect(page.getByText('Get ready to vote')).toBeVisible();
+});
+
 test('Non-Admins get 403 on the player', async ({ page }) => {
 	await loginAs(page, 'alice.smith@example.com');
 	const response = await page.goto('/admin/events/1/screening/player');
