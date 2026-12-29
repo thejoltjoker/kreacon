@@ -1,5 +1,5 @@
 <script lang="ts" generics="T extends Record<string, unknown>">
-	import { Label } from 'bits-ui';
+	import { Checkbox, Label } from 'bits-ui';
 	import { Check } from '@lucide/svelte';
 	import { getContext } from 'svelte';
 	import { formFieldProxy, type FormPathLeaves, type SuperForm } from 'sveltekit-superforms';
@@ -24,21 +24,19 @@
 
 <div class="gap-2xs flex flex-col">
 	<Label.Root for={field} class="gap-xs flex items-center font-bold">
-		<span class="relative inline-flex size-4 shrink-0">
-			<input
-				type="checkbox"
-				name={field}
-				id={field}
-				class="peer border-shade-600 bg-bg checked:border-primary checked:bg-primary rounded-2xs size-4 cursor-pointer appearance-none border focus:border-violet-500 focus:ring-violet-500 focus:outline-none"
-				checked={$value === true}
-				onchange={(e) => value.set(e.currentTarget.checked as typeof $value)}
-			/>
-			<Check
-				class="pointer-events-none absolute inset-0 size-4 text-white opacity-0 peer-checked:opacity-100"
-				strokeWidth={3}
-				aria-hidden="true"
-			/>
-		</span>
+		<Checkbox.Root
+			id={field}
+			name={field}
+			checked={$value === true}
+			onCheckedChange={(checked) => value.set(checked as typeof $value)}
+			class="border-shade-600 bg-bg data-[state=checked]:border-primary data-[state=checked]:bg-primary rounded-2xs flex size-4 shrink-0 cursor-pointer items-center justify-center border focus:border-violet-500 focus:ring-violet-500 focus:outline-none"
+		>
+			{#snippet children({ checked })}
+				{#if checked}
+					<Check class="size-3 text-white" strokeWidth={3} aria-hidden="true" />
+				{/if}
+			{/snippet}
+		</Checkbox.Root>
 		{label}
 	</Label.Root>
 	{#if description}
