@@ -11,7 +11,6 @@ export type CheckInEvent = {
 
 type CheckInDecision = { kind: 'skip' } | { kind: 'check_in'; events: CheckInEvent[] };
 
-/** Which running Events a request from `ip` checks the User in to. Never touches the database. */
 export function decideCheckIn({
 	user,
 	events,

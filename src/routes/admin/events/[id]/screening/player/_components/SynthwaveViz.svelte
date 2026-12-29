@@ -17,9 +17,7 @@
 		getClockMs
 	}: {
 		class?: string;
-		/** Latest analyser frequency bins; sampled each frame. */
 		getBins: () => Uint8Array;
-		/** The player clock in ms. The scene only moves when it does. */
 		getClockMs: () => number;
 	} = $props();
 

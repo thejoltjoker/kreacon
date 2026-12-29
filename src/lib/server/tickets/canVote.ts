@@ -2,7 +2,6 @@ import type { TicketStatus } from '#lib/types/ticketStatus';
 
 type VoteDecision = 'allowed' | 'reject_missing' | 'reject_revoked';
 
-/** A Vote needs an active Ticket, unless the Event has Ticket required off. A revoked Ticket always blocks. */
 export function canVote({
 	ticketRequired,
 	ticket

@@ -18,7 +18,6 @@
 		mediaUrl: string | null;
 		recordingUrl: string | null;
 		previewUrl: string;
-		/** False for an audio Entry without a Preview: the scene plays with no artwork. */
 		hasPreview?: boolean;
 		paused?: boolean;
 		muted?: boolean;

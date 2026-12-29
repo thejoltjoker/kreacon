@@ -31,14 +31,12 @@ const runningEvents = createRunningEventsCache({
 			.then((rows) => rows.filter((row) => row.venueNetwork.length > 0))
 });
 
-/** Call after an Event is created or saved so Check-in sees its new window and venue network. */
 export function invalidateRunningEvents() {
 	runningEvents.invalidate();
 }
 
 const checkedIn = new Set<string>();
 
-/** The client IP for Check-in: `getClientAddress()` only, never X-Forwarded-For. */
 function clientIp(event: RequestEvent): string | null {
 	if (env.E2E_FORGE_CLIENT_IP && env.NODE_ENV !== 'production') {
 		const forged = event.request.headers.get('x-client-ip');

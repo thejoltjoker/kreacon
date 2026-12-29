@@ -1,4 +1,3 @@
-/** The clock of the item on screen: a timer that can pause, and how long the item has played. */
 export function createItemClock() {
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	let total: number | null = null;

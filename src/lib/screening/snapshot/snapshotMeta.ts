@@ -20,7 +20,6 @@ export type PlayerData = {
 	qr: string;
 };
 
-/** Everything the player shows, so that a reload plays the snapshot and not the server. */
 export type SnapshotMeta = {
 	manifest: SnapshotManifest;
 	event: PlayerData['event'];

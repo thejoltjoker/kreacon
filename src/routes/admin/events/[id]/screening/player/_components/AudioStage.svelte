@@ -11,11 +11,8 @@
 		onfailed
 	}: {
 		src: string | null;
-		/** Shown centred in front of the scene; null when the Entry has no Preview. */
 		artworkUrl: string | null;
-		/** Operator Pause: halts the audio element, which freezes the scene with it. */
 		paused?: boolean;
-		/** Blackout silences the audio. */
 		muted?: boolean;
 		onended: () => void;
 		onfailed: () => void;
@@ -52,7 +49,6 @@
 		analyser?.getByteFrequencyData(bins);
 		return bins;
 	};
-	// The audio element is the player clock: pausing it freezes the scene.
 	const getClockMs = () => (audio ? audio.currentTime * 1000 : 0);
 
 	onDestroy(() => void context?.close());

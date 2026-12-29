@@ -48,7 +48,6 @@
 	const prepare: PrepareController = untrack(
 		() => new PrepareController(data.event.id, buildSnapshotMeta(data))
 	);
-	// Fixed on leaving Prepare: the show plays the snapshot, never live server state.
 	let show = $state.raw(untrack(() => prepare.meta));
 
 	async function leavePrepare(index = 0) {
