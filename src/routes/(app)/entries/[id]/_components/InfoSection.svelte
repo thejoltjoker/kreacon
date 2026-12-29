@@ -15,13 +15,17 @@
 		user,
 		isVoted = $bindable(),
 		isOpenForVoting = $bindable(),
-		voteCount = null
+		voteCount = null,
+		voteTicket = 'allowed',
+		onAddTicket
 	}: {
 		entry: NonNullable<PageData['entry']>;
 		user: PageData['user'];
 		isVoted: boolean;
 		isOpenForVoting: boolean;
 		voteCount?: number | null;
+		voteTicket?: 'allowed' | 'missing' | 'revoked';
+		onAddTicket?: () => void;
 	} = $props();
 
 	let isDownloadingCover = $state(false);
@@ -93,7 +97,15 @@
 		{#if user?.username === entry.user?.username}
 			<DeleteButton {entry} {user} />
 		{:else}
-			<VoteButton isSignedIn={user != null} id={entry.id} bind:isVoted {isOpenForVoting} />
+			<VoteButton
+				isSignedIn={user != null}
+				id={entry.id}
+				bind:isVoted
+				{isOpenForVoting}
+				{voteTicket}
+				eventName={entry.event.name}
+				{onAddTicket}
+			/>
 		{/if}
 	</div>
 </section>

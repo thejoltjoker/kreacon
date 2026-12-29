@@ -114,6 +114,7 @@ type EntryDetailFixture = Pick<
 		votingOpenAt: Date;
 		votingCloseAt: Date;
 		resultsPublishedAt: Date | null;
+		ticketRequired: boolean;
 	};
 	preview: Pick<SelectFile, 'url'>;
 	user: DetailUser;
@@ -138,7 +139,8 @@ export const entryDetailFixture: EntryDetailFixture = {
 		name: 'Kreacon 2025',
 		votingOpenAt: new Date(Date.now() - DAY),
 		votingCloseAt: new Date(Date.now() + 7 * DAY),
-		resultsPublishedAt: null
+		resultsPublishedAt: null,
+		ticketRequired: true
 	},
 	preview: { url: entryPreviewFixture.url },
 	user: entryAuthorFixture,
