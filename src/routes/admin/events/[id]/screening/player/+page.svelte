@@ -13,9 +13,12 @@
 	} from '#lib/screening/snapshot/snapshotReader';
 	import { PrepareController } from './prepareController.svelte';
 	import { createItemClock } from '#lib/screening/itemClock';
+	import { createLiveClient } from '#lib/live/liveClient';
+	import { createMotionDriver } from '#lib/screening/motionDriver.svelte';
 	import { createMusicController } from '#lib/screening/musicController';
 	import { onAirFromItem } from '#lib/screening/onAir';
 	import { createBrowserOnAirReporter } from '#lib/screening/onAirReporter';
+	import { createReactionQueue, parseLiveReaction } from '#lib/screening/reactionQueue';
 	import { initialOperatorState, keyToCommand, reduceOperator } from '#lib/screening/operatorKeys';
 	import { itemAdvance, reducePlayer } from '#lib/screening/playerMachine';
 	import { musicShouldPlay } from '#lib/screening/screeningMusic';
@@ -65,9 +68,25 @@
 		);
 		if (response?.ok) prepare.server = buildSnapshotMeta((await response.json()) as PlayerData);
 	}
+	let stageEl = $state<HTMLDivElement>();
+
+	const driver = createMotionDriver({
+		clock,
+		root: () => stageEl,
+		paused: () => player.paused,
+		durationMs: () => {
+			const advance = itemAdvance(item);
+			return advance.by === 'timer' ? advance.ms : null;
+		},
+		itemKey: () => `${player.index}:${player.epoch}`
+	});
+	const motion = $derived(driver.motion);
+
 	let rehearsal = $state(true);
 
 	const onAirReporter = createBrowserOnAirReporter(`/admin/events/${data.event.id}/screening/live`);
+
+	const reactionQueue = createReactionQueue();
 
 	const item = $derived(show.plan[player.index]);
 	const eventName = $derived(show.event.name);
@@ -111,6 +130,28 @@
 
 	let music = $state<ReturnType<typeof createMusicController> | null>(null);
 	$effect(() => () => music?.destroy());
+
+	$effect(() => {
+		if (!supported || preparing || rehearsal) return;
+		const reactionsUrl = `/admin/events/${data.event.id}/screening/reactions`;
+		const feed = createLiveClient<unknown>({
+			streamUrl: reactionsUrl,
+			stateUrl: reactionsUrl,
+			fetchState: async () => null,
+			onStatus: () => {},
+			onState: (message) => {
+				const reaction = parseLiveReaction(message);
+				if (reaction != null) reactionQueue.push(reaction);
+			}
+		});
+		feed.start();
+		return () => feed.stop();
+	});
+
+	$effect(() => {
+		void `${player.index}:${player.epoch}`;
+		reactionQueue.clear();
+	});
 	$effect(() =>
 		music?.setWanted(musicShouldPlay(show.plan, player.index) && !player.paused && !player.blackout)
 	);
@@ -147,7 +188,10 @@
 
 <svelte:window {onkeydown} onpagehide={() => onAirReporter.leave()} />
 
-<div class="fixed inset-0 z-[1000] cursor-none overflow-hidden bg-black select-none">
+<div
+	bind:this={stageEl}
+	class="fixed inset-0 z-[1000] cursor-none overflow-hidden bg-black select-none"
+>
 	{#if !supported}
 		<div
 			class="absolute inset-0 flex items-center justify-center p-8 text-center text-3xl text-white"
@@ -166,7 +210,7 @@
 		<StageFrame>
 			{#key `${player.index}:${player.epoch}`}
 				{#if item.kind === 'pre-show'}
-					<PreShowCard {eventName} tagline={show.event.tagline} qr={show.qr} />
+					<PreShowCard {motion} {eventName} tagline={show.event.tagline} qr={show.qr} />
 					<button
 						type="button"
 						class="absolute inset-0 cursor-none opacity-0"
@@ -176,11 +220,17 @@
 					</button>
 					<RehearsalSwitch bind:rehearsal />
 				{:else if item.kind === 'title'}
-					<TitleCard {eventName} />
+					<TitleCard {motion} {eventName} />
 				{:else if item.kind === 'category-card'}
-					<CategoryCard {eventName} categoryName={item.categoryName} entryCount={item.entryCount} />
+					<CategoryCard
+						{motion}
+						{eventName}
+						categoryName={item.categoryName}
+						entryCount={item.entryCount}
+					/>
 				{:else if item.kind === 'entry-card'}
 					<EntryCard
+						{motion}
 						{eventName}
 						entryId={item.entryId}
 						title={item.title}
@@ -193,6 +243,7 @@
 					/>
 				{:else if item.kind === 'entry'}
 					<EntryStage
+						{motion}
 						entryId={item.entryId}
 						title={item.title}
 						author={item.author}
@@ -214,9 +265,9 @@
 						/>
 					</EntryStage>
 				{:else if item.kind === 'hand-operated-end'}
-					<HandOperatedEndCard />
+					<HandOperatedEndCard {motion} />
 				{:else}
-					<OutroCard qr={show.qr} />
+					<OutroCard {motion} qr={show.qr} />
 				{/if}
 			{/key}
 		</StageFrame>
