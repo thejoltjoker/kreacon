@@ -1,5 +1,6 @@
 import { AUDIO_STAND_IN_URL } from '#lib/entries/preview';
 import type { ScreeningItem } from '../buildScreeningPlan';
+import { knownSize } from './itemStatus';
 import type { ScreeningTrack } from '../musicTracks';
 
 type SnapshotFile = { url: string; size: number; type: string };
@@ -39,7 +40,7 @@ export function buildSnapshotManifest(
 			kind: 'music',
 			label: track.name,
 			url: track.url,
-			size: track.size,
+			size: knownSize(track.size),
 			type: track.type
 		});
 	}
@@ -63,7 +64,7 @@ export function buildSnapshotManifest(
 				kind,
 				label: planned.title,
 				url: file.url,
-				size: file.size,
+				size: knownSize(file.size),
 				type: file.type
 			});
 		};

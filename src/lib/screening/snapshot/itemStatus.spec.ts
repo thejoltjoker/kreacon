@@ -7,14 +7,23 @@ describe('verifyDownload', () => {
 			ok: true
 		});
 	});
-	it('rejects a size mismatch', () => {
-		expect(verifyDownload({ expectedSize: 10, actualSize: 9, decodes: true })).toEqual({
-			ok: false,
-			reason: 'size'
-		});
-	});
 	it('rejects a file that fails the decode probe', () => {
 		expect(verifyDownload({ expectedSize: 10, actualSize: 10, decodes: false })).toEqual({
+			ok: false,
+			reason: 'decode'
+		});
+	});
+	it('reports expected and actual bytes on a size mismatch', () => {
+		expect(verifyDownload({ expectedSize: 10, actualSize: 9, decodes: true })).toEqual({
+			ok: false,
+			reason: 'size',
+			expectedSize: 10,
+			actualSize: 9
+		});
+	});
+	it('treats a stored size of zero as unknown', () => {
+		expect(verifyDownload({ expectedSize: 0, actualSize: 5, decodes: true })).toEqual({ ok: true });
+		expect(verifyDownload({ expectedSize: 0, actualSize: 5, decodes: false })).toEqual({
 			ok: false,
 			reason: 'decode'
 		});

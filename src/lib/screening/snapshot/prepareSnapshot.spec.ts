@@ -100,4 +100,41 @@ describe('prepareSnapshot', () => {
 		await prepareSnapshot([item('b')], deps);
 		expect(downloads).toEqual(['/f/b']);
 	});
+
+	it('treats a stored size of zero as unknown and relies on the decode probe', async () => {
+		const { deps, states } = setup();
+		await prepareSnapshot([item('a', 0)], deps);
+		expect(states.a.status).toBe('ready');
+	});
+
+	it('still fails a zero-size item that does not decode', async () => {
+		const { deps, states } = setup({ probe: async () => false });
+		await prepareSnapshot([item('a', 0)], deps);
+		expect(states.a).toMatchObject({ status: 'failed', reason: 'decode' });
+	});
+
+	it('records expected and actual bytes when the size mismatches', async () => {
+		const { deps, states } = setup();
+		await prepareSnapshot([item('a', 10)], deps);
+		expect(states.a).toMatchObject({
+			status: 'failed',
+			reason: 'size',
+			expectedSize: 10,
+			actualSize: 3
+		});
+	});
+
+	it('records the error message when the download fails', async () => {
+		const { deps, states } = setup({
+			download: async () => {
+				throw new Error('Download failed: 404');
+			}
+		});
+		await prepareSnapshot([item('a')], deps);
+		expect(states.a).toMatchObject({
+			status: 'failed',
+			reason: 'network',
+			message: 'Download failed: 404'
+		});
+	});
 });

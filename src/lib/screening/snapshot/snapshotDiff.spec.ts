@@ -67,6 +67,10 @@ describe('isStoredCurrent', () => {
 		expect(isStoredCurrent(item('a', '/f/a', null), stored(3))).toBe(true);
 	});
 
+	it('accepts any size when the manifest size is zero', () => {
+		expect(isStoredCurrent(item('a', '/f/a', 0), stored(3))).toBe(true);
+	});
+
 	it('rejects a missing, re-sourced or differently sized file', () => {
 		expect(isStoredCurrent(item('a'), null)).toBe(false);
 		expect(isStoredCurrent(item('a'), stored(10, '/old'))).toBe(false);
