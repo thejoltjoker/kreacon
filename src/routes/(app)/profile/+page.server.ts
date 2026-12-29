@@ -14,7 +14,11 @@ import { StatusCodes } from 'http-status-codes';
 import { authCheck, isEmailVerified } from '../utils';
 import { updateUserSchema } from '#lib/schemas/user';
 import { z } from 'zod/v4';
-import { activeTicket, getAddTicketConflictMessage } from '#lib/server/tickets';
+import {
+	activeTicket,
+	decideAddTicketAction,
+	getAddTicketRejectionMessage
+} from '#lib/server/tickets';
 import { isValidTicketRef, resolveTicketEvent } from '#lib/server/tickets/resolveTicketEvent';
 
 const ticketSchema = z.object({ id: z.string().min(1).max(255) });
@@ -171,20 +175,28 @@ export const actions = {
 
 		const existing = await db.query.tickets.findFirst({
 			where: and(eq(tickets.userId, locals.user.id), eq(tickets.eventId, event.id)),
-			columns: { status: true }
+			columns: { id: true, status: true, origin: true }
 		});
-		const conflictMessage = getAddTicketConflictMessage(existing);
+		const decision = decideAddTicketAction(existing);
+		const conflictMessage = getAddTicketRejectionMessage(decision);
 		if (conflictMessage) {
 			return setError(ticketForm, 'id', conflictMessage);
 		}
 
 		try {
-			await db.insert(tickets).values({
-				code: validatedTicket!.id,
-				userId: locals.user.id,
-				eventId: event.id,
-				origin: 'booking'
-			});
+			if (decision.kind === 'upgrade') {
+				await db
+					.update(tickets)
+					.set({ code: validatedTicket!.id, origin: 'booking' })
+					.where(eq(tickets.id, decision.ticketId));
+			} else {
+				await db.insert(tickets).values({
+					code: validatedTicket!.id,
+					userId: locals.user.id,
+					eventId: event.id,
+					origin: 'booking'
+				});
+			}
 		} catch (error) {
 			console.error('Error adding ticket', error);
 			return setError(ticketForm, 'id', "You've already added a ticket for this event.");
