@@ -45,7 +45,7 @@
 		<Tooltip triggerProps={{ 'aria-label': favoriteLabel, class: cutout }}>
 			{#snippet trigger()}
 				<span
-					class="bg-tertiary inline-flex size-8 items-center justify-center rounded-full text-black"
+					class="bg-secondary inline-flex size-8 items-center justify-center rounded-full text-white"
 					data-testid="entry-mark-audience-favorite"
 				>
 					<StarIcon class="size-4" aria-hidden="true" />
