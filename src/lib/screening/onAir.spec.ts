@@ -18,7 +18,7 @@ describe('onAirFromItem', () => {
 		const item = {
 			kind: 'category-card',
 			categoryName: 'Drawing',
-			categoryIndex: 1,
+			categoryIndex: 2,
 			categoryCount: 4,
 			duration
 		} as ScreeningItem;
