@@ -10,7 +10,7 @@ const BANDS = Array.from({ length: BAND_COUNT }, (_, i) => [
 ]);
 const BASE = BANDS.map((_, i) => 4 + ((i * 7) % 5) * 1.6);
 
-export type Star = { x: number; y: number; a: number; speed: number; phase: number };
+type Star = { x: number; y: number; a: number; speed: number; phase: number };
 
 export const STARS: Star[] = Array.from({ length: 22 }, (_, i) => ({
 	x: (i * 97 + 13) % SCENE_W,
@@ -20,7 +20,7 @@ export const STARS: Star[] = Array.from({ length: 22 }, (_, i) => ({
 	phase: (((i * 17) % 13) / 13) * Math.PI * 2
 }));
 
-export type Scene = {
+type Scene = {
 	/** One height per band, index 0 is bass. */
 	heights: number[];
 	bass: number;

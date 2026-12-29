@@ -3,7 +3,7 @@ import { fadeStep, nextTrackIndex } from './screeningMusic';
 
 const MUSIC_FADE_MS = 1500;
 
-export type MusicController = {
+type MusicController = {
 	/** Whether the current plan item wants music. Fades in or out; the track position is kept. */
 	setWanted(wanted: boolean): void;
 	/** Pause fades the music out, and un-pausing resumes it where it stopped. */

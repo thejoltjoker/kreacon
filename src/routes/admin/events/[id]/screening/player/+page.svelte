@@ -1,9 +1,11 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { previewUrlOrStandIn } from '#lib/entries/preview';
 	import { t } from '#lib/i18n';
+	import { createItemClock } from '#lib/screening/itemClock';
 	import { createMusicController } from '#lib/screening/musicController';
-	import { initialPlayerState, itemAdvance, reducePlayer } from '#lib/screening/playerMachine';
+	import { initialOperatorState, keyToCommand, reduceOperator } from '#lib/screening/operatorKeys';
+	import { itemAdvance, reducePlayer } from '#lib/screening/playerMachine';
 	import { musicShouldPlay } from '#lib/screening/screeningMusic';
 	import type { PageProps } from './$types';
 	import CategoryCard from './_components/CategoryCard.svelte';
@@ -18,7 +20,8 @@
 
 	let { data }: PageProps = $props();
 
-	let player = $state(initialPlayerState);
+	let player = $state(initialOperatorState);
+	const clock = createItemClock();
 	let supported = $state(true);
 
 	const item = $derived(data.plan[player.index]);
@@ -35,23 +38,34 @@
 
 	const music = createMusicController(data.music);
 	$effect(() => () => music.destroy());
-	$effect(() => music.setWanted(musicShouldPlay(data.plan, player.index)));
+	$effect(() =>
+		music.setWanted(musicShouldPlay(data.plan, player.index) && !player.paused && !player.blackout)
+	);
 
 	$effect(() => {
+		void player.epoch;
 		const advance = itemAdvance(item);
-		if (advance.by !== 'timer') return;
-		const timer = setTimeout(() => dispatch('item-elapsed'), advance.ms);
-		return () => clearTimeout(timer);
+		clock.begin(
+			advance.by === 'timer' ? advance.ms : null,
+			() => dispatch('item-elapsed'),
+			untrack(() => player.paused)
+		);
+		return () => clock.stop();
+	});
+
+	$effect(() => {
+		if (player.paused) clock.pause();
+		else clock.resume();
 	});
 
 	function dispatch(action: Parameters<typeof reducePlayer>[2]) {
-		player = reducePlayer(data.plan, player, action);
+		player = { ...player, ...reducePlayer(data.plan, player, action) };
 	}
 
 	function onkeydown(event: KeyboardEvent) {
-		if (event.key === 'ArrowRight') dispatch('next');
-		else if (event.key === 'Enter' || event.key === ' ') dispatch('start');
-		else return;
+		const command = keyToCommand(event);
+		if (!command) return;
+		player = reduceOperator(data.plan, player, command, clock.elapsedMs());
 		event.preventDefault();
 	}
 </script>
@@ -67,7 +81,7 @@
 		</div>
 	{:else}
 		<StageFrame>
-			{#key player.index}
+			{#key `${player.index}:${player.epoch}`}
 				{#if item.kind === 'pre-show'}
 					<PreShowCard {eventName} tagline={data.event.tagline} qr={data.qr} />
 					<button
@@ -109,6 +123,8 @@
 							recordingUrl={data.files[item.entryId]?.recordingUrl ?? null}
 							previewUrl={previewFor(item.entryId)}
 							hasPreview={item.previewId != null}
+							paused={player.paused}
+							muted={player.blackout}
 							onended={() => dispatch('media-ended')}
 							onfailed={() => dispatch('media-failed')}
 						/>
@@ -120,5 +136,11 @@
 				{/if}
 			{/key}
 		</StageFrame>
+		<div
+			class="pointer-events-none absolute inset-0 bg-black transition-opacity duration-700"
+			class:opacity-0={!player.blackout}
+			data-testid="blackout"
+			data-blackout={player.blackout}
+		></div>
 	{/if}
 </div>
