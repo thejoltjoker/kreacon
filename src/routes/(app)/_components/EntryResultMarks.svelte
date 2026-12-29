@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { t } from '#lib/i18n';
 	import type { EntryMarks } from '#lib/results/entryMarks';
+	import Tooltip from '#lib/components/Tooltip.svelte';
 	import { StarIcon, TrophyIcon } from '@lucide/svelte';
 
 	interface Props {
@@ -23,23 +24,29 @@
 
 <div class="left-sm top-sm gap-xs pointer-events-auto absolute z-30 flex">
 	{#if rankOneLabel}
-		<span
-			class="bg-primary inline-flex size-8 items-center justify-center rounded-full text-white"
-			title={rankOneLabel}
-			aria-label={rankOneLabel}
-			data-testid="entry-mark-rank-one"
-		>
-			<TrophyIcon class="size-4" />
-		</span>
+		<Tooltip triggerProps={{ 'aria-label': rankOneLabel, class: 'rounded-full' }}>
+			{#snippet trigger()}
+				<span
+					class="bg-primary inline-flex size-8 items-center justify-center rounded-full text-white"
+					data-testid="entry-mark-rank-one"
+				>
+					<TrophyIcon class="size-4" aria-hidden="true" />
+				</span>
+			{/snippet}
+			{rankOneLabel}
+		</Tooltip>
 	{/if}
 	{#if favoriteLabel}
-		<span
-			class="bg-tertiary inline-flex size-8 items-center justify-center rounded-full text-black"
-			title={favoriteLabel}
-			aria-label={favoriteLabel}
-			data-testid="entry-mark-audience-favorite"
-		>
-			<StarIcon class="size-4" />
-		</span>
+		<Tooltip triggerProps={{ 'aria-label': favoriteLabel, class: 'rounded-full' }}>
+			{#snippet trigger()}
+				<span
+					class="bg-tertiary inline-flex size-8 items-center justify-center rounded-full text-black"
+					data-testid="entry-mark-audience-favorite"
+				>
+					<StarIcon class="size-4" aria-hidden="true" />
+				</span>
+			{/snippet}
+			{favoriteLabel}
+		</Tooltip>
 	{/if}
 </div>
