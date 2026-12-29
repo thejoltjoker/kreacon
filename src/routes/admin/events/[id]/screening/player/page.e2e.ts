@@ -16,6 +16,7 @@ async function openPlayer(page: import('@playwright/test').Page) {
 	await expect(url).toBeVisible();
 	await url.click();
 	await page.waitForURL(/\/screening\/player/);
+	await page.getByRole('button', { name: 'Continue' }).click();
 }
 
 test('Admin starts the player and the first Category card appears', async ({ page }) => {
@@ -29,6 +30,28 @@ test('Admin starts the player and the first Category card appears', async ({ pag
 
 	await page.keyboard.press('ArrowRight');
 	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});
+
+test('Prepare downloads and verifies every file before Ready', async ({ page }) => {
+	await loginAs(page, 'john.doe@example.com');
+	await page.goto('/admin/events');
+	const row = page
+		.locator('.entity-list li')
+		.filter({ has: page.getByText(EVENT_NAME, { exact: true }) });
+	await row.getByRole('button').nth(1).click();
+	await page.getByRole('menuitem', { name: 'Screening' }).click();
+	await page.waitForURL(/\/admin\/events\/\d+\/screening/);
+	await page.getByTestId('open-player').click();
+	await page.waitForURL(/\/screening\/player/);
+
+	await page.getByRole('button', { name: 'Prepare', exact: true }).click();
+	await expect(page.getByTestId('prepare-summary')).toHaveText('Ready', { timeout: 60_000 });
+	await expect(
+		page.getByTestId('prepare-list').locator('li:not([data-status="ready"])')
+	).toHaveCount(0);
+
+	await page.getByRole('button', { name: 'Continue' }).click();
+	await expect(page.getByText('Get ready to vote')).toBeVisible();
 });
 
 test('Operator keys move through the plan and nothing shows on screen', async ({ page }) => {

@@ -1,6 +1,7 @@
 import { db } from '#lib/server/db';
 import {
 	categories,
+	reactions,
 	entries,
 	eventCategories,
 	events,
@@ -16,8 +17,7 @@ import { loginAs } from '../../../../_e2e/login';
 import { encodeCheckInFlash, CHECK_IN_FLASH_COOKIE } from '#lib/server/checkIn/checkInFlash';
 
 /*
- * Posting an on-air state needs an Admin session (john.doe@example.com in the seed). The Reaction
- * POST (/events/[slug]/live/react) arrives with ticket #320, so these tests only cover Vote.
+ * Posting an on-air state needs an Admin session (john.doe@example.com in the seed).
  */
 const SLUG = 'e2e-companion-event';
 const EMAILS = {
@@ -47,6 +47,7 @@ async function cleanup() {
 	const event = await db.query.events.findFirst({ where: eq(events.slug, SLUG) });
 	if (event) {
 		await db.delete(votes).where(eq(votes.entryId, ENTRY_ID));
+		await db.delete(reactions).where(eq(reactions.entryId, ENTRY_ID));
 		await db.delete(entries).where(eq(entries.eventId, event.id));
 		await db.delete(tickets).where(eq(tickets.eventId, event.id));
 		await db.delete(eventCategories).where(eq(eventCategories.eventId, event.id));
@@ -141,6 +142,19 @@ test('a Ticket holder sees the Entry on screen and can Vote', async ({ page, bro
 
 	await page.reload();
 	await expect(page.getByTestId('live-entry').getByTestId('vote-toggle')).toContainText('Voted');
+});
+
+test('a Ticket holder can react from the pad', async ({ page, browser }) => {
+	await postOnAir(browser, { kind: 'entry', entryId: ENTRY_ID });
+	await loginAs(page, EMAILS.holder);
+	await page.goto(`/events/${SLUG}/live`);
+	await page.getByTestId('reaction-🔥').click();
+	await expect
+		.poll(
+			async () =>
+				(await db.query.reactions.findMany({ where: eq(reactions.entryId, ENTRY_ID) })).length
+		)
+		.toBe(1);
 });
 
 test('a User without a Ticket sees the Wi-Fi notice and cannot Vote', async ({ page, browser }) => {

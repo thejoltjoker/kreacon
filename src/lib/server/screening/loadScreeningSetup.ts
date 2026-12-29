@@ -42,9 +42,9 @@ export async function loadScreeningSetup(tx: Tx, eventId: number) {
 				with: {
 					ticket: { columns: { status: true } },
 					user: { columns: { username: true } },
-					media: { columns: { url: true } },
-					preview: { columns: { url: true } },
-					recording: { columns: { url: true } }
+					media: { columns: { url: true, size: true, type: true } },
+					preview: { columns: { url: true, size: true, type: true } },
+					recording: { columns: { url: true, size: true, type: true } }
 				}
 			}
 		}
@@ -83,7 +83,10 @@ export async function loadScreeningSetup(tx: Tx, eventId: number) {
 			{
 				mediaUrl: entry.media?.url ?? null,
 				previewUrl: entry.preview?.url ?? null,
-				recordingUrl: entry.recording?.url ?? null
+				recordingUrl: entry.recording?.url ?? null,
+				media: entry.media ?? null,
+				preview: entry.preview ?? null,
+				recording: entry.recording ?? null
 			}
 		])
 	);

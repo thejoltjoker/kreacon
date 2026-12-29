@@ -19,7 +19,6 @@ export async function loadVoteDecisionForEvent({
 	return canVote({ ticketRequired, ticket });
 }
 
-/** The one place a Vote's Ticket rule is looked up; null when the Entry does not exist. */
 export async function loadVoteDecisionForEntry(entryId: string, userId: string) {
 	const entry = await db.query.entries.findFirst({
 		where: eq(entries.id, entryId),

@@ -1,12 +1,13 @@
 import { db } from '#lib/server/db';
 import { entries } from '#lib/server/db/schema';
-import reactions, { insertReactionSchema } from '#lib/server/db/schema/reaction';
+import { insertReactionSchema } from '#lib/server/db/schema/reaction';
 import { fail, redirect } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
 import type { PageServerLoad } from './$types';
 import votes, { insertVoteSchema } from '#lib/server/db/schema/vote';
 import { StatusCodes } from 'http-status-codes';
 import { resultsViewer } from '../../../admin/utils';
+import { reactToEntry } from '#lib/server/entries/reactToEntry';
 import { isAuthenticated, isEmailVerified } from '../../utils';
 import { createBackendLogger } from '#lib/server/logger';
 import { loadVisibleEntryDetail } from '#lib/server/entries/loadEntryDetail';
@@ -146,10 +147,8 @@ export const actions = {
 				value
 			});
 
-			await db
-				.insert(reactions)
-				.values(data)
-				.onConflictDoUpdate({ target: [reactions.userId, reactions.entryId], set: { value } });
+			const result = await reactToEntry(data);
+			if (!result.found) return fail(StatusCodes.NOT_FOUND, { error: 'Entry not found' });
 
 			logger.info(
 				`User ${userId} successfully reacted on entry ID: ${entryId} with value: ${value}`

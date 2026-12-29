@@ -39,7 +39,7 @@ export function createOnAirStore({ now = Date.now, ttlMs = ON_AIR_TTL_MS }: Opti
 	};
 }
 
-export type OnAirStore = ReturnType<typeof createOnAirStore>;
+type OnAirStore = ReturnType<typeof createOnAirStore>;
 
 let shared: OnAirStore | undefined;
 
