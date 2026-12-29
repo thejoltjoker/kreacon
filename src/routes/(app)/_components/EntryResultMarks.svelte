@@ -25,7 +25,7 @@
 		'rounded-full not-last:[mask-image:radial-gradient(circle_at_40px_50%,transparent_18px,black_18.5px)]';
 </script>
 
-<div class="right-sm top-sm pointer-events-auto absolute z-30 flex -space-x-2">
+<div class="right-sm top-sm p-xs pointer-events-auto absolute z-30 flex -space-x-2">
 	{#if rankOneLabel}
 		<Tooltip triggerProps={{ 'aria-label': rankOneLabel, class: cutout }}>
 			{#snippet trigger()}
