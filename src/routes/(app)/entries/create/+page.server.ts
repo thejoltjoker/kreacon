@@ -188,7 +188,7 @@ export const actions = {
 				if (decision.kind === 'issue') {
 					const [issued] = await tx
 						.insert(tickets)
-						.values({ userId: user.id, eventId: form.data.eventId })
+						.values({ userId: user.id, eventId: form.data.eventId, origin: 'issue' })
 						.onConflictDoNothing({ target: [tickets.userId, tickets.eventId] })
 						.returning({ id: tickets.id });
 					if (issued != null) {

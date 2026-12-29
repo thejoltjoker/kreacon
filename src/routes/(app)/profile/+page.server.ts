@@ -182,7 +182,8 @@ export const actions = {
 			await db.insert(tickets).values({
 				code: validatedTicket!.id,
 				userId: locals.user.id,
-				eventId: event.id
+				eventId: event.id,
+				origin: 'booking'
 			});
 		} catch (error) {
 			console.error('Error adding ticket', error);

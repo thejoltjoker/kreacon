@@ -335,3 +335,32 @@ test('Revoked holder Entries are hidden publicly, shown to owner, and restored',
 	await expect(publicPage.locator('#entry-ticket-revoked')).toHaveCount(0);
 	await publicAgain.close();
 });
+
+test('Admin Tickets list shows and filters by Origin', async ({ page }) => {
+	await loginAs(page, 'john.doe@example.com');
+	await page.goto('/admin/tickets');
+	await filterByEvent(page, 'Mesozoic Masterpieces');
+
+	const originOf = (username: string) =>
+		page
+			.locator('.entity-list li', { hasText: username })
+			.first()
+			.locator('div')
+			.filter({ hasText: 'Origin' })
+			.first();
+
+	await expect(originOf('john_doe')).toContainText('Booking');
+	await expect(originOf('alice_smith')).toContainText('Issued');
+
+	await page.getByLabel('Filter by origin').click();
+	await page.getByRole('option', { name: 'Issued', exact: true }).click();
+	await expect(page).toHaveURL(/[?&]origin=issue/);
+	await expect(page.locator('.entity-list li')).toHaveCount(1);
+	await expect(page.locator('.entity-list li')).toContainText('alice_smith');
+
+	await page.getByLabel('Filter by origin').click();
+	await page.getByRole('option', { name: 'Booking', exact: true }).click();
+	await expect(page).toHaveURL(/[?&]origin=booking/);
+	await expect(page.locator('.entity-list li', { hasText: 'alice_smith' })).toHaveCount(0);
+	await expect(page.locator('.entity-list li', { hasText: 'john_doe' })).toHaveCount(1);
+});

@@ -11,6 +11,17 @@ export function ticketStatusSearchParams(
 	return params;
 }
 
+export function ticketOriginSearchParams(
+	currentSearch: string,
+	origin: string
+): SvelteURLSearchParams {
+	const params = new SvelteURLSearchParams(currentSearch);
+	if (origin && origin !== 'all') params.set('origin', origin);
+	else params.delete('origin');
+	params.delete('page');
+	return params;
+}
+
 export function adminTicketsHref(params: SvelteURLSearchParams): string {
 	const query = params.toString();
 	return query ? `/admin/tickets?${query}` : '/admin/tickets';

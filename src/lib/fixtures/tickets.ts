@@ -12,6 +12,7 @@ export const ticketFixture: Ticket = {
 	userId: userFixture.id,
 	eventId: 1,
 	status: 'active',
+	origin: 'booking',
 	revokedAt: null,
 	revokedBy: null,
 	...timestamps
