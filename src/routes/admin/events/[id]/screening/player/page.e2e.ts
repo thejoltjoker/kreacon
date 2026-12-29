@@ -50,8 +50,11 @@ test('Prepare downloads and verifies every file before Ready', async ({ page }) 
 		page.getByTestId('prepare-list').locator('li:not([data-status="ready"])')
 	).toHaveCount(0);
 
+	const overlay = page.locator('div.fixed.inset-0.z-1000');
+	await expect(overlay).not.toHaveClass(/cursor-none/);
 	await page.getByRole('button', { name: 'Continue' }).click();
 	await expect(page.getByText('Get ready to vote')).toBeVisible();
+	await expect(overlay).toHaveClass(/cursor-none/);
 });
 
 test('Operator keys move through the plan and nothing shows on screen', async ({ page }) => {
