@@ -40,6 +40,11 @@ export const entryDetailWith = {
 			url: true
 		}
 	},
+	recording: {
+		columns: {
+			url: true
+		}
+	},
 	user: {
 		columns: {
 			username: true

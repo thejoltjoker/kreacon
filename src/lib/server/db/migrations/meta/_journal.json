@@ -64,6 +64,13 @@
 			"when": 1798565904552,
 			"tag": "0008_ticket_origin",
 			"breakpoints": true
+		},
+		{
+			"idx": 9,
+			"version": "7",
+			"when": 1798566303596,
+			"tag": "0009_entry_recording",
+			"breakpoints": true
 		}
 	]
 }

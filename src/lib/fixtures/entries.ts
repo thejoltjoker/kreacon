@@ -42,6 +42,7 @@ export const entryFixture: EntryGridEntry = {
 	thumbnailId: null,
 	previewId: '00000000-0000-4000-8000-0000000000a2',
 	proofId: null,
+	recordingId: null,
 	category: { name: categoryFixtures[0].name, mediaType: categoryFixtures[0].mediaType },
 	preview: { url: svgDataUri('#0ea5e9', 'Preview') },
 	user: publicUserFixture,

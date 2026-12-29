@@ -17,6 +17,7 @@ export const createEntrySchema = z.object({
 	thumbnailId: z.uuid().optional(),
 	previewId: z.uuid().optional(),
 	proofId: z.uuid().optional(),
+	recordingId: z.uuid().optional(),
 	license: licenseEnum
 });
 
