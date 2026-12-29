@@ -43,47 +43,63 @@
 {/snippet}
 
 <Story name="Landscape image (motion off)">
-	<CardStage>
-		<EntryStage {entryId} {...base}>{@render still(screeningLandscapeFixture)}</EntryStage>
-	</CardStage>
+	{#snippet template()}
+		<CardStage>
+			<EntryStage {entryId} {...base}>{@render still(screeningLandscapeFixture)}</EntryStage>
+		</CardStage>
+	{/snippet}
 </Story>
 
 <Story name="Portrait image">
-	<CardStage>
-		<EntryStage {entryId} {...base}>{@render still(screeningPortraitFixture)}</EntryStage>
-	</CardStage>
+	{#snippet template()}
+		<CardStage>
+			<EntryStage {entryId} {...base}>{@render still(screeningPortraitFixture)}</EntryStage>
+		</CardStage>
+	{/snippet}
 </Story>
 
 <Story name="Very wide video frame">
-	<CardStage>
-		<EntryStage {entryId} {...base}>{@render still(screeningWideFixture)}</EntryStage>
-	</CardStage>
+	{#snippet template()}
+		<CardStage>
+			<EntryStage {entryId} {...base}>{@render still(screeningWideFixture)}</EntryStage>
+		</CardStage>
+	{/snippet}
 </Story>
 
 <Story name="Long title, author and Category">
-	<CardStage>
-		<EntryStage entryId={longId} {...long}>{@render still(screeningLandscapeFixture)}</EntryStage>
-	</CardStage>
+	{#snippet template()}
+		<CardStage>
+			<EntryStage entryId={longId} {...long}>{@render still(screeningLandscapeFixture)}</EntryStage>
+		</CardStage>
+	{/snippet}
 </Story>
 
 <Story name="Motion">
-	<CardStage>
-		<EntryStage {entryId} {...base} {motion}>{@render still(screeningLandscapeFixture)}</EntryStage>
-	</CardStage>
+	{#snippet template()}
+		<CardStage>
+			<EntryStage {entryId} {...base} {motion}>
+				{@render still(screeningLandscapeFixture)}
+			</EntryStage>
+		</CardStage>
+	{/snippet}
 </Story>
 
 <Story name="Motion, holds until Next">
-	<CardStage>
-		<EntryStage {entryId} {...base} motion={motionAt(2500, null)}>
-			{@render still(screeningLandscapeFixture)}
-		</EntryStage>
-	</CardStage>
+	{#snippet template()}
+		<CardStage>
+			<EntryStage {entryId} {...base} motion={motionAt(2500, null)}>
+				{@render still(screeningLandscapeFixture)}
+			</EntryStage>
+		</CardStage>
+	{/snippet}
 </Story>
 
 <Story name="Motion, leaving">
-	<CardStage>
-		<EntryStage {entryId} {...base} motion={leaving}>
-			{@render still(screeningLandscapeFixture)}
-		</EntryStage>
-	</CardStage>
+	{#snippet template()}
+		<CardStage>
+			<EntryStage {entryId} {...base} motion={leaving}>
+				{@render still(screeningLandscapeFixture)}
+			</EntryStage>
+		</CardStage>
+	{/snippet}
 </Story>

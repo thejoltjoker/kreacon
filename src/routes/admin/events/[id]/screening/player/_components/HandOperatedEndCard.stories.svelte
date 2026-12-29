@@ -13,9 +13,13 @@
 </script>
 
 <Story name="Default (motion off)">
-	<CardStage><HandOperatedEndCard /></CardStage>
+	{#snippet template()}
+		<CardStage><HandOperatedEndCard /></CardStage>
+	{/snippet}
 </Story>
 
 <Story name="Motion">
-	<CardStage><HandOperatedEndCard motion={motionAt(2500, null)} /></CardStage>
+	{#snippet template()}
+		<CardStage><HandOperatedEndCard motion={motionAt(2500, null)} /></CardStage>
+	{/snippet}
 </Story>

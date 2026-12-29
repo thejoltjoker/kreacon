@@ -14,30 +14,36 @@
 </script>
 
 <Story name="With artwork">
-	<CardStage>
-		<AudioStage
-			src={screeningChiptuneUrl}
-			artworkUrl={screeningSquareFixture}
-			onended={noop}
-			onfailed={noop}
-		/>
-	</CardStage>
+	{#snippet template()}
+		<CardStage>
+			<AudioStage
+				src={screeningChiptuneUrl}
+				artworkUrl={screeningSquareFixture}
+				onended={noop}
+				onfailed={noop}
+			/>
+		</CardStage>
+	{/snippet}
 </Story>
 
 <Story name="Without artwork">
-	<CardStage>
-		<AudioStage src={screeningChiptuneUrl} artworkUrl={null} onended={noop} onfailed={noop} />
-	</CardStage>
+	{#snippet template()}
+		<CardStage>
+			<AudioStage src={screeningChiptuneUrl} artworkUrl={null} onended={noop} onfailed={noop} />
+		</CardStage>
+	{/snippet}
 </Story>
 
 <Story name="Paused">
-	<CardStage>
-		<AudioStage
-			src={screeningChiptuneUrl}
-			artworkUrl={screeningSquareFixture}
-			paused
-			onended={noop}
-			onfailed={noop}
-		/>
-	</CardStage>
+	{#snippet template()}
+		<CardStage>
+			<AudioStage
+				src={screeningChiptuneUrl}
+				artworkUrl={screeningSquareFixture}
+				paused
+				onended={noop}
+				onfailed={noop}
+			/>
+		</CardStage>
+	{/snippet}
 </Story>

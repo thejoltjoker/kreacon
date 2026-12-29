@@ -16,21 +16,31 @@
 </script>
 
 <Story name="Default (motion off)">
-	<CardStage><EntryCard {...screeningEntryCardFixture} /></CardStage>
+	{#snippet template()}
+		<CardStage><EntryCard {...screeningEntryCardFixture} /></CardStage>
+	{/snippet}
 </Story>
 
 <Story name="Long title, portrait Preview">
-	<CardStage><EntryCard {...screeningLongEntryCardFixture} /></CardStage>
+	{#snippet template()}
+		<CardStage><EntryCard {...screeningLongEntryCardFixture} /></CardStage>
+	{/snippet}
 </Story>
 
 <Story name="Motion">
-	<CardStage><EntryCard {...screeningEntryCardFixture} {motion} /></CardStage>
+	{#snippet template()}
+		<CardStage><EntryCard {...screeningEntryCardFixture} {motion} /></CardStage>
+	{/snippet}
 </Story>
 
 <Story name="Motion, leaving">
-	<CardStage><EntryCard {...screeningEntryCardFixture} motion={leaving} /></CardStage>
+	{#snippet template()}
+		<CardStage><EntryCard {...screeningEntryCardFixture} motion={leaving} /></CardStage>
+	{/snippet}
 </Story>
 
 <Story name="Motion, long title">
-	<CardStage><EntryCard {...screeningLongEntryCardFixture} {motion} /></CardStage>
+	{#snippet template()}
+		<CardStage><EntryCard {...screeningLongEntryCardFixture} {motion} /></CardStage>
+	{/snippet}
 </Story>

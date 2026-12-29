@@ -13,9 +13,13 @@
 </script>
 
 <Story name="Default (motion off)">
-	<CardStage><OutroCard qr={screeningQrFixture} /></CardStage>
+	{#snippet template()}
+		<CardStage><OutroCard qr={screeningQrFixture} /></CardStage>
+	{/snippet}
 </Story>
 
 <Story name="Motion">
-	<CardStage><OutroCard qr={screeningQrFixture} motion={motionAt(2500, null)} /></CardStage>
+	{#snippet template()}
+		<CardStage><OutroCard qr={screeningQrFixture} motion={motionAt(2500, null)} /></CardStage>
+	{/snippet}
 </Story>
