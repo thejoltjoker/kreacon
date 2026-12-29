@@ -25,6 +25,7 @@ export const load = (async ({ params, locals }) => {
 		event: setup.event,
 		plan: buildScreeningPlan(setup.settings, setup.entries),
 		files: setup.files,
+		music: setup.music,
 		liveUrl,
 		qr,
 		title: { text: 'Screening', href: `/admin/events/${setup.event.id}/screening` }
