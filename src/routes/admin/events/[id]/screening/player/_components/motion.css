@@ -6,8 +6,8 @@
 	display: inline-block;
 	overflow: hidden;
 	vertical-align: top;
-	padding-bottom: 0.1em;
-	margin-bottom: -0.1em;
+	padding-bottom: 0.25em;
+	margin-bottom: -0.25em;
 	margin-right: 0.25em;
 }
 .mo-pop {
@@ -16,7 +16,7 @@
 }
 @keyframes mo-pop {
 	from {
-		transform: translateY(110%);
+		transform: translateY(140%);
 	}
 }
 .mo-slide {
