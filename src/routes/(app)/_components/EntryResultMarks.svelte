@@ -24,7 +24,7 @@
 <div class="left-sm top-sm gap-xs pointer-events-auto absolute z-30 flex">
 	{#if rankOneLabel}
 		<span
-			class="bg-primary-500 inline-flex size-8 items-center justify-center rounded-full text-black"
+			class="bg-primary inline-flex size-8 items-center justify-center rounded-full text-white"
 			title={rankOneLabel}
 			aria-label={rankOneLabel}
 			data-testid="entry-mark-rank-one"
