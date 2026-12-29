@@ -1,16 +1,13 @@
 <script lang="ts">
-	import { t } from '#lib/i18n';
 	import Button from '#lib/components/Button.svelte';
 	import { CircleCheckIcon, PlusIcon } from '@lucide/svelte';
 	import type { PageData } from '../$types';
 	import TicketDialog from './TicketDialog.svelte';
 	let {
 		tickets,
-		noTicketEvents,
 		form
 	}: {
 		tickets: PageData['tickets'];
-		noTicketEvents: PageData['noTicketEvents'];
 		form: PageData['ticketForm'];
 	} = $props();
 	let adding = $state(false);
@@ -22,14 +19,8 @@
 		<Button variant="outline" icon={PlusIcon} onclick={() => (adding = true)}>Add ticket</Button>
 	</div>
 
-	{#each noTicketEvents as event (event.id)}
-		<p>{$t('No ticket needed for')} {event.name}. {$t('Just submit an entry.')}</p>
-	{/each}
-
 	{#if tickets.length === 0}
-		{#if noTicketEvents.length === 0}
-			<p>You haven't added any tickets yet</p>
-		{/if}
+		<p>You haven't added any tickets yet</p>
 	{:else}
 		<ul class="gap-sm flex flex-col">
 			{#each tickets as ticket (ticket.id)}

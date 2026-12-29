@@ -6,8 +6,6 @@ import { message, setError, superValidate, type Infer } from 'sveltekit-superfor
 import { zod4 } from 'sveltekit-superforms/adapters';
 import type { PageServerLoad } from './$types';
 import tickets from '#lib/server/db/schema/ticket';
-import events from '#lib/server/db/schema/event';
-import { submissionWindowOpen } from '#lib/server/events/submissionWindow';
 import { api as ticketClient } from '#lib/server/services/ticket';
 import type { SuperFormMessage } from '#lib/types/SuperFormMessage';
 import { StatusCodes } from 'http-status-codes';
@@ -65,20 +63,6 @@ export const load = (async ({ locals }) => {
 		event: t.event
 	}));
 
-	const ticketlessOpenEvents = await db.query.events.findMany({
-		where: and(eq(events.ticketRequired, false), submissionWindowOpen(new Date())),
-		columns: { id: true, name: true }
-	});
-	const heldEventIds = new Set(
-		(
-			await db.query.tickets.findMany({
-				where: eq(tickets.userId, locals.user.id),
-				columns: { eventId: true }
-			})
-		).map((t) => t.eventId)
-	);
-	const noTicketEvents = ticketlessOpenEvents.filter((e) => !heldEventIds.has(e.id));
-
 	const ticketForm = await superValidate<Infer<typeof ticketSchema>, SuperFormMessage>(
 		zod4(ticketSchema)
 	);
@@ -87,7 +71,6 @@ export const load = (async ({ locals }) => {
 		ticketForm,
 		accounts: userData.accounts,
 		tickets: activeTickets,
-		noTicketEvents,
 		userForm,
 		user: {
 			emailVerifiedAt: userData.emailVerifiedAt,

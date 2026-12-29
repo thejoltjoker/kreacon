@@ -100,10 +100,10 @@ test('User sees a revoked error when re-adding a Ticket for a revoked Event', as
 	});
 });
 
-test('Profile Tickets section says no ticket is needed for Events with Ticket required off', async ({
+test('Profile Tickets section does not say no ticket is needed for Events with Ticket required off', async ({
 	page
 }) => {
 	await loginAs(page, 'wilma.flintstone@example.com');
-	await expect(page.getByText('No ticket needed for Open Canvas')).toBeVisible();
-	await expect(page.getByText('No ticket needed for Debug Derby')).toHaveCount(0);
+	await expect(page.getByRole('heading', { name: 'Tickets', exact: true })).toBeVisible();
+	await expect(page.getByText('No ticket needed for')).toHaveCount(0);
 });
