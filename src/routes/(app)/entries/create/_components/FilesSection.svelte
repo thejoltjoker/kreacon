@@ -6,17 +6,30 @@
 	import { getContext } from 'svelte';
 	import type { SuperForm } from 'sveltekit-superforms';
 	import SubmittingTo from './SubmittingTo.svelte';
+	import { page } from '$app/state';
+	import { t } from '#lib/i18n';
+	import { isPreviewRequired } from '#lib/entries/preview';
+	import type { PageData } from '../$types';
 	let { form } = getContext<SuperForm<CreateEntrySchema>>('superform');
 	let { isValid = $bindable() }: { isValid: boolean } = $props();
+	let events = $derived((page.data as PageData).events);
+	let category = $derived(
+		events
+			?.find((e) => e.eventId?.toString() === $form.eventId.toString())
+			?.categories.find((c) => String(c.id) === String($form.categoryId))
+	);
+	let previewRequired = $derived(category == null || isPreviewRequired(category.mediaType));
 	$effect(() => {
-		isValid = createEntrySchema
-			.pick({
-				mediaId: true,
-				thumbnailId: true,
-				previewId: true,
-				proofId: true
-			})
-			.safeParse($form).success;
+		isValid =
+			createEntrySchema
+				.pick({
+					mediaId: true,
+					thumbnailId: true,
+					previewId: true,
+					proofId: true
+				})
+				.safeParse($form).success &&
+			(!previewRequired || $form.previewId != null);
 	});
 </script>
 
@@ -30,9 +43,12 @@
 			mediaType="image"
 			maxFileSize={1024 * 1024 * 10}
 			field="previewId"
-			label="Preview"
+			label={previewRequired ? 'Preview' : $t('Preview (optional)')}
 			labelProps={{ class: 'text-2xl font-bold' }}
 		/>
+		{#if !previewRequired}
+			<p class="text-shade-300">{$t('Your cover art, if the track has some.')}</p>
+		{/if}
 	</div>
 	<div class="mt-sm w-full">
 		<FileField

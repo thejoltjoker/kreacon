@@ -15,7 +15,7 @@ export const createEntrySchema = z.object({
 		.transform((val) => (val === '' ? undefined : val)),
 	mediaId: z.uuid(),
 	thumbnailId: z.uuid().optional(),
-	previewId: z.uuid(),
+	previewId: z.uuid().optional(),
 	proofId: z.uuid().optional(),
 	license: licenseEnum
 });

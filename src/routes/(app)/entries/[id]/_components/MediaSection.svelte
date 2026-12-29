@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { previewUrlOrStandIn } from '#lib/entries/preview';
 	import AudioPlayer from '#lib/components/AudioPlayer.svelte';
 	import VideoPlayer from '#lib/components/VideoPlayer.svelte';
 	import { getMediaTypeForMime } from '#lib/helpers/mediaTypes';
@@ -23,7 +24,7 @@
 		{:else if mediaType === 'video'}
 			<VideoPlayer src={entry.media.url} poster={entry.preview?.url} />
 		{:else if mediaType === 'audio'}
-			<AudioPlayer src={entry.media.url} poster={entry.preview?.url} />
+			<AudioPlayer src={entry.media.url} poster={previewUrlOrStandIn(entry)} />
 		{/if}
 	{:else}
 		<p>No media found</p>
