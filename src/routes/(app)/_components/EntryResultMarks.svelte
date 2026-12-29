@@ -22,12 +22,12 @@
 	);
 </script>
 
-<div class="right-sm top-sm gap-xs pointer-events-auto absolute z-30 flex flex-col">
+<div class="right-sm top-sm pointer-events-auto absolute z-30 flex -space-x-2">
 	{#if rankOneLabel}
 		<Tooltip triggerProps={{ 'aria-label': rankOneLabel, class: 'rounded-full' }}>
 			{#snippet trigger()}
 				<span
-					class="bg-primary inline-flex size-8 items-center justify-center rounded-full text-white"
+					class="bg-primary ring-bg inline-flex size-8 items-center justify-center rounded-full text-white ring-2"
 					data-testid="entry-mark-rank-one"
 				>
 					<TrophyIcon class="size-4" aria-hidden="true" />
@@ -40,7 +40,7 @@
 		<Tooltip triggerProps={{ 'aria-label': favoriteLabel, class: 'rounded-full' }}>
 			{#snippet trigger()}
 				<span
-					class="bg-tertiary inline-flex size-8 items-center justify-center rounded-full text-black"
+					class="bg-tertiary ring-bg inline-flex size-8 items-center justify-center rounded-full text-black ring-2"
 					data-testid="entry-mark-audience-favorite"
 				>
 					<StarIcon class="size-4" aria-hidden="true" />
