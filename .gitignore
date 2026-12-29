@@ -30,3 +30,6 @@ src/lib/server/db/seeds/data/users_prod.json
 
 # Sentry Config File
 .env.sentry-build-plugin
+
+storybook-static/
+debug-storybook.log

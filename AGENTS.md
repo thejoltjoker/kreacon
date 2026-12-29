@@ -1,7 +1,12 @@
 ## General instructions
 
 - Run `npm run lint:fix` before committing
-- Avoid committing comments in code, unless it's needed to understand why decisions were made.
+- Before PR handoff: `npm run check:comments` and `npm run test:e2e:ci` when e2e changed
+- Docs for Bits UI https://www.bits-ui.com/docs/llms
+
+## Coding standards
+
+Reviewer judgement (`$t`, Drizzle, design tokens, comments, e2e fixtures): `CODING_STANDARDS.md`.
 
 ## Agent skills
 
@@ -12,6 +17,10 @@ GitHub Issues on `thejoltjoker/kreacon`, tracked on the Kreacon project. See `do
 ### Triage labels
 
 Canonical roles mapped 1:1: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Storybook
+
+Component stories, fixtures and mocking conventions: `docs/agents/storybook.md`. Run with `npm run storybook`.
 
 ### Domain docs
 

@@ -41,6 +41,7 @@ export default ts.config(
 			'test-results/',
 			'.agents/',
 			'.claude/',
+			'storybook-static/',
 			'**/*.svelte.ts'
 		]
 	},
