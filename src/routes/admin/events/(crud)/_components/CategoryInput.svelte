@@ -145,7 +145,7 @@
 			</AlertDialog>
 		{/if}
 	</div>
-	{#if removalBlockedReason}
+	{#if savedCategoryRemoval?.allowed === false && savedCategoryRemoval.reason === 'entries'}
 		<p class="text-destructive text-sm">{removalBlockedReason}</p>
 	{/if}
 	<DumbSelect
