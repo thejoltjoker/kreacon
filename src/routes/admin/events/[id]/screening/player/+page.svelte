@@ -20,6 +20,7 @@
 	import type { PageProps } from './$types';
 	import CategoryCard from './_components/CategoryCard.svelte';
 	import EntryCard from './_components/EntryCard.svelte';
+	import ExportPanel from './_components/ExportPanel.svelte';
 	import EntryStage from './_components/EntryStage.svelte';
 	import HandOperatedEndCard from './_components/HandOperatedEndCard.svelte';
 	import OutroCard from './_components/OutroCard.svelte';
@@ -128,6 +129,17 @@
 		</div>
 	{:else if preparing}
 		<PreparePanel eventName={data.event.name} controller={prepare} onstart={leavePrepare} />
+		<ExportPanel
+			eventSlug={data.event.slug}
+			eventName={data.event.name}
+			tagline={data.event.tagline}
+			qr={data.qr}
+			plan={data.plan}
+			files={data.files}
+			music={data.music}
+			storage={prepare.storage}
+			isReady={prepare.summary.isReady}
+		/>
 	{:else}
 		<StageFrame>
 			{#key `${player.index}:${player.epoch}`}

@@ -241,5 +241,9 @@
 	"continue_anyway": "Continue anyway",
 	"rehearsal": "Rehearsal",
 	"on": "On",
-	"off_reporting_to_phones": "Off, reporting to phones"
+	"off_reporting_to_phones": "Off, reporting to phones",
+	"export_for_resolve": "Export for Resolve",
+	"export_written": "Export written",
+	"export_failed": "Export failed",
+	"available_when_prepare_is_ready": "Available when Prepare is Ready"
 }
