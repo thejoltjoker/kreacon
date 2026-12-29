@@ -191,7 +191,7 @@
 
 <div
 	bind:this={stageEl}
-	class="fixed inset-0 z-[1000] cursor-none overflow-hidden bg-black select-none"
+	class="fixed inset-0 z-1000 cursor-none overflow-hidden bg-black select-none"
 >
 	{#if !supported}
 		<div
