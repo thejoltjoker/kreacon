@@ -418,3 +418,38 @@ test('Admin can open Tickets filtered to an Event from the Events list', async (
 	await expect(ticketsList).not.toContainText('Fossil Finds');
 	await expect(ticketsList).not.toContainText('Beacon 2026');
 });
+
+test('Admin edits the venue network, adds their IP, and Duplicate copies it', async ({ page }) => {
+	test.setTimeout(60_000);
+	await page.setViewportSize({ width: 1280, height: 1200 });
+	await loginAsAdminAndGoToEvents(page);
+
+	const venueNetwork = page.getByLabel('Venue network', { exact: true }).last();
+
+	await page.goto('/admin/events/create');
+	await page.locator('input[name="name"]').fill('Venue Network Event');
+	await page.locator('input[name="tagline"]').fill('Tag');
+	await page.locator('input[name="description"]').fill('Desc');
+	await venueNetwork.fill('158.174.191.112/29');
+	await page.getByRole('button', { name: 'Add my current IP' }).click();
+	await expect(venueNetwork).toHaveValue(/^158\.174\.191\.112\/29\n\S+\/32$/);
+
+	await venueNetwork.fill('not-a-cidr');
+	await page.getByRole('button', { name: 'Create Event' }).click();
+	await expect(page.getByText('Enter an IPv4 CIDR')).toBeVisible();
+
+	await venueNetwork.fill('158.174.191.112/29');
+	await page.getByRole('button', { name: 'Create Event' }).click();
+	await page.waitForURL('/admin/events');
+
+	const row = page.locator('.entity-list li').filter({ hasText: 'Venue Network Event' });
+	await row.getByRole('button').nth(1).click();
+	await page.getByRole('menuitem', { name: 'Edit' }).click();
+	await expect(venueNetwork).toHaveValue('158.174.191.112/29');
+
+	await page.goto('/admin/events');
+	await row.getByRole('button').nth(1).click();
+	await page.getByRole('menuitem', { name: 'Duplicate' }).click();
+	await page.waitForURL(/\/admin\/events\/create\?from=\d+/);
+	await expect(venueNetwork).toHaveValue('158.174.191.112/29');
+});

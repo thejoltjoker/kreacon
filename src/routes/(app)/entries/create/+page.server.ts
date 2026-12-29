@@ -95,9 +95,7 @@ export const load = (async ({ locals }) => {
 export const actions = {
 	default: async ({ request, locals }) => {
 		if (!locals.user || !locals.session) {
-			logger.warn('Unauthorized submission attempt', {
-				ip: request.headers.get('x-forwarded-for') || 'unknown'
-			});
+			logger.warn('Unauthorized submission attempt');
 			throw redirect(StatusCodes.MOVED_TEMPORARILY, '/login?redirect=/entries/create');
 		}
 

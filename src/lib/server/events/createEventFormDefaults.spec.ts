@@ -8,6 +8,7 @@ const baseEvent = {
 	name: 'Derby',
 	tagline: 'Tag',
 	description: 'Desc',
+	venueNetwork: [],
 	rules: [],
 	eventCategories: []
 };
@@ -31,5 +32,19 @@ describe('Ticket required defaults', () => {
 			new Set()
 		);
 		expect(form.ticketRequired).toBe(true);
+	});
+});
+
+describe('venue network', () => {
+	it('is empty for a fresh Event', () => {
+		expect(getDefaultCreateEventInitialValues().venueNetwork).toEqual([]);
+	});
+
+	it('Duplicate copies the list', () => {
+		const form = mapEventToDuplicateCreateEventSchema(
+			{ ...baseEvent, ticketRequired: true, venueNetwork: ['158.174.191.112/29'] },
+			new Set()
+		);
+		expect(form.venueNetwork).toEqual(['158.174.191.112/29']);
 	});
 });
