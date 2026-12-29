@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { t } from '#lib/i18n';
+	import { previewUrlOrStandIn } from '#lib/entries/preview';
+	import { createPublicUrl } from '#lib/utils';
 	import { type PageData } from './$types';
 	import HeaderSection from './_components/HeaderSection.svelte';
 	import InfoSection from './_components/InfoSection.svelte';
@@ -16,6 +18,12 @@
 	let voteCount = $derived(data.voteCount);
 	let ticketRevoked = $derived(data.ticketRevoked ?? false);
 </script>
+
+<svelte:head>
+	{#if entry != null}
+		<meta property="og:image" content={createPublicUrl(previewUrlOrStandIn(entry))} />
+	{/if}
+</svelte:head>
 
 {#if entry != null}
 	<main

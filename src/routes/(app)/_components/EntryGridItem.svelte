@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { previewUrlOrStandIn } from '#lib/entries/preview';
 	import type { Category } from '#lib/server/db/schema/category';
 	import type { SelectFile } from '#lib/server/db/schema/file';
 	import type { Entry } from '#lib/server/db/schema/entry';
@@ -14,7 +15,7 @@
 	interface Props {
 		entry: Entry & {
 			category: Pick<Category, 'name' | 'mediaType'>;
-			preview: Pick<SelectFile, 'url'>;
+			preview: Pick<SelectFile, 'url'> | null;
 			user: PublicUser;
 			ticket?: { status: TicketStatus } | null;
 		};
@@ -35,7 +36,7 @@
 	<div class="col-start-1 row-start-1 aspect-square h-full w-full overflow-hidden rounded-md">
 		<a href={`/entries/${entry.id}`}>
 			<img
-				src={`${entry.preview.url}`}
+				src={previewUrlOrStandIn(entry)}
 				alt={entry.title}
 				class={cn(
 					'h-full w-full object-cover object-center',

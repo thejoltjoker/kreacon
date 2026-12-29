@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { previewUrlOrStandIn } from '#lib/entries/preview';
 	import { cn } from '#lib/utils';
 	import type { PageData } from './$types';
 
@@ -13,7 +14,7 @@
 				class="group gap-sm rounded-form grid aspect-square items-center justify-center overflow-hidden"
 			>
 				<img
-					src={reaction.entry?.preview?.url}
+					src={reaction.entry ? previewUrlOrStandIn(reaction.entry) : undefined}
 					alt=""
 					class={cn(
 						'col-1 row-1 h-full w-full object-cover',
