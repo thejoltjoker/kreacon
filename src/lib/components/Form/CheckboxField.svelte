@@ -29,7 +29,7 @@
 				type="checkbox"
 				name={field}
 				id={field}
-				class="peer border-shade-600 bg-bg checked:border-primary checked:bg-primary focus-visible:ring-focus rounded-2xs size-4 cursor-pointer appearance-none border focus:outline-none focus-visible:ring-2"
+				class="peer border-shade-600 bg-bg checked:border-primary checked:bg-primary rounded-2xs size-4 cursor-pointer appearance-none border focus:border-violet-500 focus:ring-violet-500 focus:outline-none"
 				checked={$value === true}
 				onchange={(e) => value.set(e.currentTarget.checked as typeof $value)}
 			/>
