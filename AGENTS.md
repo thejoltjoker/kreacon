@@ -2,6 +2,7 @@
 
 - Run `npm run lint:fix` before committing
 - Before PR handoff: `npm run check:comments` and `npm run test:e2e:ci` when e2e changed
+- Docs for Bits UI https://www.bits-ui.com/docs/llms
 
 ## Coding standards
 

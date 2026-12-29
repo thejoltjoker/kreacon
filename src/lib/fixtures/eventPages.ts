@@ -22,6 +22,7 @@ const kreaconEventFixture: SelectEvent = {
 	submissionsCloseAt: new Date('2025-03-31T21:00:00Z'),
 	votingOpenAt: new Date('2025-04-01T09:00:00Z'),
 	votingCloseAt: new Date('2025-04-14T21:00:00Z'),
+	ticketRequired: true,
 	...timestamps
 };
 
@@ -70,6 +71,7 @@ type EventPageFixture = Pick<
 	| 'votingCloseAt'
 	| 'submissionsOpenAt'
 	| 'submissionsCloseAt'
+	| 'ticketRequired'
 > & {
 	rules: Pick<Rule, 'text'>[];
 	participants: number;
@@ -85,6 +87,7 @@ export const eventPageFixture: EventPageFixture = {
 	votingCloseAt: kreaconEventFixture.votingCloseAt,
 	submissionsOpenAt: kreaconEventFixture.submissionsOpenAt,
 	submissionsCloseAt: kreaconEventFixture.submissionsCloseAt,
+	ticketRequired: kreaconEventFixture.ticketRequired,
 	rules: eventRuleFixtures,
 	participants: 128,
 	tickets: []

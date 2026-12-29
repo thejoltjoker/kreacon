@@ -1,6 +1,6 @@
 {
 	"name": "kreacon",
-	"version": "1.1.7",
+	"version": "1.1.10",
 	"private": true,
 	"scripts": {
 		"postinstall": "node -e \"if (process.env.SKIP_PLAYWRIGHT_INSTALL !== '1') { require('child_process').execSync('npx playwright install --with-deps chromium', { stdio: 'inherit' }); }\"",
@@ -16,7 +16,7 @@
 		"db:dbml": "tsx src/lib/server/db/dbml.ts",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "cross-env DB_MIGRATING=true tsx src/lib/server/db/migrate.ts",
-		"db:migrate:prod": "dotenv-cli -e .env.production -o -- cross-env DB_MIGRATING=true tsx src/lib/server/db/migrate.ts",
+		"db:migrate:prod": "dotenv-cli -e .env.production -- cross-env DB_MIGRATING=true tsx src/lib/server/db/migrate.ts",
 		"db:push": "drizzle-kit push",
 		"db:reset": "npm run db:migrate && npm run db:seed",
 		"db:seed": "cross-env DB_SEEDING=true tsx src/lib/server/db/seed.ts",
@@ -140,11 +140,17 @@
 		"@tailwindcss/typography": {
 			"postcss-selector-parser": "6.1.6"
 		},
+		"@esbuild-kit/core-utils": {
+			"esbuild": "^0.25.12"
+		},
 		"cross-spawn": "^7.1.2",
 		"fast-uri": "^3.1.9",
 		"fast-xml-parser": "5.12.1",
 		"joi": "17.13.9",
 		"minimatch": "^11.0.8",
+		"svelte-i18n": {
+			"esbuild": "^0.25.12"
+		},
 		"yaml": "^2.9.1"
 	},
 	"allowScripts": {

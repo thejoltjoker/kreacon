@@ -107,11 +107,11 @@ test('Login and view events', async ({ page }) => {
 	await expect(eventsList.locator('li').first()).toContainText('Voting Close At');
 
 	// Sorting should work
-	await expect(eventsList.locator('li').first()).toContainText('Beacon 2026');
+	await expect(eventsList.locator('li').first()).toContainText('Open Canvas');
 	await expect(eventsList.locator('li').last()).toContainText('Mesozoic Masterpieces');
 	await page.goto('/admin/events?sortBy=oldest');
 	await expect(eventsList.locator('li').first()).toContainText('Mesozoic Masterpieces');
-	await expect(eventsList.locator('li').last()).toContainText('Beacon 2026');
+	await expect(eventsList.locator('li').last()).toContainText('Open Canvas');
 
 	// Search filter should work
 	await page.getByPlaceholder('Search').fill('debug');
@@ -354,6 +354,47 @@ test('Admin can Duplicate an Event from the row action menu', async ({ page }) =
 	await expect(page.locator('input[name="tagline"]')).toHaveValue('');
 	await expect(page.locator('input[name="description"]')).toHaveValue('');
 	await expect(page.locator('form .event-rule')).toHaveCount(0);
+});
+
+test('Admin can turn Ticket required off and Duplicate keeps it', async ({ page }) => {
+	test.setTimeout(60_000);
+	await page.setViewportSize({ width: 1280, height: 1200 });
+	await loginAsAdminAndGoToEvents(page);
+
+	const ticketRequired = page.getByLabel('Ticket required');
+
+	// Defaults to on for a new Event
+	await page.goto('/admin/events/create');
+	await expect(ticketRequired).toBeChecked();
+
+	// Duplicating a Ticket required Event keeps it on, then turn it off and save
+	const sourceRow = page
+		.locator('.entity-list li')
+		.filter({ has: page.getByText('Debug Derby', { exact: true }) });
+	await page.goto('/admin/events');
+	await sourceRow.getByRole('button').nth(1).click();
+	await page.getByRole('menuitem', { name: 'Duplicate' }).click();
+	await page.waitForURL(/\/admin\/events\/create\?from=\d+/);
+	await expect(ticketRequired).toBeChecked();
+
+	const openName = 'Open Debug Derby';
+	await page.locator('input[name="name"]').fill(openName);
+	await ticketRequired.uncheck();
+	await page.getByRole('button', { name: 'Create Event' }).click();
+	await page.waitForURL('/admin/events');
+
+	// Saved off: the edit form shows it off
+	const openRow = page.locator('.entity-list li').filter({ hasText: openName });
+	await openRow.getByRole('button').nth(1).click();
+	await page.getByRole('menuitem', { name: 'Edit' }).click();
+	await expect(ticketRequired).not.toBeChecked();
+
+	// Duplicate of the open Event stays off
+	await page.goto('/admin/events');
+	await openRow.getByRole('button').nth(1).click();
+	await page.getByRole('menuitem', { name: 'Duplicate' }).click();
+	await page.waitForURL(/\/admin\/events\/create\?from=\d+/);
+	await expect(ticketRequired).not.toBeChecked();
 });
 
 test('Admin can open Tickets filtered to an Event from the Events list', async ({ page }) => {
