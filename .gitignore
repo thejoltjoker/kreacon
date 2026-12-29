@@ -32,3 +32,4 @@ src/lib/server/db/seeds/data/users_prod.json
 .env.sentry-build-plugin
 
 storybook-static/
+debug-storybook.log

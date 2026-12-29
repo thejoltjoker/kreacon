@@ -22,7 +22,7 @@
 <main class="gap-4xl px-sm pt-xl md:px-xl flex w-full max-w-(--breakpoint-md) flex-col">
 	<GeneralSection />
 	<Divider />
-	<TicketsSection {tickets} form={data.ticketForm} />
+	<TicketsSection {tickets} noTicketEvents={data.noTicketEvents} form={data.ticketForm} />
 	<Divider />
 	<AccountsSection {accounts} />
 </main>

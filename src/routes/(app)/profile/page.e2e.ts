@@ -99,3 +99,11 @@ test('User sees a revoked error when re-adding a Ticket for a revoked Event', as
 		timeout: 15000
 	});
 });
+
+test('Profile Tickets section says no ticket is needed for Events with Ticket required off', async ({
+	page
+}) => {
+	await loginAs(page, 'wilma.flintstone@example.com');
+	await expect(page.getByText('No ticket needed for Open Canvas')).toBeVisible();
+	await expect(page.getByText('No ticket needed for Debug Derby')).toHaveCount(0);
+});
