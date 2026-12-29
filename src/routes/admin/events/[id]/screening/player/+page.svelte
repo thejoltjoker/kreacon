@@ -108,6 +108,7 @@
 							mediaUrl={data.files[item.entryId]?.mediaUrl ?? null}
 							recordingUrl={data.files[item.entryId]?.recordingUrl ?? null}
 							previewUrl={previewFor(item.entryId)}
+							hasPreview={item.previewId != null}
 							onended={() => dispatch('media-ended')}
 							onfailed={() => dispatch('media-failed')}
 						/>
