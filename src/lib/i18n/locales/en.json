@@ -208,6 +208,7 @@
 	"no_music_tracks_yet": "No music tracks yet",
 	"music_track_mp3_or_wav": "Music track (mp3 or wav)",
 	"upload_track": "Upload track",
+	"the_file_exceeds_the_maximum_file_size": "The file exceeds the maximum file size",
 	"choose_a_music_track_to_upload": "Choose a music track to upload",
 	"a_music_track_must_be_an_mp3_or_wav_file": "A music track must be an mp3 or wav file",
 	"the_music_track_is_empty": "The music track is empty",

@@ -1,14 +1,24 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import { PUBLIC_MAX_UPLOAD_SIZE } from '$app/env/public';
 	import Button from '#lib/components/Button.svelte';
+	import FileField from '#lib/components/Form/FileField.svelte';
+	import GenericForm from '#lib/components/Form/GenericForm.svelte';
 	import { t } from '#lib/i18n';
 	import { buildScreeningPlan } from '#lib/screening/buildScreeningPlan';
+	import { createMusicTrackSchema } from '#lib/schemas/screeningSchema';
+	import { checkMusicTrack } from '#lib/screening/musicTracks';
+	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import type { ActionData, PageData } from './$types';
 	import { ChevronDownIcon, ChevronUpIcon, TrashIcon } from '@lucide/svelte';
 	import CategoryOrderList from './_components/CategoryOrderList.svelte';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
+
+	const MAX_TRACK_SIZE = Number(PUBLIC_MAX_UPLOAD_SIZE) || 10 * 1024 * 1024;
+	const trackSchema = createMusicTrackSchema(MAX_TRACK_SIZE);
+	let trackFormKey = $state(0);
 
 	let order = $state<number[]>([]);
 	let seed = $state(0);
@@ -149,6 +159,9 @@
 			</label>
 		</section>
 
+		{#if form?.message}
+			<p class="text-destructive" role="alert" data-testid="save-error">{$t(form.message)}</p>
+		{/if}
 		<div class="gap-sm flex">
 			<Button type="submit">{$t('Save')}</Button>
 			<Button
@@ -204,24 +217,31 @@
 				<li class="text-shade-300">{$t('No music tracks yet')}</li>
 			{/each}
 		</ol>
-		<form
-			method="POST"
-			action="?/uploadTrack"
-			enctype="multipart/form-data"
-			use:enhance
-			class="gap-sm flex flex-col"
-		>
-			<label class="gap-xs flex flex-col">
-				{$t('Music track (mp3 or wav)')}
-				<input type="file" name="track" accept=".mp3,.wav,audio/mpeg,audio/wav" required />
-			</label>
-			{#if form?.message}
-				<p class="text-destructive" role="alert" data-testid="music-error">{$t(form.message)}</p>
-			{/if}
-			<div>
-				<Button type="submit" variant="muted">{$t('Upload track')}</Button>
-			</div>
-		</form>
+		{#key trackFormKey}
+			<GenericForm
+				action="?/uploadTrack"
+				enctype="multipart/form-data"
+				data={data.trackForm}
+				invalidateAll={true}
+				options={{
+					validators: zod4Client(trackSchema),
+					onUpdated: ({ form: result }) => {
+						if (result.valid) trackFormKey += 1;
+					}
+				}}
+			>
+				<FileField
+					field="track"
+					label={$t('Music track (mp3 or wav)')}
+					mediaType="audio"
+					behavior="standard"
+					validate={async (file) => checkMusicTrack(file, MAX_TRACK_SIZE)}
+				/>
+				<div>
+					<Button type="submit" variant="muted">{$t('Upload track')}</Button>
+				</div>
+			</GenericForm>
+		{/key}
 	</section>
 
 	<section class="gap-sm flex flex-col" data-testid="plan-preview">

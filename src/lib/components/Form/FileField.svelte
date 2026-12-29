@@ -158,6 +158,11 @@
 
 	async function validateFile(file: File): Promise<boolean> {
 		try {
+			if (file.size > maxFileSize) {
+				validationError = $t('The file exceeds the maximum file size');
+				return false;
+			}
+
 			const fileType = await fileTypeFromBlob(file);
 
 			if (!fileType) {
