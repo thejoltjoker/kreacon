@@ -42,5 +42,13 @@
 		"emailVerifiedAt": "2024-04-01T00:00:00.000Z",
 		"picture": "/images/monster_002.png",
 		"role": "user"
+	},
+	{
+		"id": "5c0f8d2e-7a41-4b6e-9d3a-1e2f3a4b5c6d",
+		"email": "betty.rubble@example.com",
+		"username": "betty_rubble",
+		"password": "password",
+		"emailVerifiedAt": "2024-04-02T00:00:00.000Z",
+		"role": "user"
 	}
 ]

@@ -1,5 +1,5 @@
 import { db } from '#lib/server/db';
-import { entries } from '#lib/server/db/schema';
+import { entries, tickets } from '#lib/server/db/schema';
 import reactions, { insertReactionSchema } from '#lib/server/db/schema/reaction';
 import { fail, redirect } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
@@ -11,7 +11,12 @@ import { isAuthenticated, isEmailVerified } from '../../utils';
 import { createBackendLogger } from '#lib/server/logger';
 import { isBetweenDates } from '#lib/helpers/isBetweenDates';
 import { loadVisibleEntryDetail } from '#lib/server/entries/loadEntryDetail';
+import { canVote } from '#lib/server/tickets/canVote';
+import { superValidate } from 'sveltekit-superforms';
+import { zod4 } from 'sveltekit-superforms/adapters';
+import { z } from 'zod/v4';
 import { presentEntryDetailPage } from '#lib/server/entries/presentEntryDetail';
+const ticketSchema = z.object({ id: z.string().min(1).max(255) });
 const logger = createBackendLogger('/entries/[id]');
 export const load = (async ({ params, locals }) => {
 	const { id } = params;
@@ -27,7 +32,10 @@ export const load = (async ({ params, locals }) => {
 		logger.warn(`Entry with ID: ${id} not found or not visible`);
 	}
 
-	return presentEntryDetailPage(result, locals.user, resultsViewer(locals));
+	return {
+		...presentEntryDetailPage(result, locals.user, resultsViewer(locals)),
+		ticketForm: await superValidate(zod4(ticketSchema))
+	};
 }) satisfies PageServerLoad;
 
 async function isVotingClosed(entryId: string) {
@@ -39,6 +47,20 @@ async function isVotingClosed(entryId: string) {
 		entry != null &&
 		!isBetweenDates(new Date(), entry.event.votingOpenAt, entry.event.votingCloseAt)
 	);
+}
+
+async function voteDecision(entryId: string, userId: string) {
+	const entry = await db.query.entries.findFirst({
+		where: eq(entries.id, entryId),
+		columns: { eventId: true },
+		with: { event: { columns: { ticketRequired: true } } }
+	});
+	if (!entry) return null;
+	const ticket = await db.query.tickets.findFirst({
+		where: and(eq(tickets.userId, userId), eq(tickets.eventId, entry.eventId)),
+		columns: { status: true }
+	});
+	return canVote({ ticketRequired: entry.event.ticketRequired, ticket });
 }
 
 export const actions = {
@@ -61,6 +83,14 @@ export const actions = {
 			if (await isVotingClosed(entryId)) {
 				logger.warn(`Voting closed for entry ID: ${entryId}`);
 				return fail(StatusCodes.BAD_REQUEST, { error: 'Voting closed' });
+			}
+
+			const decision = await voteDecision(entryId, userId);
+			if (decision !== 'allowed') {
+				logger.warn(`User ${userId} may not vote on entry ID: ${entryId}: ${decision}`);
+				return fail(StatusCodes.FORBIDDEN, {
+					error: decision === 'reject_revoked' ? 'Your Ticket was revoked' : 'Voting needs a Ticket'
+				});
 			}
 
 			const data = insertVoteSchema.parse({

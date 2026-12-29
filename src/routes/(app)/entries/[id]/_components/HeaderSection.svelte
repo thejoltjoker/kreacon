@@ -13,13 +13,17 @@
 		isVoted = $bindable(),
 		user,
 		isOpenForVoting = $bindable(),
-		ticketRevoked = false
+		ticketRevoked = false,
+		voteTicket = 'allowed',
+		onAddTicket
 	}: {
 		entry: NonNullable<PageData['entry']>;
 		isVoted: boolean;
 		user: NonNullable<PageData['user']>;
 		isOpenForVoting: boolean;
 		ticketRevoked?: boolean;
+		voteTicket?: 'allowed' | 'missing' | 'revoked';
+		onAddTicket?: () => void;
 	} = $props();
 	let isOwner = $derived(user?.username === entry?.user?.username);
 </script>
@@ -83,7 +87,15 @@
 			{#if user?.username === entry.user?.username}
 				<DeleteButton {user} {entry} />
 			{:else}
-				<VoteButton isSignedIn={user != null} id={entry.id} bind:isVoted {isOpenForVoting} />
+				<VoteButton
+					isSignedIn={user != null}
+					id={entry.id}
+					bind:isVoted
+					{isOpenForVoting}
+					{voteTicket}
+					eventName={entry.event.name}
+					{onAddTicket}
+				/>
 			{/if}
 		</div>
 	</div>
