@@ -180,6 +180,17 @@
 
 	function onkeydown(event: KeyboardEvent) {
 		if (preparing) return;
+		if (
+			event.code === 'KeyR' &&
+			item.kind === 'pre-show' &&
+			!event.ctrlKey &&
+			!event.metaKey &&
+			!event.altKey
+		) {
+			rehearsal = !rehearsal;
+			event.preventDefault();
+			return;
+		}
 		const command = keyToCommand(event);
 		if (!command) return;
 		player = reduceOperator(show.plan, player, command, clock.elapsedMs());

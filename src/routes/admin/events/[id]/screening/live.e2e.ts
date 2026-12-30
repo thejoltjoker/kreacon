@@ -62,7 +62,8 @@ test('The player reports only once Rehearsal is switched off', async ({ page }) 
 	await page.waitForTimeout(500);
 	expect(await (await page.request.get(stateUrl)).json()).toEqual({ kind: 'off' });
 
-	await page.getByTestId('rehearsal-switch').click();
+	await page.keyboard.press('KeyR');
+	await expect(page.getByTestId('rehearsal-switch')).toHaveAttribute('aria-checked', 'false');
 	await expect
 		.poll(async () => (await page.request.get(stateUrl)).json())
 		.toEqual({ kind: 'pre-show' });
