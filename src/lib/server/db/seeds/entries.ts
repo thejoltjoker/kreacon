@@ -7,11 +7,6 @@
 // StrongCuriousKakapo
 // StrongCuriousBee
 // StrongCuriousFlamingo
-// StrongCuriousCoelacanth
-// StrongCuriousSiberian
-// StrongCuriousMoth
-// StrongCuriousZebu
-// StrongCuriousDodo
 // StrongCuriousCoral
 // StrongCuriousStingray
 // StrongCuriousBichir
