@@ -7,14 +7,14 @@
 - Docker
 - Node.js (v24)
 - npm
-- nvm (optional, for switching Node versions)
+- [mise](https://mise.jdx.dev) (installs the Node version pinned in `mise.toml`)
 
 ### Development Setup
 
-1. Make sure you are using Node 24:
+1. Install and use the pinned Node version:
 
    ```bash
-   nvm use 24 # optional, if you have nvm installed
+   mise install
    node --version
    ```
 
