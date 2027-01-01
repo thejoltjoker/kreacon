@@ -58,14 +58,32 @@ describe('assertSafeDatabaseTarget', () => {
 	});
 
 	it('never prints the password', () => {
-		try {
+		expect(() =>
 			assertSafeDatabaseTarget({
 				databaseUrl: 'postgresql://user:secret@db.example.com:5432/test',
 				nodeEnv: 'test',
 				destructive: true
-			});
-		} catch (error) {
-			expect(String(error)).not.toContain('secret');
-		}
+			})
+		).toThrow(expect.not.stringContaining('secret'));
+	});
+
+	it('treats an IPv6 loopback host as local', () => {
+		expect(() =>
+			assertSafeDatabaseTarget({
+				databaseUrl: 'postgresql://u:p@[::1]:5432/test',
+				nodeEnv: 'test',
+				destructive: true
+			})
+		).not.toThrow();
+	});
+
+	it('reads a URL-encoded database name', () => {
+		expect(() =>
+			assertSafeDatabaseTarget({
+				databaseUrl: 'postgresql://u:p@localhost:5432/kreacon%5Ftest',
+				nodeEnv: 'test',
+				destructive: true
+			})
+		).not.toThrow();
 	});
 });
