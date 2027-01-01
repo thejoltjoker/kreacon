@@ -4,12 +4,20 @@ import { Table, getTableName, sql } from 'drizzle-orm';
 import { db } from './index';
 import * as schema from './schema';
 import * as seeds from './seeds';
+import { assertSafeDatabaseTarget } from './dbGuard';
 
 const logger = createBackendLogger('seed');
 
 if (!env.DB_SEEDING) {
 	throw new Error('You must set DB_SEEDING to "true" when running seeds');
 }
+
+assertSafeDatabaseTarget({
+	databaseUrl: env.DATABASE_URL,
+	nodeEnv: process.env.NODE_ENV,
+	destructive: true,
+	allowRemote: process.env.ALLOW_REMOTE_DB_RESET === 'true'
+});
 
 async function resetTable(db: db, table: Table) {
 	return db.execute(sql.raw(`TRUNCATE TABLE "${getTableName(table)}" RESTART IDENTITY CASCADE`));

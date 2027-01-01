@@ -343,6 +343,8 @@ AZURE_POSTGRESQL_SERVER_NAME=<server-name-without-domain>
 AZURE_POSTGRESQL_RESOURCE_GROUP=<resource-group>
 ```
 
+Seeding truncates tables, so `npm run db:seed` refuses a remote `DATABASE_URL` unless `ALLOW_REMOTE_DB_RESET=true`. With `NODE_ENV=test`, `db:migrate` and `db:seed` refuse any database not named `test` or ending in `_test`.
+
 ### .env.production
 
 Used when deploying to production. Update the following variables to use your hosted database and production settings:
