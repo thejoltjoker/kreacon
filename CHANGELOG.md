@@ -233,6 +233,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [#267](https://github.com/thejoltjoker/kreacon/pull/267)
 - Tooltips show above Entry cards
   [#267](https://github.com/thejoltjoker/kreacon/pull/267)
+- Video Media can be up to 512 MB instead of 10 MB, matching the event rules
+  [#339](https://github.com/thejoltjoker/kreacon/pull/339)
 
 ### Security
 

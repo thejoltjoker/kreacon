@@ -6,6 +6,8 @@
 	import { type PageData } from '../$types';
 	import type { MediaType } from '#lib/types/mediaTypes';
 	import FileField from '#lib/components/Form/FileField.svelte';
+	import { PUBLIC_MAX_UPLOAD_SIZE } from '$app/env/public';
+	import { maxMediaSize } from '#lib/entries/mediaSize';
 	let superform = getContext<SuperForm<CreateEntrySchema>>('superform');
 	let { form } = superform;
 	let data = page.data as PageData;
@@ -18,12 +20,16 @@
 	let mediaType: MediaType = $derived(
 		categories.find((c) => String(c.id) === String($form.categoryId))?.mediaType ?? 'image'
 	);
+	let maxFileSize = $derived(
+		maxMediaSize(mediaType, Number(PUBLIC_MAX_UPLOAD_SIZE) || 10 * 1024 * 1024)
+	);
 </script>
 
 <!-- TODO Disable if no category picked -->
 <div class="w-full">
 	<FileField
 		{mediaType}
+		{maxFileSize}
 		field="mediaId"
 		label="Media"
 		labelProps={{ class: 'text-2xl font-bold' }}
