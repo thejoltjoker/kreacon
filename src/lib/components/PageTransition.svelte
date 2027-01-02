@@ -19,7 +19,8 @@
 		}
 	}
 
-	onNavigate(() => {
+	onNavigate((navigation) => {
+		if (navigation.from?.url.pathname === navigation.to?.url.pathname) return;
 		removeFields(root);
 	});
 </script>
