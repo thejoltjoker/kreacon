@@ -123,3 +123,13 @@ _Avoid_: grand prize, overall winner
 **Reaction**:
 An emoji a **User** places on an **Entry**. A **User** can place as many as they like, the same emoji or another; only their latest stays on the **Entry**.
 _Avoid_: love, like
+
+### Status
+
+**Notice**:
+A message an **Admin** writes to tell **Users** the platform is having trouble. It has a level and a **Scope**, shows to everyone who reaches a page within its **Scope** while it is set, and does not stop anyone from submitting. Not tied to an **Event**. Only one **Notice** is set per **Scope** at a time; the earlier ones are kept as history.
+_Avoid_: banner, alert, announcement, status message
+
+**Scope**:
+Where a **Notice** shows. The only **Scope** today is the submit page, where it appears above the steps. An app-wide **Scope** may follow.
+_Avoid_: target, audience, placement

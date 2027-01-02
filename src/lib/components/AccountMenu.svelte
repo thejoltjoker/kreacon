@@ -3,6 +3,7 @@
 	import {
 		LayoutGridIcon,
 		LogOutIcon,
+		MegaphoneIcon,
 		ShieldIcon,
 		TicketIcon,
 		UserCircleIcon
@@ -44,6 +45,9 @@
 	{#if user.role === 'admin' || user.role === 'superadmin'}
 		<DropdownMenuItem href="/admin" icon={ShieldIcon} class="min-w-48">
 			<span>{$t('Admin')}</span>
+		</DropdownMenuItem>
+		<DropdownMenuItem href="/admin/notice" icon={MegaphoneIcon} class="min-w-48">
+			<span>{$t('Notices')}</span>
 		</DropdownMenuItem>
 		<DropdownMenuSeparator />
 	{/if}

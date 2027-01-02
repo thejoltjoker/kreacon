@@ -16,6 +16,7 @@ import { decideSubmissionTicket } from '#lib/server/tickets/submissionTicket';
 import { isSubmissionOpen, submissionWindowOpen } from '#lib/server/events/submissionWindow';
 import { isAuthenticated, isEmailVerified } from '../../utils';
 import { assertValidRecording } from '#lib/server/entries/validateRecording';
+import { getActiveNotice } from '#lib/server/notices';
 
 const logger = createBackendLogger('entries/create');
 
@@ -47,13 +48,14 @@ export const load = (async ({ locals }) => {
 	const now = new Date();
 
 	const userId = locals.user.id;
-	const [openEvents, userTickets, userEntries] = await Promise.all([
+	const [openEvents, userTickets, userEntries, activeNotice] = await Promise.all([
 		db.query.events.findMany({
 			where: submissionWindowOpen(now),
 			with: { eventCategories: { with: { category: true, rules: true } }, rules: true }
 		}),
 		db.query.tickets.findMany({ where: eq(tickets.userId, userId) }),
-		db.query.entries.findMany({ where: eq(entries.userId, userId) })
+		db.query.entries.findMany({ where: eq(entries.userId, userId) }),
+		getActiveNotice('submit')
 	]);
 
 	const submittableEvents = openEvents.filter((event) => {
@@ -85,9 +87,12 @@ export const load = (async ({ locals }) => {
 	});
 
 	const title = { text: 'Submit entry' };
+	const notice =
+		activeNotice == null ? null : { level: activeNotice.level, message: activeNotice.message };
 	return {
 		form,
 		events,
+		notice,
 		title
 	};
 }) satisfies PageServerLoad;

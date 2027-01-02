@@ -292,5 +292,20 @@
 	"export_failed": "Export failed",
 	"available_when_prepare_is_ready": "Available when Prepare is Ready",
 	"video_h_264_mp4_or_mov_recommended": "Video: H.264 mp4 or mov recommended.",
-	"voting_needs_a_ticket_for_event_name": "Voting needs a Ticket for {eventName}"
+	"voting_needs_a_ticket_for_event_name": "Voting needs a Ticket for {eventName}",
+	"notice_clear": "Clear Notice",
+	"notice_description": "A Notice tells people the platform is having trouble. It shows above the steps on the submit page until you clear it.",
+	"notice_info": "Info",
+	"notice_level": "Level",
+	"notice_message": "Message",
+	"notice_outage": "Outage",
+	"notice_publish": "Publish Notice",
+	"notice_warning": "Warning",
+	"notice_status_showing": "Showing",
+	"notice_status_ended": "Ended",
+	"notice_preview": "Preview",
+	"notice_preview_placeholder": "Your message will appear here.",
+	"notice_active": "Active",
+	"notice_duplicate": "Duplicate",
+	"notices": "Notices"
 }
