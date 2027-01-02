@@ -203,7 +203,7 @@
 				"text": "Beacon may use the submission in marketing etc."
 			},
 			{
-				"text": "Maximum file size is 1GB. We recommend using https://handbrake.fr/ to compress your submission."
+				"text": "Maximum file size is 512MB. We recommend using https://handbrake.fr/ to compress your submission. (h.264)"
 			},
 			{
 				"text": "Not all submissions make it to the stage. There will be a preselection process."
