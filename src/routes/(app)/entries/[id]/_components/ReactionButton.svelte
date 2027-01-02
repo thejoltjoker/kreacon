@@ -6,7 +6,7 @@
 	import { Popover } from 'bits-ui';
 	import { SmilePlusIcon } from '@lucide/svelte';
 	import { t } from '#lib/i18n';
-	import type { Emoji } from '#lib/emojis.svelte';
+	import type { Emoji } from '#lib/emojis.svelte.js';
 
 	const user = $derived(page.data.user);
 

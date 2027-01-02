@@ -1,6 +1,6 @@
 {
 	"name": "kreacon",
-	"version": "1.1.15",
+	"version": "1.1.16",
 	"private": true,
 	"scripts": {
 		"postinstall": "node -e \"if (process.env.SKIP_PLAYWRIGHT_INSTALL !== '1') { require('child_process').execSync('npx playwright install --with-deps chromium', { stdio: 'inherit' }); }\"",
@@ -35,6 +35,7 @@
 		"swa:start": "swa start",
 		"test:e2e": "cross-env NODE_ENV=test npm run db:reset && playwright test",
 		"test:e2e:ci": "cross-env NODE_ENV=test E2E_CI_WORKERS=1 npm run db:reset && playwright test",
+		"test:e2e:local": "node scripts/e2e-local.mjs",
 		"test:e2e:ui": "cross-env NODE_ENV=test npm run db:reset && playwright test --ui",
 		"test:unit": "cross-env NODE_ENV=test vitest",
 		"test": "cross-env NODE_ENV=test npm run db:reset && npm run test:unit -- --run && npm run test:e2e",
@@ -95,6 +96,7 @@
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@tailwindcss/vite": "^4.3.5",
 		"@types/eslint": "^9.6.1",
+		"@types/estree": "^1.0.11",
 		"@types/jsonwebtoken": "^9.0.10",
 		"@types/lodash": "^4.17.28",
 		"@types/node": "^26.6.12",
@@ -108,6 +110,7 @@
 		"drizzle-kit": "^0.31.11",
 		"eslint": "^10.17.0",
 		"eslint-config-prettier": "^10.2.0",
+		"eslint-plugin-playwright": "^2.12.3",
 		"eslint-plugin-svelte": "^3.24.1",
 		"eslint-plugin-unused-imports": "^4.4.1",
 		"fallow": "^3.58.0",

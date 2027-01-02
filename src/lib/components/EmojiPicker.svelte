@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Command, Dialog, type DialogTriggerPropsWithoutHTML } from 'bits-ui';
-	import { groupedEmojis } from '#lib/emojis.svelte';
+	import { groupedEmojis } from '#lib/emojis.svelte.js';
 	import { ArrowBigDownIcon, ArrowBigUpIcon, InfoIcon } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 	import Divider from './Divider.svelte';

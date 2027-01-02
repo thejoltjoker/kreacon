@@ -14,7 +14,7 @@
 	import { PrepareController } from './prepareController.svelte';
 	import { createItemClock } from '#lib/screening/itemClock';
 	import { createLiveClient } from '#lib/live/liveClient';
-	import { createMotionDriver } from '#lib/screening/motionDriver.svelte';
+	import { createMotionDriver } from '#lib/screening/motionDriver.svelte.js';
 	import { createMusicController } from '#lib/screening/musicController';
 	import { onAirFromItem } from '#lib/screening/onAir';
 	import { createBrowserOnAirReporter } from '#lib/screening/onAirReporter';

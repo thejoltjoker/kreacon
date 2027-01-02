@@ -26,7 +26,9 @@ Custom CSS variables in `src/app.css` (e.g. `--mw-dialog`) are the source of tru
 
 Emails in `READ_ONLY_PARALLEL_LOGIN_EMAILS` (`src/routes/_e2e/login.ts`) are **read-only login fixtures** under parallel workers. Specs that ban, revoke permanently, toggle admin, or otherwise mutate account state must use a disposable seed user (e.g. `barney_rubble`) or clean up before the test ends.
 
-Before PR handoff, run `npm run test:e2e:ci` (same worker count as CI). A green `--workers=1` run does not prove isolation.
+Seeded Events are shared the same way. A spec that changes an Event (its Screening, music, Categories, or creates and deletes Events) uses an Event no other spec asserts on. Assertions over a whole list (sort order, first/last row, counts) look only at the seeded rows they expect, so rows another spec creates mid-run don't break them.
+
+Before PR handoff, run `npm run test:e2e:local` (throwaway Postgres and Azurite, same worker count as CI). A green `--workers=1` run does not prove isolation.
 
 ## Shared components
 

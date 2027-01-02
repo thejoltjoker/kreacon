@@ -13,6 +13,7 @@ export default defineConfig({
 		baseURL: 'http://localhost:4173'
 	},
 	testMatch: '**/**/*.e2e.ts',
+	testIgnore: ['.claude/**'],
 	timeout: 30000,
 	workers: process.env.CI || process.env.E2E_CI_WORKERS ? 2 : undefined
 });

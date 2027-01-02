@@ -228,7 +228,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Profile Tickets no longer lists Events with Ticket required off
   [#327](https://github.com/thejoltjoker/kreacon/pull/327)
 - Uploading a Screening music track no longer fails with a server error, and e2e uploads run against Azurite
-  [#337](https://github.com/thejoltjoker/kreacon/pull/337)
+  [#336](https://github.com/thejoltjoker/kreacon/pull/336)
 - Votes can no longer be removed after voting has closed
   [#267](https://github.com/thejoltjoker/kreacon/pull/267)
 - Tooltips show above Entry cards
