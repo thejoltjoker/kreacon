@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { loginAs } from '../../../../_e2e/login';
 
 const EVENT_NAME = 'Mesozoic Masterpieces';
+const MUSIC_EVENT_NAME = 'Open Canvas';
 
 async function openScreeningFromEvents(page: Page, eventName: string) {
 	await page.goto('/admin/events');
@@ -96,7 +97,7 @@ async function saveScreening(page: Page) {
 }
 
 function trackNames(page: Page) {
-	return page.getByTestId('music-track').locator('span.font-bold').allInnerTexts();
+	return page.getByTestId('music-track').locator('span.font-bold');
 }
 
 async function removeAllTracks(page: Page) {
@@ -112,7 +113,7 @@ async function removeAllTracks(page: Page) {
 }
 
 function categoryNames(page: Page) {
-	return page.getByTestId('category-order-item').locator('span.font-bold').allInnerTexts();
+	return page.getByTestId('category-order-item').locator('span.font-bold');
 }
 
 const DUPLICATE_NAME = 'Screening Duplicate Event';
@@ -126,11 +127,11 @@ test('Admin reorders Categories, re-rolls, locks and saves a Screening', async (
 	await openScreeningFromEvents(page, EVENT_NAME);
 	await expect(page.getByRole('heading', { level: 1, name: EVENT_NAME })).toBeVisible();
 
-	const before = await categoryNames(page);
-	expect(before.length).toBeGreaterThan(1);
+	await expect(categoryNames(page).nth(1)).toBeVisible();
+	const before = await categoryNames(page).allInnerTexts();
 	await page.getByRole('button', { name: `Move down: ${before[0]}` }).click();
-	const reordered = await categoryNames(page);
-	expect(reordered[1]).toBe(before[0]);
+	await expect(categoryNames(page).nth(1)).toHaveText(before[0]);
+	const reordered = await categoryNames(page).allInnerTexts();
 
 	const seedBefore = await page.getByTestId('seed').innerText();
 	await page.getByRole('button', { name: 'Re-roll' }).click();
@@ -144,7 +145,7 @@ test('Admin reorders Categories, re-rolls, locks and saves a Screening', async (
 	await expect(page.getByTestId('last-changed')).toContainText('Last changed');
 
 	await page.reload();
-	expect(await categoryNames(page)).toEqual(reordered);
+	await expect(categoryNames(page)).toHaveText(reordered);
 	await expect(page.getByTestId('seed')).toHaveText(seedAfter);
 	await expect(page.getByTestId('lock-status')).toHaveText('Locked');
 	await expect(page.getByLabel('Still seconds')).toHaveValue('20');
@@ -160,13 +161,13 @@ test('Admin reorders Categories, re-rolls, locks and saves a Screening', async (
 test('Admin uploads a Screening music track', async ({ page }) => {
 	test.setTimeout(60_000);
 	await loginAs(page, 'john.doe@example.com');
-	await openScreeningFromEvents(page, EVENT_NAME);
-	await clearTracks(EVENT_NAME);
+	await openScreeningFromEvents(page, MUSIC_EVENT_NAME);
+	await clearTracks(MUSIC_EVENT_NAME);
 	await page.reload();
 
 	await uploadTrack(page, silentWav('first.wav'));
 	await expect(page.getByTestId('music-track')).toHaveCount(1);
-	expect(await trackNames(page)).toEqual(['first.wav']);
+	await expect(trackNames(page)).toHaveText(['first.wav']);
 
 	await removeAllTracks(page);
 	await expect(page.getByText('No music tracks yet')).toBeVisible();
@@ -174,34 +175,34 @@ test('Admin uploads a Screening music track', async ({ page }) => {
 
 test('Admin reorders and removes Screening music', async ({ page }) => {
 	test.setTimeout(60_000);
-	await clearTracks(EVENT_NAME);
-	await seedTracks(EVENT_NAME, ['first.wav', 'second.wav']);
+	await clearTracks(MUSIC_EVENT_NAME);
+	await seedTracks(MUSIC_EVENT_NAME, ['first.wav', 'second.wav']);
 	try {
 		await loginAs(page, 'john.doe@example.com');
-		await openScreeningFromEvents(page, EVENT_NAME);
-		expect(await trackNames(page)).toEqual(['first.wav', 'second.wav']);
+		await openScreeningFromEvents(page, MUSIC_EVENT_NAME);
+		await expect(trackNames(page)).toHaveText(['first.wav', 'second.wav']);
 
 		await page.getByRole('button', { name: 'Move up: second.wav' }).click();
 		await expect(page.getByTestId('music-track').first()).toContainText('second.wav');
 		await page.reload();
-		expect(await trackNames(page)).toEqual(['second.wav', 'first.wav']);
+		await expect(trackNames(page)).toHaveText(['second.wav', 'first.wav']);
 
 		await page.getByRole('button', { name: 'Remove: second.wav' }).click();
 		await expect(page.getByTestId('music-track')).toHaveCount(1);
 		await page.reload();
-		expect(await trackNames(page)).toEqual(['first.wav']);
+		await expect(trackNames(page)).toHaveText(['first.wav']);
 
 		await removeAllTracks(page);
 		await expect(page.getByText('No music tracks yet')).toBeVisible();
 	} finally {
-		await clearTracks(EVENT_NAME);
+		await clearTracks(MUSIC_EVENT_NAME);
 	}
 });
 
 test('Screening music rejects wrong formats and oversize files', async ({ page }) => {
 	test.setTimeout(60_000);
 	await loginAs(page, 'john.doe@example.com');
-	await openScreeningFromEvents(page, EVENT_NAME);
+	await openScreeningFromEvents(page, MUSIC_EVENT_NAME);
 	const music = page.getByTestId('music');
 
 	await uploadTrack(page, silentWav('track.ogg', 'audio/ogg'));

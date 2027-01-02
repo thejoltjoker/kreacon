@@ -34,15 +34,16 @@ export const getUploadsContainer = async () => {
 	});
 };
 
+const blobEndpoint = () =>
+	env.AZURE_STORAGE_BLOB_ENDPOINT ??
+	`https://${env.AZURE_STORAGE_ACCOUNT_NAME}.blob.core.windows.net`;
+
 export const getBlobServiceClient = () => {
 	const sharedKeyCredential = new StorageSharedKeyCredential(
 		env.AZURE_STORAGE_ACCOUNT_NAME,
 		env.AZURE_STORAGE_ACCOUNT_KEY
 	);
-	return new BlobServiceClient(
-		`https://${env.AZURE_STORAGE_ACCOUNT_NAME}.blob.core.windows.net`,
-		sharedKeyCredential
-	);
+	return new BlobServiceClient(blobEndpoint(), sharedKeyCredential);
 };
 
 export const generateBlobSasUrl = async (
@@ -199,7 +200,11 @@ export const compressImageBlob = async (
 export const deleteBlobFromUrl = async (blobUrl: string): Promise<void> => {
 	try {
 		const url = new URL(blobUrl);
-		const pathParts = url.pathname.split('/').filter((part) => part.length > 0);
+		const endpointPathParts = new URL(blobEndpoint()).pathname.split('/').filter(Boolean);
+		const pathParts = url.pathname
+			.split('/')
+			.filter((part) => part.length > 0)
+			.slice(endpointPathParts.length);
 
 		if (pathParts.length < 2) {
 			logger.warn(`Invalid blob URL format: ${blobUrl}`);
