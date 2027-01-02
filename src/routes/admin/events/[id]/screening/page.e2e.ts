@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { loginAs } from '../../../../_e2e/login';
 
 const EVENT_NAME = 'Mesozoic Masterpieces';
+const MUSIC_EVENT_NAME = 'Open Canvas';
 
 async function openScreeningFromEvents(page: Page, eventName: string) {
 	await page.goto('/admin/events');
@@ -160,8 +161,8 @@ test('Admin reorders Categories, re-rolls, locks and saves a Screening', async (
 test('Admin uploads a Screening music track', async ({ page }) => {
 	test.setTimeout(60_000);
 	await loginAs(page, 'john.doe@example.com');
-	await openScreeningFromEvents(page, EVENT_NAME);
-	await clearTracks(EVENT_NAME);
+	await openScreeningFromEvents(page, MUSIC_EVENT_NAME);
+	await clearTracks(MUSIC_EVENT_NAME);
 	await page.reload();
 
 	await uploadTrack(page, silentWav('first.wav'));
@@ -174,11 +175,11 @@ test('Admin uploads a Screening music track', async ({ page }) => {
 
 test('Admin reorders and removes Screening music', async ({ page }) => {
 	test.setTimeout(60_000);
-	await clearTracks(EVENT_NAME);
-	await seedTracks(EVENT_NAME, ['first.wav', 'second.wav']);
+	await clearTracks(MUSIC_EVENT_NAME);
+	await seedTracks(MUSIC_EVENT_NAME, ['first.wav', 'second.wav']);
 	try {
 		await loginAs(page, 'john.doe@example.com');
-		await openScreeningFromEvents(page, EVENT_NAME);
+		await openScreeningFromEvents(page, MUSIC_EVENT_NAME);
 		expect(await trackNames(page)).toEqual(['first.wav', 'second.wav']);
 
 		await page.getByRole('button', { name: 'Move up: second.wav' }).click();
@@ -194,14 +195,14 @@ test('Admin reorders and removes Screening music', async ({ page }) => {
 		await removeAllTracks(page);
 		await expect(page.getByText('No music tracks yet')).toBeVisible();
 	} finally {
-		await clearTracks(EVENT_NAME);
+		await clearTracks(MUSIC_EVENT_NAME);
 	}
 });
 
 test('Screening music rejects wrong formats and oversize files', async ({ page }) => {
 	test.setTimeout(60_000);
 	await loginAs(page, 'john.doe@example.com');
-	await openScreeningFromEvents(page, EVENT_NAME);
+	await openScreeningFromEvents(page, MUSIC_EVENT_NAME);
 	const music = page.getByTestId('music');
 
 	await uploadTrack(page, silentWav('track.ogg', 'audio/ogg'));
