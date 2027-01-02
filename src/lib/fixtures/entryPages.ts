@@ -58,6 +58,7 @@ const sunsetEntryFixture: Entry = {
 	thumbnailId: null,
 	previewId: entryPreviewFixture.id,
 	proofId: null,
+	recordingId: null,
 	...timestamps
 };
 
@@ -114,8 +115,10 @@ type EntryDetailFixture = Pick<
 		votingOpenAt: Date;
 		votingCloseAt: Date;
 		resultsPublishedAt: Date | null;
+		ticketRequired: boolean;
 	};
 	preview: Pick<SelectFile, 'url'>;
+	recording: Pick<SelectFile, 'url'> | null;
 	user: DetailUser;
 	reactions: (Pick<SelectReaction, 'userId' | 'value' | 'createdAt'> & { user: DetailUser })[];
 	votes: Vote[];
@@ -138,9 +141,11 @@ export const entryDetailFixture: EntryDetailFixture = {
 		name: 'Kreacon 2025',
 		votingOpenAt: new Date(Date.now() - DAY),
 		votingCloseAt: new Date(Date.now() + 7 * DAY),
-		resultsPublishedAt: null
+		resultsPublishedAt: null,
+		ticketRequired: true
 	},
 	preview: { url: entryPreviewFixture.url },
+	recording: null,
 	user: entryAuthorFixture,
 	reactions: entryReactionFixtures,
 	votes: []

@@ -3,6 +3,7 @@ import type { UserRole } from '../../../types/userRoles';
 import { db } from '../../db';
 import * as schema from '../../db/schema';
 import users from './data/users.json';
+import { staticFileSize } from './staticFileSize';
 
 export const seed = async (db: db) => {
 	await Promise.all(
@@ -17,7 +18,7 @@ export const seed = async (db: db) => {
 						url: user.picture,
 						type: 'image/webp',
 						name: avatarId + user.picture,
-						size: 0
+						size: staticFileSize(user.picture)
 					})
 					.returning();
 			}

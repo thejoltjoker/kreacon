@@ -1,17 +1,24 @@
 import { db } from '#lib/server/db';
 import { entries } from '#lib/server/db/schema';
-import reactions, { insertReactionSchema } from '#lib/server/db/schema/reaction';
+import { insertReactionSchema } from '#lib/server/db/schema/reaction';
 import { fail, redirect } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
 import type { PageServerLoad } from './$types';
 import votes, { insertVoteSchema } from '#lib/server/db/schema/vote';
 import { StatusCodes } from 'http-status-codes';
 import { resultsViewer } from '../../../admin/utils';
+import { reactToEntry } from '#lib/server/entries/reactToEntry';
 import { isAuthenticated, isEmailVerified } from '../../utils';
 import { createBackendLogger } from '#lib/server/logger';
-import { isBetweenDates } from '#lib/helpers/isBetweenDates';
 import { loadVisibleEntryDetail } from '#lib/server/entries/loadEntryDetail';
+import { loadVoteDecisionForEntry } from '#lib/server/tickets/loadVoteDecision';
+import { voteRejectionMessage } from '#lib/server/tickets/canVote';
+import { isVotingClosed } from '#lib/server/votes/isVotingClosed';
+import { superValidate } from 'sveltekit-superforms';
+import { zod4 } from 'sveltekit-superforms/adapters';
+import { z } from 'zod/v4';
 import { presentEntryDetailPage } from '#lib/server/entries/presentEntryDetail';
+const ticketSchema = z.object({ id: z.string().min(1).max(255) });
 const logger = createBackendLogger('/entries/[id]');
 export const load = (async ({ params, locals }) => {
 	const { id } = params;
@@ -27,19 +34,11 @@ export const load = (async ({ params, locals }) => {
 		logger.warn(`Entry with ID: ${id} not found or not visible`);
 	}
 
-	return presentEntryDetailPage(result, locals.user, resultsViewer(locals));
+	return {
+		...presentEntryDetailPage(result, locals.user, resultsViewer(locals)),
+		ticketForm: await superValidate(zod4(ticketSchema))
+	};
 }) satisfies PageServerLoad;
-
-async function isVotingClosed(entryId: string) {
-	const entry = await db.query.entries.findFirst({
-		where: eq(entries.id, entryId),
-		with: { event: { columns: { votingOpenAt: true, votingCloseAt: true } } }
-	});
-	return (
-		entry != null &&
-		!isBetweenDates(new Date(), entry.event.votingOpenAt, entry.event.votingCloseAt)
-	);
-}
 
 export const actions = {
 	vote: async ({ params, locals }) => {
@@ -61,6 +60,14 @@ export const actions = {
 			if (await isVotingClosed(entryId)) {
 				logger.warn(`Voting closed for entry ID: ${entryId}`);
 				return fail(StatusCodes.BAD_REQUEST, { error: 'Voting closed' });
+			}
+
+			const decision = await loadVoteDecisionForEntry(entryId, userId);
+			if (decision !== 'allowed') {
+				logger.warn(`User ${userId} may not vote on entry ID: ${entryId}: ${decision}`);
+				return fail(StatusCodes.FORBIDDEN, {
+					error: voteRejectionMessage(decision)
+				});
 			}
 
 			const data = insertVoteSchema.parse({
@@ -141,10 +148,8 @@ export const actions = {
 				value
 			});
 
-			await db
-				.insert(reactions)
-				.values(data)
-				.onConflictDoUpdate({ target: [reactions.userId, reactions.entryId], set: { value } });
+			const result = await reactToEntry(data);
+			if (!result.found) return fail(StatusCodes.NOT_FOUND, { error: 'Entry not found' });
 
 			logger.info(
 				`User ${userId} successfully reacted on entry ID: ${entryId} with value: ${value}`

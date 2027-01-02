@@ -1,5 +1,6 @@
 import { type InferInsertModel, type InferSelectModel, relations } from 'drizzle-orm';
 import { integer, pgEnum, pgTable, timestamp, uuid, varchar, unique } from 'drizzle-orm/pg-core';
+import { ticketOrigin } from '#lib/types/ticketOrigin';
 import { ticketStatus } from '#lib/types/ticketStatus';
 import events from './event';
 import { timestamps } from './shared';
@@ -8,6 +9,7 @@ import { createInsertSchema } from 'drizzle-zod';
 import { z } from 'zod/v4';
 
 export const ticketStatusEnum = pgEnum('ticket_status', ticketStatus);
+export const ticketOriginEnum = pgEnum('ticket_origin', ticketOrigin);
 
 export const tickets = pgTable(
 	'ticket',
@@ -21,6 +23,7 @@ export const tickets = pgTable(
 		userId: uuid('user_id').notNull(),
 		eventId: integer('event_id').notNull(),
 		status: ticketStatusEnum('status').notNull().default('active'),
+		origin: ticketOriginEnum('origin').notNull(),
 		revokedAt: timestamp('revoked_at', { mode: 'date' }),
 		revokedBy: uuid('revoked_by'),
 		...timestamps

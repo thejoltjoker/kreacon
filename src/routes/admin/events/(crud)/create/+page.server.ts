@@ -1,4 +1,5 @@
 import db from '#lib/server/db';
+import { invalidateRunningEvents } from '#lib/server/checkIn/runCheckIn';
 import events from '#lib/server/db/schema/event';
 import {
 	getDefaultCreateEventInitialValues,
@@ -11,11 +12,22 @@ import { superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 import type { PageServerLoad } from './$types';
 import { StatusCodes } from 'http-status-codes';
-import { eventCategories, rules } from '#lib/server/db/schema';
+import { eventCategories, rules, screenings } from '#lib/server/db/schema';
+import { duplicateScreeningTimings } from '#lib/screening/screeningSettings';
 import { createEventSchema } from '#lib/schemas/eventSchema';
 import { adminCheck } from '../../../utils';
 
-export const load = (async ({ locals, url }) => {
+async function findDuplicateSourceScreening(tx: Pick<typeof db, 'query'>, from: string | null) {
+	const fromId = Number(from);
+	if (from == null || !Number.isInteger(fromId) || fromId <= 0) return null;
+	return (
+		(await tx.query.screenings.findFirst({
+			where: (table, { eq }) => eq(table.eventId, fromId)
+		})) ?? null
+	);
+}
+
+export const load = (async ({ locals, url, getClientAddress }) => {
 	adminCheck(locals);
 	const categories = await db.query.categories.findMany({
 		columns: {
@@ -48,11 +60,11 @@ export const load = (async ({ locals, url }) => {
 	const form = await superValidate(initialValues, zod4(createEventSchema), {
 		id: 'create-event-form'
 	});
-	return { form, categories };
+	return { form, categories, clientAddress: getClientAddress() };
 }) satisfies PageServerLoad;
 
 export const actions = {
-	default: async ({ request }) => {
+	default: async ({ request, url }) => {
 		const form = await superValidate(request, zod4(createEventSchema), {
 			id: 'create-event-form'
 		});
@@ -112,9 +124,19 @@ export const actions = {
 				await trx.insert(rules).values(allRules);
 			}
 
+			const sourceScreening = await findDuplicateSourceScreening(trx, url.searchParams.get('from'));
+			if (sourceScreening != null) {
+				await trx.insert(screenings).values({
+					eventId: event.id,
+					seed: event.id,
+					...duplicateScreeningTimings(sourceScreening)
+				});
+			}
+
 			return { event, insertedEventCategories };
 		});
 
+		invalidateRunningEvents();
 		redirect(StatusCodes.TEMPORARY_REDIRECT, `/admin/events`);
 	}
 };

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { defaults } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 import type { SuperValidated } from 'sveltekit-superforms';
+import { createMusicTrackSchema } from '#lib/schemas/screeningSchema';
 
 const entryFormSchema = z.object({
 	title: z.string().min(3).max(60),
@@ -62,4 +63,19 @@ export const ticketRequiredFormFixture: SuperValidated<TicketRequiredFormData> =
 export const ticketNotRequiredFormFixture: SuperValidated<TicketRequiredFormData> = {
 	...ticketRequiredFormFixture,
 	data: { ticketRequired: false }
+};
+
+const musicTrackFormSchema = createMusicTrackSchema(10 * 1024 * 1024);
+
+type MusicTrackFormData = z.infer<typeof musicTrackFormSchema>;
+
+export const musicTrackFormFixture: SuperValidated<MusicTrackFormData> = defaults(
+	zod4(musicTrackFormSchema)
+);
+
+export const invalidMusicTrackFormFixture: SuperValidated<MusicTrackFormData> = {
+	...musicTrackFormFixture,
+	valid: false,
+	posted: true,
+	errors: { track: ['A music track must be an mp3 or wav file'] }
 };

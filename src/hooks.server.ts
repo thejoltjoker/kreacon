@@ -5,6 +5,7 @@ import {
 	setSessionTokenCookie,
 	validateSessionToken
 } from '#lib/server/auth';
+import { runCheckIn } from '#lib/server/checkIn/runCheckIn';
 import { sequence, type Handle } from '@sveltejs/kit/hooks';
 import { locale } from 'svelte-i18n';
 
@@ -29,6 +30,15 @@ const handleAuth: Handle = async ({ event, resolve }) => {
 	return resolve(event);
 };
 
+const handleCheckIn: Handle = async ({ event, resolve }) => {
+	try {
+		await runCheckIn(event);
+	} catch (error) {
+		Sentry.captureException(error);
+	}
+	return resolve(event);
+};
+
 const handleI18n: Handle = async ({ event, resolve }) => {
 	// i18n
 	const lang = event.request.headers.get('accept-language')?.split(',')[0];
@@ -38,5 +48,8 @@ const handleI18n: Handle = async ({ event, resolve }) => {
 	return resolve(event);
 };
 
-export const handle = sequence(Sentry.sentryHandle(), sequence(handleI18n, handleAuth));
+export const handle = sequence(
+	Sentry.sentryHandle(),
+	sequence(handleI18n, handleAuth, handleCheckIn)
+);
 export const handleError = Sentry.handleErrorWithSentry();

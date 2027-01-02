@@ -1,0 +1,263 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`export layout > names media files with a global sequence number in Screening order 1`] = `
+[
+  "media/001_preshow.png",
+  "media/002_title.png",
+  "media/003_freestyle-graphics_category-card.png",
+  "media/004_freestyle-graphics_Pixel_entry-card.png",
+  "media/005_freestyle-graphics_Pixel_media.png",
+  "media/005_freestyle-graphics_Pixel_overlay.png",
+  "media/006_video-motion_category-card.png",
+  "media/007_video-motion_Clip_entry-card.png",
+  "media/008_video-motion_Clip_media.mov",
+  "media/008_video-motion_Clip_overlay.png",
+  "media/009_music_category-card.png",
+  "media/010_music_Tune_entry-card.png",
+  "media/011_music_Tune_media.mp3",
+  "media/011_music_Tune_preview.png",
+  "media/011_music_Tune_overlay.png",
+  "media/012_music_Quiet_entry-card.png",
+  "media/013_music_Quiet_media.wav",
+  "media/013_music_Quiet_preview.jpg",
+  "media/013_music_Quiet_overlay.png",
+  "media/014_realtime_category-card.png",
+  "media/015_realtime_Game_entry-card.png",
+  "media/016_realtime_Game_recording.avi",
+  "media/016_realtime_Game_overlay.png",
+  "media/017_hand-end.png",
+  "media/018_realtime_category-card.png",
+  "media/019_realtime_Demo_entry-card.png",
+  "media/020_outro.png",
+  "music/01_neon-drive.mp3",
+  "music/02_chip-tune.wav",
+]
+`;
+
+exports[`writers > writes the FCPXML with dips 1`] = `
+"<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE fcpxml>
+<fcpxml version="1.10">
+	<resources>
+		<format id="r1" name="FFVideoFormat1080p25" frameDuration="1/25s" width="1920" height="1080" colorSpace="1-1-1 (Rec. 709)"/>
+		<asset id="a1" name="001_preshow" start="0s" duration="250/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/001_preshow.png"/>
+		</asset>
+		<asset id="a2" name="01_neon-drive" start="0s" duration="1000/25s" hasVideo="0" hasAudio="1" audioSources="1" audioChannels="2" audioRate="48000">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/music/01_neon-drive.mp3"/>
+		</asset>
+		<asset id="a3" name="002_title" start="0s" duration="125/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/002_title.png"/>
+		</asset>
+		<asset id="a4" name="003_freestyle-graphics_category-card" start="0s" duration="125/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/003_freestyle-graphics_category-card.png"/>
+		</asset>
+		<asset id="a5" name="004_freestyle-graphics_Pixel_entry-card" start="0s" duration="125/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/004_freestyle-graphics_Pixel_entry-card.png"/>
+		</asset>
+		<asset id="a6" name="005_freestyle-graphics_Pixel_media" start="0s" duration="375/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/005_freestyle-graphics_Pixel_media.png"/>
+		</asset>
+		<asset id="a7" name="005_freestyle-graphics_Pixel_overlay" start="0s" duration="375/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/005_freestyle-graphics_Pixel_overlay.png"/>
+		</asset>
+		<asset id="a8" name="006_video-motion_category-card" start="0s" duration="125/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/006_video-motion_category-card.png"/>
+		</asset>
+		<asset id="a9" name="007_video-motion_Clip_entry-card" start="0s" duration="125/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/007_video-motion_Clip_entry-card.png"/>
+		</asset>
+		<asset id="a10" name="008_video-motion_Clip_media" start="0s" duration="750/25s" hasVideo="1" format="r1" hasAudio="1" audioSources="1" audioChannels="2" audioRate="48000">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/008_video-motion_Clip_media.mov"/>
+		</asset>
+		<asset id="a11" name="008_video-motion_Clip_overlay" start="0s" duration="750/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/008_video-motion_Clip_overlay.png"/>
+		</asset>
+		<asset id="a12" name="009_music_category-card" start="0s" duration="125/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/009_music_category-card.png"/>
+		</asset>
+		<asset id="a13" name="010_music_Tune_entry-card" start="0s" duration="125/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/010_music_Tune_entry-card.png"/>
+		</asset>
+		<asset id="a14" name="011_music_Tune_preview" start="0s" duration="3000/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/011_music_Tune_preview.png"/>
+		</asset>
+		<asset id="a15" name="011_music_Tune_overlay" start="0s" duration="3000/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/011_music_Tune_overlay.png"/>
+		</asset>
+		<asset id="a16" name="011_music_Tune_media" start="0s" duration="3000/25s" hasVideo="0" hasAudio="1" audioSources="1" audioChannels="2" audioRate="48000">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/011_music_Tune_media.mp3"/>
+		</asset>
+		<asset id="a17" name="012_music_Quiet_entry-card" start="0s" duration="125/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/012_music_Quiet_entry-card.png"/>
+		</asset>
+		<asset id="a18" name="013_music_Quiet_preview" start="0s" duration="1500/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/013_music_Quiet_preview.jpg"/>
+		</asset>
+		<asset id="a19" name="013_music_Quiet_overlay" start="0s" duration="1500/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/013_music_Quiet_overlay.png"/>
+		</asset>
+		<asset id="a20" name="013_music_Quiet_media" start="0s" duration="1500/25s" hasVideo="0" hasAudio="1" audioSources="1" audioChannels="2" audioRate="48000">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/013_music_Quiet_media.wav"/>
+		</asset>
+		<asset id="a21" name="014_realtime_category-card" start="0s" duration="125/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/014_realtime_category-card.png"/>
+		</asset>
+		<asset id="a22" name="015_realtime_Game_entry-card" start="0s" duration="125/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/015_realtime_Game_entry-card.png"/>
+		</asset>
+		<asset id="a23" name="016_realtime_Game_recording" start="0s" duration="1125/25s" hasVideo="1" format="r1" hasAudio="1" audioSources="1" audioChannels="2" audioRate="48000">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/016_realtime_Game_recording.avi"/>
+		</asset>
+		<asset id="a24" name="016_realtime_Game_overlay" start="0s" duration="1125/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/016_realtime_Game_overlay.png"/>
+		</asset>
+		<asset id="a25" name="017_hand-end" start="0s" duration="125/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/017_hand-end.png"/>
+		</asset>
+		<asset id="a26" name="018_realtime_category-card" start="0s" duration="125/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/018_realtime_category-card.png"/>
+		</asset>
+		<asset id="a27" name="019_realtime_Demo_entry-card" start="0s" duration="250/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/019_realtime_Demo_entry-card.png"/>
+		</asset>
+		<asset id="a28" name="020_outro" start="0s" duration="250/25s" hasVideo="1" format="r1" hasAudio="0">
+			<media-rep kind="original-media" src="file:///RELINK_ME/beacon-2026-screening/media/020_outro.png"/>
+		</asset>
+		<effect id="fx1" name="Cross Dissolve" uid="FxPlug:4731E73A-8DAC-4113-9A30-AE85B1761265"/>
+	</resources>
+	<library>
+		<event name="Beacon 2026 Screening">
+			<project name="Beacon 2026 Screening">
+				<sequence format="r1" duration="9000/25s" tcStart="0s" tcFormat="NDF" audioLayout="stereo" audioRate="48k">
+					<spine>
+					<asset-clip ref="a1" name="001_preshow" duration="250/25s" start="0s" tcFormat="NDF">
+						<asset-clip ref="a2" lane="-2" name="01_neon-drive" offset="0s" start="0s" duration="1000/25s"/>
+					</asset-clip>
+					<transition name="Cross Dissolve" offset="244/25s" duration="12/25s"><filter-video ref="fx1" name="Cross Dissolve"/></transition>
+					<asset-clip ref="a3" name="002_title" duration="125/25s" start="0s" tcFormat="NDF"/>
+					<transition name="Cross Dissolve" offset="369/25s" duration="12/25s"><filter-video ref="fx1" name="Cross Dissolve"/></transition>
+					<asset-clip ref="a4" name="003_freestyle-graphics_category-card" duration="125/25s" start="0s" tcFormat="NDF"/>
+					<transition name="Cross Dissolve" offset="494/25s" duration="12/25s"><filter-video ref="fx1" name="Cross Dissolve"/></transition>
+					<asset-clip ref="a5" name="004_freestyle-graphics_Pixel_entry-card" duration="125/25s" start="0s" tcFormat="NDF"/>
+					<transition name="Cross Dissolve" offset="619/25s" duration="12/25s"><filter-video ref="fx1" name="Cross Dissolve"/></transition>
+					<asset-clip ref="a6" name="005_freestyle-graphics_Pixel_media" duration="375/25s" start="0s" tcFormat="NDF">
+						<asset-clip ref="a7" lane="1" name="005_freestyle-graphics_Pixel_overlay" offset="0s" start="0s" duration="375/25s"/>
+					</asset-clip>
+					<transition name="Cross Dissolve" offset="994/25s" duration="12/25s"><filter-video ref="fx1" name="Cross Dissolve"/></transition>
+					<asset-clip ref="a8" name="006_video-motion_category-card" duration="125/25s" start="0s" tcFormat="NDF"/>
+					<transition name="Cross Dissolve" offset="1119/25s" duration="12/25s"><filter-video ref="fx1" name="Cross Dissolve"/></transition>
+					<asset-clip ref="a9" name="007_video-motion_Clip_entry-card" duration="125/25s" start="0s" tcFormat="NDF"/>
+					<transition name="Cross Dissolve" offset="1244/25s" duration="12/25s"><filter-video ref="fx1" name="Cross Dissolve"/></transition>
+					<asset-clip ref="a10" name="008_video-motion_Clip_media" duration="750/25s" start="0s" tcFormat="NDF">
+						<asset-clip ref="a11" lane="1" name="008_video-motion_Clip_overlay" offset="0s" start="0s" duration="750/25s"/>
+					</asset-clip>
+					<transition name="Cross Dissolve" offset="1994/25s" duration="12/25s"><filter-video ref="fx1" name="Cross Dissolve"/></transition>
+					<asset-clip ref="a12" name="009_music_category-card" duration="125/25s" start="0s" tcFormat="NDF"/>
+					<transition name="Cross Dissolve" offset="2119/25s" duration="12/25s"><filter-video ref="fx1" name="Cross Dissolve"/></transition>
+					<asset-clip ref="a13" name="010_music_Tune_entry-card" duration="125/25s" start="0s" tcFormat="NDF"/>
+					<transition name="Cross Dissolve" offset="2244/25s" duration="12/25s"><filter-video ref="fx1" name="Cross Dissolve"/></transition>
+					<asset-clip ref="a14" name="011_music_Tune_preview" duration="3000/25s" start="0s" tcFormat="NDF">
+						<asset-clip ref="a15" lane="1" name="011_music_Tune_overlay" offset="0s" start="0s" duration="3000/25s"/>
+						<asset-clip ref="a16" lane="-1" name="011_music_Tune_media" offset="0s" start="0s" duration="3000/25s"/>
+					</asset-clip>
+					<transition name="Cross Dissolve" offset="5244/25s" duration="12/25s"><filter-video ref="fx1" name="Cross Dissolve"/></transition>
+					<asset-clip ref="a17" name="012_music_Quiet_entry-card" duration="125/25s" start="0s" tcFormat="NDF"/>
+					<transition name="Cross Dissolve" offset="5369/25s" duration="12/25s"><filter-video ref="fx1" name="Cross Dissolve"/></transition>
+					<asset-clip ref="a18" name="013_music_Quiet_preview" duration="1500/25s" start="0s" tcFormat="NDF">
+						<asset-clip ref="a19" lane="1" name="013_music_Quiet_overlay" offset="0s" start="0s" duration="1500/25s"/>
+						<asset-clip ref="a20" lane="-1" name="013_music_Quiet_media" offset="0s" start="0s" duration="1500/25s"/>
+					</asset-clip>
+					<transition name="Cross Dissolve" offset="6869/25s" duration="12/25s"><filter-video ref="fx1" name="Cross Dissolve"/></transition>
+					<asset-clip ref="a21" name="014_realtime_category-card" duration="125/25s" start="0s" tcFormat="NDF"/>
+					<transition name="Cross Dissolve" offset="6994/25s" duration="12/25s"><filter-video ref="fx1" name="Cross Dissolve"/></transition>
+					<asset-clip ref="a22" name="015_realtime_Game_entry-card" duration="125/25s" start="0s" tcFormat="NDF"/>
+					<transition name="Cross Dissolve" offset="7119/25s" duration="12/25s"><filter-video ref="fx1" name="Cross Dissolve"/></transition>
+					<asset-clip ref="a23" name="016_realtime_Game_recording" duration="1125/25s" start="0s" tcFormat="NDF">
+						<asset-clip ref="a24" lane="1" name="016_realtime_Game_overlay" offset="0s" start="0s" duration="1125/25s"/>
+					</asset-clip>
+					<transition name="Cross Dissolve" offset="8244/25s" duration="12/25s"><filter-video ref="fx1" name="Cross Dissolve"/></transition>
+					<asset-clip ref="a25" name="017_hand-end" duration="125/25s" start="0s" tcFormat="NDF"/>
+					<transition name="Cross Dissolve" offset="8369/25s" duration="12/25s"><filter-video ref="fx1" name="Cross Dissolve"/></transition>
+					<asset-clip ref="a26" name="018_realtime_category-card" duration="125/25s" start="0s" tcFormat="NDF"/>
+					<transition name="Cross Dissolve" offset="8494/25s" duration="12/25s"><filter-video ref="fx1" name="Cross Dissolve"/></transition>
+					<asset-clip ref="a27" name="019_realtime_Demo_entry-card" duration="250/25s" start="0s" tcFormat="NDF">
+						<marker start="0s" duration="1/25s" value="LIVE: Title Demo"/>
+					</asset-clip>
+					<transition name="Cross Dissolve" offset="8744/25s" duration="12/25s"><filter-video ref="fx1" name="Cross Dissolve"/></transition>
+					<asset-clip ref="a28" name="020_outro" duration="250/25s" start="0s" tcFormat="NDF"/>
+					</spine>
+				</sequence>
+			</project>
+		</event>
+	</library>
+</fcpxml>
+"
+`;
+
+exports[`writers > writes the README 1`] = `
+"Beacon 2026: Screening export for DaVinci Resolve
+
+Contents
+  timeline.fcpxml  the Screening as an FCPXML 1.10 timeline, 25 fps, 1920x1080
+  run-sheet.txt    Category order, jump keys and running times
+  media/           Entry files, cards and overlays, numbered in Screening order
+  music/           the Screening music playlist
+
+Timeline layout
+  V1  the sequence: cards and Entries
+  V2  one transparent overlay (bottom bar with the QR) per Entry
+  A1  the audio of music Entries
+  A2  the Screening music, under the pre-show and still Categories
+
+Import
+  1. Open DaVinci Resolve and create a project at 1920x1080, 25 fps.
+  2. File > Import > Timeline > Import AAF, EDL, XML, then pick timeline.fcpxml.
+  3. If media shows offline, select the clips in the Media Pool, right-click and
+     Relink Selected Clips, then choose this folder. The timeline points at file:///RELINK_ME/beacon-2026-screening/;
+     Resolve relinks by file name.
+  4. Check the dips between items. If Resolve dropped them, cut hard or add them by hand.
+  5. Every QR code leads to the live companion page. Reactions are not part of the export.
+
+Files outside the allow-list (Resolve may not import these):
+  media/016_realtime_Game_recording.avi
+
+Items without a known length use 10 s; the pre-show and outro are held for 10 s here, so extend them as needed.
+"
+`;
+
+exports[`writers > writes the run sheet 1`] = `
+"Run sheet: Beacon 2026
+
+Categories and jump keys
+
+   1. Freestyle Graphics (1 Entry)  key: 1  at 00:00:15:00
+   2. Video & Motion (1 Entry)  key: 2  at 00:00:40:00
+   3. Music (2 Entries)  key: 3  at 00:01:20:00
+   4. Realtime (2 Entries)  key: 4  at 00:04:35:00
+
+Shift+Right also steps to the next Category; after the last one it leads to the hand-operated end.
+
+Hand-operated end at 00:05:30:00: Entries marked LIVE are shown by hand. Press Next after each one.
+
+Running order
+
+00:00:00:00  0:10  Pre-show (held until Start)
+00:00:10:00  0:05  Kreacon title
+00:00:15:00  0:05  Category: Freestyle Graphics
+00:00:25:00  0:15    1. Title Pixel by author-Pixel (Freestyle Graphics 1/1, Pixel)
+00:00:40:00  0:05  Category: Video & Motion
+00:00:50:00  0:30    2. Title Clip by author-Clip (Video & Motion 1/1, Clip)
+00:01:20:00  0:05  Category: Music
+00:01:30:00  2:00    3. Title Tune by author-Tune (Music 1/2, Tune)
+00:03:35:00  1:00    4. Title Quiet by author-Quiet (Music 2/2, Quiet)
+00:04:35:00  0:05  Category: Realtime
+00:04:45:00  0:45    5. Title Game by author-Game (Realtime 1/2, Game)
+00:05:30:00  0:05  Hand-operated end
+00:05:35:00  0:05  Category: Realtime (repeat)
+00:05:40:00  0:10    6. Title Demo by author-Demo (Realtime 2/2, Demo)  LIVE
+00:05:50:00  0:10  Outro (held)
+
+Total length 00:06:00:00
+"
+`;

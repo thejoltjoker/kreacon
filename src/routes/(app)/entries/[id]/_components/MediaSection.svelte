@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { previewUrlOrStandIn } from '#lib/entries/preview';
 	import AudioPlayer from '#lib/components/AudioPlayer.svelte';
 	import VideoPlayer from '#lib/components/VideoPlayer.svelte';
 	import { getMediaTypeForMime } from '#lib/helpers/mediaTypes';
@@ -8,7 +9,12 @@
 	let { entry }: { entry: NonNullable<PageData['entry']> } = $props();
 </script>
 
-<section id="entry-media" class="flex flex-col items-center">
+<section id="entry-media" class="gap-sm flex flex-col items-center">
+	{#if entry.recording}
+		<div id="entry-recording" class="w-full">
+			<VideoPlayer src={entry.recording.url} poster={entry.preview?.url} />
+		</div>
+	{/if}
 	{#if entry.media}
 		{@const mediaType = getMediaTypeForMime(entry.media.type)}
 		{#if mediaType === 'image'}
@@ -23,7 +29,7 @@
 		{:else if mediaType === 'video'}
 			<VideoPlayer src={entry.media.url} poster={entry.preview?.url} />
 		{:else if mediaType === 'audio'}
-			<AudioPlayer src={entry.media.url} poster={entry.preview?.url} />
+			<AudioPlayer src={entry.media.url} poster={previewUrlOrStandIn(entry)} />
 		{/if}
 	{:else}
 		<p>No media found</p>

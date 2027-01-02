@@ -299,5 +299,120 @@
 			"alt": "Dinosaur in a trench coat and hat in a rainy neon alley",
 			"filename": "StrongCuriousBee.png"
 		}
+	},
+	{
+		"id": "StrongCuriousCoelacanth",
+		"status": "published",
+		"user": { "email": "alice.smith@example.com" },
+		"title": "Valley of the Long Necks",
+		"description": "An oil-painting study of a brachiosaur herd watching feathered raptors across a river valley at golden hour.",
+		"category": { "name": "Archeological Photography" },
+		"event": { "name": "Debug Derby" },
+		"createdAt": "2024-03-02T00:00:00.000Z",
+		"license": "cc-by",
+		"media": {
+			"type": "image/jpeg",
+			"url": "/images/StrongCuriousCoelacanth.jpeg",
+			"alt": "Painted valley with brachiosaurs and feathered raptors at sunset",
+			"filename": "StrongCuriousCoelacanth.jpeg"
+		},
+		"thumbnail": {
+			"type": "image/jpeg",
+			"url": "/images/StrongCuriousCoelacanth.jpeg",
+			"alt": "Painted valley with brachiosaurs and feathered raptors at sunset",
+			"filename": "StrongCuriousCoelacanth.jpeg"
+		}
+	},
+	{
+		"id": "StrongCuriousSiberian",
+		"status": "published",
+		"user": { "email": "john.doe@example.com" },
+		"title": "The Eye of the Beast",
+		"description": "A macro shot of a reptilian eye, every scale and reflection of the forest in sharp focus.",
+		"category": { "name": "Archeological Photography" },
+		"event": { "name": "Mesozoic Masterpieces" },
+		"createdAt": "2024-03-05T00:00:00.000Z",
+		"license": "cc0",
+		"media": {
+			"type": "image/jpeg",
+			"url": "/images/StrongCuriousSiberian.jpeg",
+			"alt": "Extreme close-up of an amber reptile eye with a vertical pupil",
+			"filename": "StrongCuriousSiberian.jpeg"
+		},
+		"thumbnail": {
+			"type": "image/jpeg",
+			"url": "/images/StrongCuriousSiberian.jpeg",
+			"alt": "Extreme close-up of an amber reptile eye with a vertical pupil",
+			"filename": "StrongCuriousSiberian.jpeg"
+		}
+	},
+	{
+		"id": "StrongCuriousMoth",
+		"status": "published",
+		"user": { "email": "barney.rubble@example.com" },
+		"title": "Brick Rex Ice Cream Rush",
+		"description": "Two brick-built dinosaurs raid the ice cream stand in the park.",
+		"category": { "name": "Zoological Animations" },
+		"event": { "name": "Debug Derby" },
+		"createdAt": "2024-03-09T00:00:00.000Z",
+		"license": "cc-by-sa",
+		"media": {
+			"type": "image/jpeg",
+			"url": "/images/StrongCuriousMoth.jpeg",
+			"alt": "Brick toy dinosaurs chasing ice cream in a sunny park",
+			"filename": "StrongCuriousMoth.jpeg"
+		},
+		"thumbnail": {
+			"type": "image/jpeg",
+			"url": "/images/StrongCuriousMoth.jpeg",
+			"alt": "Brick toy dinosaurs chasing ice cream in a sunny park",
+			"filename": "StrongCuriousMoth.jpeg"
+		}
+	},
+	{
+		"id": "StrongCuriousZebu",
+		"status": "published",
+		"user": { "email": "alice.smith@example.com" },
+		"title": "Pixel City Stomp",
+		"description": "An isometric pixel-art city street where a green dinosaur tips over a water tower.",
+		"category": { "name": "Zoological Animations" },
+		"event": { "name": "Mesozoic Masterpieces" },
+		"createdAt": "2024-03-12T00:00:00.000Z",
+		"license": "cc-by",
+		"media": {
+			"type": "image/jpeg",
+			"url": "/images/StrongCuriousZebu.jpeg",
+			"alt": "Isometric pixel-art city with a green dinosaur beside a water tower",
+			"filename": "StrongCuriousZebu.jpeg"
+		},
+		"thumbnail": {
+			"type": "image/jpeg",
+			"url": "/images/StrongCuriousZebu.jpeg",
+			"alt": "Isometric pixel-art city with a green dinosaur beside a water tower",
+			"filename": "StrongCuriousZebu.jpeg"
+		}
+	},
+	{
+		"id": "StrongCuriousDodo",
+		"status": "published",
+		"user": { "email": "barney.rubble@example.com" },
+		"title": "Last Brachio on the Station",
+		"description": "A long-necked visitor rises from the wreckage in a dark corridor while the crew runs in.",
+		"category": { "name": "Archeological Photography" },
+		"event": { "name": "Debug Derby" },
+		"createdAt": "2024-03-15T00:00:00.000Z",
+		"license": "cc0",
+		"media": {
+			"type": "image/png",
+			"url": "/images/StrongCuriousDodo.png",
+			"alt": "Dinosaur neck rising behind a fallen astronaut in a dark spaceship corridor",
+			"filename": "StrongCuriousDodo.png"
+		},
+		"thumbnail": {
+			"type": "image/png",
+			"url": "/images/StrongCuriousDodo.png",
+			"alt": "Dinosaur neck rising behind a fallen astronaut in a dark spaceship corridor",
+			"filename": "StrongCuriousDodo.png"
+		}
 	}
 ]

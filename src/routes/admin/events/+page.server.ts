@@ -1,3 +1,4 @@
+import { invalidateRunningEvents } from '#lib/server/checkIn/runCheckIn';
 import { db } from '#lib/server/db';
 import { events } from '#lib/server/db/schema';
 import { eq, asc, desc } from 'drizzle-orm';
@@ -68,6 +69,7 @@ export const actions = {
 			const { eventId } = schema.parse(Object.fromEntries(formData.entries()));
 
 			await db.delete(events).where(eq(events.id, Number(eventId)));
+			invalidateRunningEvents();
 		} catch (error) {
 			console.error(error);
 			return fail(StatusCodes.BAD_REQUEST, { message: "Couldn't delete event" });

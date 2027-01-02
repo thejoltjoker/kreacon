@@ -20,6 +20,7 @@ export const eventFixture: SelectEvent = {
 	votingOpenAt: daysFromNow(11),
 	votingCloseAt: daysFromNow(20),
 	ticketRequired: true,
+	venueNetwork: [],
 	resultsPublishedAt: null,
 	...timestamps
 };

@@ -32,3 +32,13 @@
 		}
 	}}
 />
+
+<Story
+	name="Archive with Recording"
+	args={{
+		entry: {
+			...entryDetailFixture,
+			recording: { url: '' }
+		}
+	}}
+/>

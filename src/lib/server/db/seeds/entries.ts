@@ -7,11 +7,6 @@
 // StrongCuriousKakapo
 // StrongCuriousBee
 // StrongCuriousFlamingo
-// StrongCuriousCoelacanth
-// StrongCuriousSiberian
-// StrongCuriousMoth
-// StrongCuriousZebu
-// StrongCuriousDodo
 // StrongCuriousCoral
 // StrongCuriousStingray
 // StrongCuriousBichir
@@ -29,6 +24,7 @@ import { eq, and } from 'drizzle-orm';
 import { db } from '..';
 import * as schema from '../schema';
 import data from './data/entries.json';
+import { staticFileSize } from './staticFileSize';
 import type { MediaType } from '#lib/types/mediaTypes';
 import type { EntryStatus } from '#lib/types/entryStatus';
 import type { LicenseCode } from '#lib/schemas/license';
@@ -108,7 +104,7 @@ export const seed = async (db: db) => {
 							...entry.thumbnail,
 							type: entry.thumbnail.type as MediaType,
 							name: entry.thumbnail.url,
-							size: 0
+							size: staticFileSize(entry.thumbnail.url)
 						})
 						.returning();
 					insertedThumbnail = result.id;
@@ -120,8 +116,7 @@ export const seed = async (db: db) => {
 						...entry.media,
 						type: entry.media.type as MediaType,
 						name: entry.media.url,
-						// TODO Set file size
-						size: 0
+						size: staticFileSize(entry.media.url)
 					})
 					.returning();
 

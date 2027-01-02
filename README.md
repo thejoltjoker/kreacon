@@ -7,14 +7,14 @@
 - Docker
 - Node.js (v24)
 - npm
-- nvm (optional, for switching Node versions)
+- [mise](https://mise.jdx.dev) (installs the Node version pinned in `mise.toml`)
 
 ### Development Setup
 
-1. Make sure you are using Node 24:
+1. Install and use the pinned Node version:
 
    ```bash
-   nvm use 24 # optional, if you have nvm installed
+   mise install
    node --version
    ```
 
@@ -316,6 +316,12 @@ AZURE_STORAGE_ACCOUNT_KEY=<azure-storage-account-key>
 PUBLIC_SENTRY_DSN=<your-sentry-dsn>
 ```
 
+#### Client IP (`ADDRESS_HEADER`)
+
+The Event's venue network is matched against `getClientAddress()`. In production (Azure) set `ADDRESS_HEADER=x-client-ip`: Azure's front end sets `X-Client-IP` and overwrites anything the client sends. Leave it unset locally, since the header does not exist there and adapter-node would fail. Never read `X-Forwarded-For` for this.
+
+Check-in (`hooks.server.ts`) caches running Events and their venue networks in memory for `CHECK_IN_CACHE_TTL_MS` (default 60000) and refreshes the cache whenever an Event is created, saved or deleted. `vite preview` ignores `ADDRESS_HEADER`, so the e2e server sets `E2E_FORGE_CLIENT_IP=true` and `CHECK_IN_CACHE_TTL_MS=0` (see `playwright.config.ts`). With the flag on, and `NODE_ENV` not `production`, Check-in reads the client IP from the `x-client-ip` request header, which Playwright forges. Never set `E2E_FORGE_CLIENT_IP` in a deployed environment.
+
 ### .env.test.local
 
 Same as `.env` but can use local database.
@@ -337,6 +343,10 @@ AZURE_POSTGRESQL_SERVER_NAME=<server-name-without-domain>
 AZURE_POSTGRESQL_RESOURCE_GROUP=<resource-group>
 ```
 
+To reset the hosted test database with `db:reset`, also export `ALLOW_REMOTE_DB_RESET=true`.
+
+Seeding truncates tables, so `npm run db:seed` refuses a remote `DATABASE_URL` unless `ALLOW_REMOTE_DB_RESET=true`. With `NODE_ENV=test`, `db:migrate` and `db:seed` refuse any database not named `test` or ending in `_test`.
+
 ### .env.production
 
 Used when deploying to production. Update the following variables to use your hosted database and production settings:
@@ -352,6 +362,12 @@ AZURE_POSTGRESQL_RESOURCE_GROUP=<resource-group>
 OAUTH_DISCORD_REDIRECT_URI=https://your-production-domain.com/auth/discord/callback
 OAUTH_GITHUB_REDIRECT_URI=https://your-production-domain.com/auth/github/callback
 ```
+
+## Deployment
+
+### Run a single instance
+
+The Screening's live channel keeps the on-air state and the Server-Sent Events subscribers in memory (`src/lib/server/screening/onAirStore.ts`). Run the app on **one instance** (no scale-out, no multiple workers), or phones on another instance will never see what is on screen. Disable response buffering and compression for `/events/<slug>/live/stream` on any proxy in front of the app.
 
 ## TODO
 

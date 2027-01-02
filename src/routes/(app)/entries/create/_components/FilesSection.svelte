@@ -6,17 +6,46 @@
 	import { getContext } from 'svelte';
 	import type { SuperForm } from 'sveltekit-superforms';
 	import SubmittingTo from './SubmittingTo.svelte';
+	import { page } from '$app/state';
+	import { t } from '#lib/i18n';
+	import { isPreviewRequired } from '#lib/entries/preview';
+	import { PUBLIC_MAX_UPLOAD_SIZE } from '$app/env/public';
+	import { RECORDING_NUDGE, categoryAcceptsRecording } from '#lib/entries/recording';
+	import { checkRecordingFile } from '#lib/entries/recordingDimensions';
+	import { fileTypeFromBlob } from 'file-type';
+	import type { PageData } from '../$types';
 	let { form } = getContext<SuperForm<CreateEntrySchema>>('superform');
 	let { isValid = $bindable() }: { isValid: boolean } = $props();
+	let events = $derived((page.data as PageData).events);
+	let category = $derived(
+		events
+			?.find((e) => e.eventId?.toString() === $form.eventId.toString())
+			?.categories.find((c) => String(c.id) === String($form.categoryId))
+	);
+	let previewRequired = $derived(category == null || isPreviewRequired(category.mediaType));
+	const maxUploadSize = Number(PUBLIC_MAX_UPLOAD_SIZE) || 10 * 1024 * 1024;
+	let showRecording = $derived(category != null && categoryAcceptsRecording(category.mediaType));
 	$effect(() => {
-		isValid = createEntrySchema
-			.pick({
-				mediaId: true,
-				thumbnailId: true,
-				previewId: true,
-				proofId: true
-			})
-			.safeParse($form).success;
+		if (!showRecording && $form.recordingId != null) $form.recordingId = undefined;
+	});
+
+	async function validateRecording(file: File) {
+		const sniffed = (await fileTypeFromBlob(file))?.mime ?? '';
+		const message = await checkRecordingFile(file, sniffed, maxUploadSize);
+		return message && $t(message);
+	}
+	$effect(() => {
+		isValid =
+			createEntrySchema
+				.pick({
+					mediaId: true,
+					thumbnailId: true,
+					previewId: true,
+					proofId: true,
+					recordingId: true
+				})
+				.safeParse($form).success &&
+			(!previewRequired || $form.previewId != null);
 	});
 </script>
 
@@ -30,9 +59,12 @@
 			mediaType="image"
 			maxFileSize={1024 * 1024 * 10}
 			field="previewId"
-			label="Preview"
+			label={previewRequired ? 'Preview' : $t('Preview (optional)')}
 			labelProps={{ class: 'text-2xl font-bold' }}
 		/>
+		{#if !previewRequired}
+			<p class="text-shade-300">{$t('Your cover art, if the track has some.')}</p>
+		{/if}
 	</div>
 	<div class="mt-sm w-full">
 		<FileField
@@ -44,6 +76,19 @@
 			labelProps={{ class: 'text-2xl font-bold' }}
 		/>
 	</div>
+	{#if showRecording}
+		<div class="mt-sm w-full" id="recording-field">
+			<FileField
+				mediaType="video"
+				maxFileSize={maxUploadSize}
+				field="recordingId"
+				label="Recording (optional)"
+				labelProps={{ class: 'text-2xl font-bold' }}
+				validate={validateRecording}
+			/>
+			<p class="text-shade-300 mt-xs">{$t(RECORDING_NUDGE)}</p>
+		</div>
+	{/if}
 	<Divider class="my-xl" />
 	<div class="gap-sm flex flex-col">
 		<h3>What are the different files for?</h3>
@@ -58,6 +103,13 @@
 			This is the image that will be portrayed on the website for viewers to enjoy and vote on. Make
 			it pop, but don’t clickbait...
 		</p>
+		{#if showRecording}
+			<h4>Recording (optional)</h4>
+			<p class="text-shade-300">
+				A video of your Entry running, up to 1920x1080, mp4 or mov. It plays on the Entry page and
+				in the Screening.
+			</p>
+		{/if}
 		<h4>Proof (optional)</h4>
 		<p class="text-shade-300">
 			If the category requires it, you will upload a compressed file with suggested proof of

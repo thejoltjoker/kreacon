@@ -3,6 +3,7 @@ import type { PageServerLoad } from './$types';
 import { count } from 'drizzle-orm/sql/functions';
 import entries from '#lib/server/db/schema/entry';
 import { eq } from 'drizzle-orm';
+import { previewUrlOrStandIn } from '#lib/entries/preview';
 import { adminCheck } from '../utils';
 
 export const load = (async ({ locals, url }) => {
@@ -77,7 +78,7 @@ export const load = (async ({ locals, url }) => {
 			category: entry.category.name,
 			event: entry.event.name,
 			status: entry.status,
-			thumbnailUrl: entry.preview.url,
+			thumbnailUrl: previewUrlOrStandIn(entry),
 			mediaUrl: entry.media?.url,
 			mediaName: entry.media?.name,
 			proofUrl: entry.proof?.url,

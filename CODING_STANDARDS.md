@@ -27,3 +27,27 @@ Custom CSS variables in `src/app.css` (e.g. `--mw-dialog`) are the source of tru
 Emails in `READ_ONLY_PARALLEL_LOGIN_EMAILS` (`src/routes/_e2e/login.ts`) are **read-only login fixtures** under parallel workers. Specs that ban, revoke permanently, toggle admin, or otherwise mutate account state must use a disposable seed user (e.g. `barney_rubble`) or clean up before the test ends.
 
 Before PR handoff, run `npm run test:e2e:ci` (same worker count as CI). A green `--workers=1` run does not prove isolation.
+
+## Shared components
+
+A raw `<input type="file">`, `<select>`, or similar control in a `.svelte` file is a finding when `src/lib/components/Form/` already has the component (for example `FileField`). Reviewers check new forms against that folder before accepting native controls.
+
+## Tailwind theme scale
+
+This theme's scale is not stock Tailwind: `max-w-md` resolves far below 28rem. Use an explicit length (`max-w-[28rem]`) or a token from `src/app.css` when the size matters.
+
+## Text boxes
+
+`line-clamp-*` and `overflow-hidden` on text clip descenders when the line height is tight. Give the box bottom padding with a matching negative margin, and check both the resting frame and the motion frame.
+
+## Hidden cursor
+
+UI that hides the cursor (`cursor-none`) hides it only where the operator does not click. Any screen with buttons shows it.
+
+## Failure states
+
+A failed state shows why it failed (expected versus actual, the error message), not only a reason code.
+
+## Unknown values
+
+A stored `0` or `null` for a size, count, or duration means unknown unless the schema says otherwise. Code must not enforce it as a real expectation.

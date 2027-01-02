@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { createDisposableUser, deleteDisposableUser } from '../../_e2e/disposableUser';
 import { loginAs } from '../../_e2e/login';
+import { selectIssueOption } from '../../admin/tickets/_e2e/helpers';
 
 test('User should be able to update their information', async ({ page }) => {
 	// Should redirect to login page if not authenticated
@@ -61,6 +63,7 @@ test('User sees a revoked error when re-adding a Ticket for a revoked Event', as
 			timeout: 15000
 		});
 		await addDialog.locator('button[type="button"]', { hasText: 'Close' }).click();
+		await expect(addDialog).toBeHidden();
 		await expect(ticketsHeading).toBeVisible();
 		await expect(page.getByText('Debug Derby')).toBeVisible();
 	}
@@ -106,4 +109,48 @@ test('Profile Tickets section does not say no ticket is needed for Events with T
 	await loginAs(page, 'wilma.flintstone@example.com');
 	await expect(page.getByRole('heading', { name: 'Tickets', exact: true })).toBeVisible();
 	await expect(page.getByText('No ticket needed for')).toHaveCount(0);
+});
+
+const UPGRADER_EMAIL = 'profile.upgrader@example.com';
+const UPGRADER_USERNAME = 'profile_upgrader';
+
+test.describe('Issued Ticket upgrade', () => {
+	test.beforeAll(() => createDisposableUser(UPGRADER_EMAIL, UPGRADER_USERNAME));
+	test.afterAll(() => deleteDisposableUser(UPGRADER_EMAIL));
+
+	test('User upgrades an Issued Ticket by adding a booking code', async ({ page }) => {
+		test.setTimeout(60_000);
+		await loginAs(page, 'john.doe@example.com');
+		await page.goto('/admin/tickets');
+		await page.getByRole('button', { name: 'Issue ticket' }).click();
+		await page.getByLabel('Select an event').click();
+		await selectIssueOption(page, 'Debug Derby');
+		await page.getByLabel('Select a user').click();
+		await selectIssueOption(page, /profile_upgrader/);
+		await page.getByRole('button', { name: 'Issue', exact: true }).click();
+		await expect(
+			page.locator('.entity-list li', { hasText: UPGRADER_USERNAME }).first()
+		).toBeVisible({ timeout: 15_000 });
+
+		await page.context().clearCookies();
+		await loginAs(page, UPGRADER_EMAIL);
+		await expect(page.getByText('Debug Derby')).toBeVisible();
+
+		await page.getByRole('button', { name: 'Add ticket' }).click();
+		const addDialog = page.getByRole('dialog', { name: 'Add ticket' });
+		await addDialog.getByPlaceholder('Ticket number').fill(crypto.randomUUID());
+		await addDialog.getByRole('button', { name: 'Add ticket' }).click();
+		await expect(addDialog.getByText('Ticket added successfully!')).toBeVisible({ timeout: 15000 });
+		await addDialog.locator('button[type="button"]', { hasText: 'Close' }).click();
+		await expect(addDialog).toBeHidden();
+
+		// A second booking code is refused: the Ticket is now a booking.
+		await page.getByRole('button', { name: 'Add ticket' }).click();
+		const again = page.getByRole('dialog', { name: 'Add ticket' });
+		await again.getByPlaceholder('Ticket number').fill(crypto.randomUUID());
+		await again.getByRole('button', { name: 'Add ticket' }).click();
+		await expect(again.getByText("You've already added a ticket for this event.")).toBeVisible({
+			timeout: 15000
+		});
+	});
 });

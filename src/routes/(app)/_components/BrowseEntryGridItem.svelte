@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { previewUrlOrStandIn } from '#lib/entries/preview';
 	import Badge from '#lib/components/Badge.svelte';
 	import type { Category } from '#lib/server/db/schema/category';
 	import type { SelectFile } from '#lib/server/db/schema/file';
@@ -15,7 +16,7 @@
 	interface Props {
 		entry: Entry & {
 			category: Pick<Category, 'name' | 'mediaType'>;
-			preview: Pick<SelectFile, 'url'>;
+			preview: Pick<SelectFile, 'url'> | null;
 			user: PublicUser;
 			ticket?: { status: TicketStatus } | null;
 		};
@@ -66,7 +67,7 @@
 				{@render mediaIcon()}
 			</span>
 			<img
-				src={`${entry.preview.url}`}
+				src={previewUrlOrStandIn(entry)}
 				alt={entry.title}
 				class={cn(
 					'text-shade-300 z-10 h-full w-full object-cover object-center',

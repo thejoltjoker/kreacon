@@ -1,3 +1,4 @@
+import { invalidateRunningEvents } from '#lib/server/checkIn/runCheckIn';
 import db from '#lib/server/db';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { eq, inArray } from 'drizzle-orm';
@@ -20,7 +21,7 @@ import { categories, events } from '#lib/server/db/schema';
 import { adminCheck } from '../../../../utils';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load = (async ({ params, locals }) => {
+export const load = (async ({ params, locals, getClientAddress }) => {
 	adminCheck(locals);
 	const id = Number(params.id);
 	const data = await db.query.events.findFirst({
@@ -54,6 +55,7 @@ export const load = (async ({ params, locals }) => {
 	return {
 		form,
 		categories,
+		clientAddress: getClientAddress(),
 		categoryRemoval: eventCategoryRemovalStatuses({
 			submissionsOpenAt: data.submissionsOpenAt,
 			currentCategories,
@@ -200,6 +202,7 @@ export const actions = {
 			);
 		}
 
+		invalidateRunningEvents();
 		redirect(StatusCodes.TEMPORARY_REDIRECT, `/admin/events`);
 	}
 } satisfies Actions;

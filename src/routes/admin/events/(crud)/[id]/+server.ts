@@ -1,3 +1,4 @@
+import { invalidateRunningEvents } from '#lib/server/checkIn/runCheckIn';
 import db from '#lib/server/db';
 import { events } from '#lib/server/db/schema';
 import { eq } from 'drizzle-orm';
@@ -11,5 +12,6 @@ export const GET: RequestHandler = async () => {
 export const DELETE: RequestHandler = async ({ params, locals }) => {
 	adminCheck(locals);
 	await db.delete(events).where(eq(events.id, Number(params.id)));
+	invalidateRunningEvents();
 	return new Response();
 };
