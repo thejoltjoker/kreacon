@@ -171,6 +171,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [#222](https://github.com/thejoltjoker/kreacon/pull/222)
 - Bump in-range npm dependencies (SvelteKit, Vite, ESLint, Sentry, Superforms, and others); skip majors (TypeScript 7, postgres 4, mdsvex 1, tailwind-variants 4, adapter-auto 10)
   [#224](https://github.com/thejoltjoker/kreacon/pull/224)
+- Bump `@isaacs/nonrecursive-glob-match` from 1.1.0 to 1.1.15
+  [#332](https://github.com/thejoltjoker/kreacon/pull/332)
 - Duplicate events from the admin events list
   [#227](https://github.com/thejoltjoker/kreacon/pull/227)
 - Make AI agents update progress in GitHub project
