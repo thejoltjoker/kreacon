@@ -1,13 +1,14 @@
-// Runs the e2e suite like CI does, against throwaway Postgres and Azurite containers.
 // Extra arguments go to `playwright test`, e.g. `npm run test:e2e:local -- src/routes/admin`.
 import { spawnSync } from 'node:child_process';
 
 const compose = ['compose', '-f', 'docker-compose.e2e.yml'];
 
+// Keys not set here (OAuth, ticket API, email) come from .env via dotenv, as in local dev.
 const env = {
 	...process.env,
 	CI: 'true',
 	NODE_ENV: 'test',
+	PUBLIC_BASE_URL: 'http://localhost:4173',
 	DATABASE_URL: 'postgresql://test:test@localhost:5499/kreacon_test',
 	AZURE_STORAGE_ACCOUNT_NAME: 'devstoreaccount1',
 	AZURE_STORAGE_ACCOUNT_KEY:

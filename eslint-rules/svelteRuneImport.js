@@ -1,10 +1,18 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+/** @type {Map<string, [string, string][]>} */
+const importsMapByRoot = new Map();
+
 /** @param {string} root @returns {[string, string][]} */
 function readImportsMap(root) {
-	const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-	return Object.entries(pkg.imports ?? {});
+	let imports = importsMapByRoot.get(root);
+	if (imports == null) {
+		const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+		imports = Object.entries(pkg.imports ?? {});
+		importsMapByRoot.set(root, imports);
+	}
+	return imports;
 }
 
 /** @param {[string, string][]} imports @param {string} specifier */
