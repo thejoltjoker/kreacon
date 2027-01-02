@@ -106,6 +106,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [#323](https://github.com/thejoltjoker/kreacon/pull/323)
 - Admin can publish audience Results: Ranking per Category, Audience Favorite, rank-1 and Audience Favorite marks on Entries, Vote counts and a Results section on the event page
   [#267](https://github.com/thejoltjoker/kreacon/pull/267)
+- Admin can publish a Notice that shows above the steps on the submit page, with Info, Warning and Outage levels and a history of past Notices
+  [#341](https://github.com/thejoltjoker/kreacon/pull/341)
 
 ### Changed
 
