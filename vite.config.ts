@@ -24,5 +24,5 @@ export default defineConfig({
 			}
 		})
 	],
-	test: { include: ['src/**/*.{test,spec}.{js,ts}'] }
+	test: { include: ['src/**/*.{test,spec}.{js,ts}', 'eslint-rules/**/*.spec.js'] }
 });
