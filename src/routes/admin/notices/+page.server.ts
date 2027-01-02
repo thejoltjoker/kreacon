@@ -21,7 +21,7 @@ export const load = (async ({ locals }) => {
 		active: active ?? null,
 		history,
 		form,
-		title: { text: 'Notices', href: '/admin/notice' }
+		title: { text: 'Notices', href: '/admin/notices' }
 	};
 }) satisfies PageServerLoad;
 

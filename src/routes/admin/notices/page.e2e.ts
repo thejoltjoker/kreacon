@@ -12,11 +12,11 @@ async function clearShowingNotice(page: Page) {
 }
 
 test('Admin can publish and clear a Notice shown on the submit page', async ({ page }) => {
-	const response = await page.goto('/admin/notice');
+	const response = await page.goto('/admin/notices');
 	expect(response?.status()).toBe(StatusCodes.UNAUTHORIZED);
 
 	await loginAs(page, 'john.doe@example.com');
-	await page.goto('/admin/notice');
+	await page.goto('/admin/notices');
 	await clearShowingNotice(page);
 
 	await page.getByRole('button', { name: 'Publish Notice' }).click();
@@ -32,14 +32,14 @@ test('Admin can publish and clear a Notice shown on the submit page', async ({ p
 	await page.goto('/entries/create');
 	await expect(page.getByRole('alert').filter({ hasText: MESSAGE })).toBeVisible();
 
-	await page.goto('/admin/notice');
+	await page.goto('/admin/notices');
 	await clearShowingNotice(page);
 	await expect(page.locator('.entity-list li', { hasText: MESSAGE })).toContainText('Ended');
 
 	await page.goto('/entries/create');
 	await expect(page.getByRole('alert').filter({ hasText: MESSAGE })).toHaveCount(0);
 
-	await page.goto('/admin/notice');
+	await page.goto('/admin/notices');
 	await page
 		.locator('.entity-list li', { hasText: MESSAGE })
 		.first()

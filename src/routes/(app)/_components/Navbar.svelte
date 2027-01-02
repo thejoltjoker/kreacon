@@ -21,7 +21,7 @@
 					{ label: $t('Entries'), href: '/admin/entries' },
 					{ label: $t('Users'), href: '/admin/users' },
 					{ label: $t('Tickets'), href: '/admin/tickets' },
-					{ label: $t('Notices'), href: '/admin/notice' }
+					{ label: $t('Notices'), href: '/admin/notices' }
 				]
 			: [
 					{ label: $t('Home'), href: '/' },

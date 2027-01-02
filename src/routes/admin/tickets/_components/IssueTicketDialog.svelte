@@ -124,7 +124,7 @@
 	<Dialog.Portal>
 		<Dialog.Overlay class="fixed inset-0 z-50 bg-black/80" />
 		<Dialog.Content
-			class="card border-muted-foreground bg-bg fixed top-1/2 left-1/2 z-50 w-full max-w-[94%] -translate-x-1/2 -translate-y-1/2 overflow-hidden border p-0 shadow-lg outline-none sm:max-w-(--breakpoint-sm) md:w-full"
+			class="card border-muted-foreground bg-bg fixed top-1/2 left-1/2 z-50 w-full max-w-(--mw-dialog-mobile) -translate-x-1/2 -translate-y-1/2 overflow-hidden border p-0 shadow-lg outline-none sm:max-w-(--breakpoint-sm) md:w-full"
 		>
 			<form method="POST" action="/admin/tickets?/issue" use:issueEnhance>
 				<Dialog.Title

@@ -46,7 +46,7 @@
 		<DropdownMenuItem href="/admin" icon={ShieldIcon} class="min-w-48">
 			<span>{$t('Admin')}</span>
 		</DropdownMenuItem>
-		<DropdownMenuItem href="/admin/notice" icon={MegaphoneIcon} class="min-w-48">
+		<DropdownMenuItem href="/admin/notices" icon={MegaphoneIcon} class="min-w-48">
 			<span>{$t('Notices')}</span>
 		</DropdownMenuItem>
 		<DropdownMenuSeparator />

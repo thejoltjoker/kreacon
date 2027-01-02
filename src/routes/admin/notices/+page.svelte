@@ -39,7 +39,7 @@
 	};
 </script>
 
-<EntityFilterBar entityName="notice">
+<EntityFilterBar entityName="notices">
 	{#snippet buttons()}
 		<Button variant="outline" icon={PlusIcon} onclick={() => openPublishDialog(null)}>
 			{$t('notice_publish')}
