@@ -200,6 +200,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Bitwarden login autofill no longer puts the password in the email field after client navigation
+  [#342](https://github.com/thejoltjoker/kreacon/pull/342)
 - Remove debug from submit entry page
   [#92](https://github.com/thejoltjoker/kreacon/pull/92)
 - Generate new migrations to get rid of sign up bugs
