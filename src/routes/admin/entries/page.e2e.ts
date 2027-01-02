@@ -27,9 +27,11 @@ test('Admin should be able to manage entries', async ({ page }) => {
 
 	// Sort by title
 	await page.getByRole('button', { name: 'Title' }).click();
+	await page.waitForURL(/sortBy=title_asc/);
 	await expect(entityListLocator.locator('li').first()).toContainText('Amber Enclosure Study');
 	await page.getByRole('button', { name: 'Title' }).click();
-	await expect(entityListLocator.locator('li').first()).toContainText('Triceratops Close-Up');
+	await page.waitForURL(/sortBy=title_desc/);
+	await expect(entityListLocator.locator('li').first()).toContainText('Valley of the Long Necks');
 
 	// TODO Don't use bits selector
 	const listItemLocator = entityListLocator.locator('li').first();
