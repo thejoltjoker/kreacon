@@ -173,6 +173,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [#224](https://github.com/thejoltjoker/kreacon/pull/224)
 - Bump `@isaacs/nonrecursive-glob-match` from 1.1.0 to 1.1.15
   [#332](https://github.com/thejoltjoker/kreacon/pull/332)
+- Bump `minimatch` from 11.0.13 to 11.0.31
+  [#331](https://github.com/thejoltjoker/kreacon/pull/331)
 - Duplicate events from the admin events list
   [#227](https://github.com/thejoltjoker/kreacon/pull/227)
 - Make AI agents update progress in GitHub project
