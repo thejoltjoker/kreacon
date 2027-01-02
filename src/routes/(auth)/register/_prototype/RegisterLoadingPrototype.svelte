@@ -9,14 +9,16 @@
 	import VariantA from './VariantA.svelte';
 	import VariantB from './VariantB.svelte';
 	import VariantC from './VariantC.svelte';
+	import VariantD from './VariantD.svelte';
 
 	let { providers }: { providers: OAuthProvider[] } = $props();
 
-	const variants = ['A', 'B', 'C'];
+	const variants = ['A', 'B', 'C', 'D'];
 	const labels = {
 		A: 'Spinner inside the button',
 		B: 'Spinner left of the button',
-		C: 'Upload-style status row'
+		C: 'Upload-style status row',
+		D: 'Spinner and text below the button'
 	};
 
 	const variant = $derived.by(() => {
@@ -57,8 +59,10 @@
 		<VariantA {loading} onRegister={start} />
 	{:else if variant === 'B'}
 		<VariantB {loading} onRegister={start} />
-	{:else}
+	{:else if variant === 'C'}
 		<VariantC {loading} onRegister={start} />
+	{:else}
+		<VariantD {loading} onRegister={start} />
 	{/if}
 
 	<p class="text-center">

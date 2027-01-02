@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { ChevronLeftIcon, ChevronRightIcon } from '@lucide/svelte';
+	import { SvelteURLSearchParams } from 'svelte/reactivity';
 
 	let {
 		variants,
@@ -17,9 +18,10 @@
 	const index = $derived(Math.max(0, variants.indexOf(current)));
 
 	const go = (next: string) => {
-		const url = new URL(page.url);
-		url.searchParams.set('variant', next);
-		goto(resolve(`${url.pathname}${url.search}`), { replace: true, reset: false });
+		const params = new SvelteURLSearchParams(page.url.searchParams.toString());
+		params.set('variant', next);
+		// @ts-expect-error TODO: Find correct solution to use resolve with search params
+		goto(resolve(`${page.url.pathname}?${params.toString()}`), { replace: true, reset: false });
 	};
 
 	const cycle = (delta: number) => {
