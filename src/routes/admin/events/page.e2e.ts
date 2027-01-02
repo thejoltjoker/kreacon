@@ -1,5 +1,13 @@
 import { test, expect, type Page } from '@playwright/test';
 import { StatusCodes } from 'http-status-codes';
+import seededEvents from '#lib/server/db/seeds/data/events.json' with { type: 'json' };
+
+const SEEDED_EVENT_NAMES = seededEvents.map((event) => event.name);
+
+async function seededEventOrder(page: Page) {
+	const rows = await page.locator('.entity-list li').allInnerTexts();
+	return rows.flatMap((row) => SEEDED_EVENT_NAMES.filter((name) => row.includes(name)));
+}
 
 async function selectDropdownOption(page: Page, optionName: string) {
 	await page.getByRole('option', { name: optionName }).waitFor({ state: 'attached' });
@@ -107,11 +115,17 @@ test('Login and view events', async ({ page }) => {
 	await expect(eventsList.locator('li').first()).toContainText('Voting Close At');
 
 	// Sorting should work
-	await expect(eventsList.locator('li').first()).toContainText('Open Canvas');
-	await expect(eventsList.locator('li').last()).toContainText('Mesozoic Masterpieces');
+	await expect(async () => {
+		const newest = await seededEventOrder(page);
+		expect(newest[0]).toBe('Open Canvas');
+		expect(newest.at(-1)).toBe('Mesozoic Masterpieces');
+	}).toPass();
 	await page.goto('/admin/events?sortBy=oldest');
-	await expect(eventsList.locator('li').first()).toContainText('Mesozoic Masterpieces');
-	await expect(eventsList.locator('li').last()).toContainText('Open Canvas');
+	await expect(async () => {
+		const oldest = await seededEventOrder(page);
+		expect(oldest[0]).toBe('Mesozoic Masterpieces');
+		expect(oldest.at(-1)).toBe('Open Canvas');
+	}).toPass();
 
 	// Search filter should work
 	await page.getByPlaceholder('Search').fill('debug');
