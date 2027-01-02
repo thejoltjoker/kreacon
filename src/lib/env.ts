@@ -35,6 +35,7 @@ const EnvObjectSchema = z.object({
 	DB_MIGRATING: stringBoolean,
 	DB_SEEDING: stringBoolean,
 	AZURE_APP_INSIGHTS_CONNECTION_STRING: z.string().optional(),
+	AZURE_STORAGE_BLOB_ENDPOINT: z.url().optional(),
 	DB_HOST: z.string().optional(),
 	DB_NAME: z.string().optional(),
 	DB_PASSWORD: z.string().optional(),

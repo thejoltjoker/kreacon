@@ -10,7 +10,7 @@ import {
 	removeScreeningTrack
 } from '#lib/server/screening/screeningMusic';
 import { saveScreening } from '#lib/server/screening/saveScreening';
-import { setError, superValidate } from 'sveltekit-superforms';
+import { setError, superValidate, withFiles } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 import { adminCheck } from '../../../utils';
 import type { Actions, PageServerLoad } from './$types';
@@ -61,12 +61,12 @@ export const actions = {
 		adminCheck(locals);
 		const eventId = eventIdFrom(params);
 		const trackForm = await superValidate(request, zod4(musicTrackSchema));
-		if (!trackForm.valid) return fail(StatusCodes.BAD_REQUEST, { trackForm });
+		if (!trackForm.valid) return fail(StatusCodes.BAD_REQUEST, withFiles({ trackForm }));
 		const result = await addScreeningTrack(db, eventId, trackForm.data.track);
 		if (!result.ok) {
 			return setError(trackForm, 'track', result.message, { status: StatusCodes.BAD_REQUEST });
 		}
-		return { trackForm, uploaded: true };
+		return withFiles({ trackForm, uploaded: true });
 	},
 	moveTrack: async ({ request, params, locals }) => {
 		adminCheck(locals);
