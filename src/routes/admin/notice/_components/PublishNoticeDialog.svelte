@@ -56,7 +56,7 @@
 						field="level"
 						label={$t('notice_level')}
 						items={levelItems}
-						contentProps={{ class: 'z-[60]' }}
+						contentProps={{ class: 'z-60' }}
 					/>
 					<TextAreaField field="message" label={$t('notice_message')} rows={3} />
 					{#if initial != null}
