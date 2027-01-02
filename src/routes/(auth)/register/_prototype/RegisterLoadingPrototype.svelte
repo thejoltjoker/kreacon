@@ -15,7 +15,7 @@
 	const variants = ['A', 'B', 'C'];
 	const labels = {
 		A: 'Spinner inside the button',
-		B: 'Spinner next to the button',
+		B: 'Spinner left of the button',
 		C: 'Upload-style status row'
 	};
 

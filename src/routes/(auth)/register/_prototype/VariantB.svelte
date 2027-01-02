@@ -21,12 +21,12 @@
 >
 	<PrototypeFields disabled={loading} />
 	<div class="gap-sm flex w-full items-center">
-		<Button type="submit" class="min-w-0 flex-1" disabled={loading} aria-busy={loading}>
-			Register
-		</Button>
 		{#if loading}
 			<LoaderCircleIcon class="text-primary size-5 shrink-0 animate-spin" aria-hidden="true" />
 			<span class="sr-only" aria-live="polite">Registering</span>
 		{/if}
+		<Button type="submit" class="min-w-0 flex-1" disabled={loading} aria-busy={loading}>
+			Register
+		</Button>
 	</div>
 </form>
