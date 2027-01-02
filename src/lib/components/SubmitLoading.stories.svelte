@@ -15,18 +15,24 @@
 
 <Story name="Idle">
 	{#snippet template(args)}
-		<SubmitLoading {...args}>Register</SubmitLoading>
+		<SubmitLoading loading={args.loading} disabled={args.disabled} status={args.status}>
+			Register
+		</SubmitLoading>
 	{/snippet}
 </Story>
 
 <Story name="Loading" args={{ loading: true }}>
 	{#snippet template(args)}
-		<SubmitLoading {...args}>Register</SubmitLoading>
+		<SubmitLoading loading={args.loading} disabled={args.disabled} status={args.status}>
+			Register
+		</SubmitLoading>
 	{/snippet}
 </Story>
 
 <Story name="Disabled" args={{ disabled: true }}>
 	{#snippet template(args)}
-		<SubmitLoading {...args}>Register</SubmitLoading>
+		<SubmitLoading loading={args.loading} disabled={args.disabled} status={args.status}>
+			Register
+		</SubmitLoading>
 	{/snippet}
 </Story>
