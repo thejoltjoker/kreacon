@@ -14,3 +14,4 @@ export { default as votes, votesRelations } from './vote';
 export { default as prizes, prizesRelations } from './prize';
 export { default as files } from './file';
 export { default as screenings, screeningsRelations } from './screening';
+export { default as notices, noticeLevelEnum, noticeScopeEnum } from './notice';
